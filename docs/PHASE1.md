@@ -1,15 +1,16 @@
 # Phase 1: playable foundation
 
-**State: waiting for the client test.** The transition work below is done or prepared.
+**State: waiting for the second half of the client test.** Everything else at the gate has passed.
 
 ## Gate
 
 | Item | State |
 |---|---|
-| Client starts with Bannerhost alone | To be run |
-| Client starts with the optional mods and shows melee, projectile, beam and healing | To be run |
-| Gradle build with Forge 47.4.32 and Java 17 | Written, to be run |
-| Server regression suite on Forge 47.4.32 and Java 17 | Written, to be run |
+| Client starts with Bannerhost alone | Passed, 35 of 35, Forge 47.4.32, Java 17 |
+| Client starts with the optional mods and shows melee, projectile, beam and healing | To be run. The first attempt never started, because the launcher did not know the test instance yet |
+| Gradle build with Forge 47.4.32 and Java 17 | Passed |
+| Server regression suite on Forge 47.4.32 and Java 17 | Passed without optional mods, 31 of 31 |
+| Server regression suite with the real Wizards, Paladins, Runes, Spartan and Epic Knights mods | Passed, 83 of 83, on Forge 47.4.28 and Java 21 |
 | Optional mixin cannot affect standalone start | Passed on Forge 47.4.28 |
 | Phase 0 regression tests kept | Yes, extended |
 

@@ -45,7 +45,7 @@ Only the melee limit was chosen by the owner. The other numbers are starting val
 | The held weapon has its own render layer | playerAnimator turns the weapon only for players |
 | One animator serves Better Combat and Spell Engine animations | Same format, and neither mod is required |
 | Tested versions are listed in one class without game references | The mixin guard and the module loader must give the same answer |
-| Soldiers will set their own base attributes when recruited | Dungeon Difficulty would otherwise make a soldier permanently stronger depending on where it was recruited |
+| Soldiers will refuse foreign difficulty modifiers unless a pack allows them | Dungeon Difficulty would otherwise make a soldier permanently stronger depending on where it has been |
 
 ## 2026-12-27, before Phase 0
 

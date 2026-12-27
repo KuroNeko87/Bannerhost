@@ -29,7 +29,7 @@ Java 17. Third-party jars are not included. Put these in `libs/`, then run `grad
 | `player-animation-lib-forge-1.0.2-rc1+1.20.jar` | 1.0.2-rc1 |
 | `cloth-config-11.1.165-forge.jar` | 11.1.165 |
 
-The Gradle files have not been run yet. The Phase 0 jars were built with a separate offline script.
+Verified with Gradle 8.8, Forge 47.4.32 and Java 17.
 
 ## Credits
 

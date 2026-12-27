@@ -1,6 +1,6 @@
 # Phase 0: technical proofs
 
-Result: **the foundation works on a dedicated server.** A game client has not been started yet.
+Result: **the foundation works on a dedicated server.** The client works without optional mods. With them it is still to be tested.
 
 ## Summary
 
@@ -8,7 +8,7 @@ Result: **the foundation works on a dedicated server.** A game client has not be
 |---|---|
 | Can ordinary soldiers cast real Spell Engine spells? | Yes: direct, projectile, area, channelled, charged and healing |
 | Can they fight with Better Combat's own weapon definitions? | Yes, decided entirely on the server |
-| Does Bannerhost start without any optional mod? | Yes on a server. Client still to be checked |
+| Does Bannerhost start without any optional mod? | Yes, on server and client |
 | Do allies stay safe from every kind of attack? | Yes, also when all owners are offline |
 | Is one soldier affordable? | About the cost of a vanilla mob |
 
@@ -20,11 +20,11 @@ Forge 47.4.28 dedicated server, Minecraft 1.20.1, flat world, easy difficulty, t
 
 | | Tests so far | Target pack | Plan |
 |---|---|---|---|
-| Forge | 47.4.28 | 47.4.32 | The Gradle build and the client test use 47.4.32 |
-| Java | 21, code compiled for 17 | 17 | Both use Java 17 |
-| Cloth Config | 11.1.136 | 11.1.165 | Both use 11.1.165 |
-| Wizards and Paladins | Spell files from matching source | 3.1.3 | The client test uses the real mods |
-| Side | Dedicated server | Client with built-in server | Client test |
+| Forge | 47.4.28, and 47.4.32 without optional mods | 47.4.32 | The remaining client test uses 47.4.32 |
+| Java | 21, and 17 without optional mods | 17 | The remaining client test uses Java 17 |
+| Cloth Config | Both 11.1.136 and 11.1.165 | 11.1.165 | Settled |
+| Wizards and Paladins | First spell files from matching source, then the real mods | 3.1.3 | Settled: same results |
+| Side | Dedicated server, and a client without optional mods | Client with built-in server | Client test with mods |
 
 The other eight jars, and all Epic Knights jars, are byte-identical to the pack's.
 
@@ -36,6 +36,8 @@ The other eight jars, and all Epic Knights jars, are byte-identical to the pack'
 | Better Combat only | 40 of 40 | |
 | Spell Engine only | 57 of 57 | Before the cast display was added |
 | All nine mods and Epic Knights | 83 of 83 | |
+| The client test's mod set, with the real Wizards, Paladins, Runes and Spartan Shields | 83 of 83 | |
+| Nothing optional, on a real client | 35 of 35 | Forge 47.4.32, Java 17, pictures checked |
 | All nine, Better Combat reporting an untested version | 57 of 57 | Before the cast display was added. Native combat takes over |
 | All nine, Spell Engine reporting an untested version | 44 of 44 | Before the cast display was added. Casters act as their fallback class |
 
@@ -127,8 +129,8 @@ One hundred soldiers in total stay under the 8 ms target on open ground. This is
 
 ## Not proven
 
-- Anything on a real client: start-up, rendering, animation timing, beams.
-- The jars of Archers, Rogues, the expansion mods, Spartan Shields, Ranged Weapon API, Critical Strike and Shield API. Of the 47 candidate spells for soldiers, 7 have been cast, plus 1 of the 5 charged ones.
+- On a real client: optional mods, weapon and spell animations, beams.
+- The jars of Archers, Rogues, the expansion mods, Ranged Weapon API, Critical Strike and Shield API. Of the 47 candidate spells for soldiers, 7 have been cast, plus 1 of the 5 charged ones.
 - Spartan Weaponry without Better Combat. Two-handedness would currently be ignored.
 - Curios on soldiers, recruitment, the roster, currency, formations and NPC factions. None of these is built.
 - A crash between two saves. Minecraft saves players and chunks separately, so recruitment and promotion need a recovery record.

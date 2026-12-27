@@ -79,7 +79,7 @@ final class ClientScenes {
         picture(t, "armoured_line");
 
         if (!CompatManager.has("spell_casting")) return;
-        String staff = first("wizards:staff_wizard", "wizards:wand_novice", "minecraft:stick"), wand = first("paladins:holy_wand", "paladins:acolyte_wand", "minecraft:stick");
+        String staff = first("wizards:staff_fire", "wizards:staff_arcane", "minecraft:stick"), wand = first("paladins:holy_wand", "paladins:acolyte_wand", "minecraft:stick");
         t.section("client spells").run(() -> { scene(); a = soldier(at, 0, -2, "t:red", "fireballer", staff, null); hold(a); SpellTests.give(a, "spell_power:fire", 10); m = dummy(at, 0, 6); })
          .until(200, () -> a.controller.current() == SpellTests.spell(a)).check("Fireball is being cast", () -> !a.castInfo().isEmpty(), () -> a.castInfo()).pause(8);
         picture(t, "fireball_cast"); t.until(100, () -> SpellTests.spell(a).released > 0).pause(1); picture(t, "fireball_release"); t.pause(3); picture(t, "fireball_flight"); t.pause(12); picture(t, "fireball_hit");

@@ -43,12 +43,12 @@ Kill credit in most mods goes to the entity that dealt the blow. A soldier is no
 |---|---|---|
 | Vanilla experience and player-only loot | Nothing drops unless a player hit the monster in the last 5 seconds | Read |
 | Puffish Skills 0.19.2, base of the RPG skill trees | No skill experience. Only players and owned pets count | Read, same version |
-| **Bountiful** 6.0.4 | **May complete kill bounties of any player within 12 blocks**, whoever made the kill | Read in older public source. The installed jar must be checked |
-| **Dungeon Difficulty** 3.8.0 | The pack's settings match every living entity. A soldier first appearing in a scaled area may keep extra health, armour and damage for good | Pack settings, plus source of 2.2.1 |
+| **Bountiful** 6.0.4 | **Completes kill bounties of every player within 12 blocks**, whoever made the kill | Read in the installed jar |
+| **Dungeon Difficulty** 3.8.0 | The pack's settings match every living entity. It adds saved attribute modifiers, once for each dimension the creature is seen in. A soldier would keep extra health, armour and damage | Pack settings and the installed jar |
 | EntityLootDrops 2.9.5 | The pack's global list is empty | Pack settings |
 | Weapon Leveling 3.2.0, Extra Bounties, Lootr | Not examined yet | |
 
 Decisions that follow:
 
-- Soldiers set their base attributes at recruitment, so difficulty scaling cannot be farmed. A setting may allow scaling.
-- Bounty credit gets a setting. How to withhold it depends on the installed Bountiful version.
+- Soldiers must refuse these modifiers. Setting base attributes at recruitment is not enough, because the modifiers are separate and can also arrive later. A setting may allow scaling.
+- Bounty credit gets a setting. Bountiful looks only at distance, so withholding credit needs a small dedicated adapter.
