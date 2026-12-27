@@ -45,6 +45,11 @@ final class SpellTests {
         attack(t, "breather", "fire", 4, 260, 5, "channelled cone: Fire Breath");
         attack(t, "slasher", "fire", 5, 160, 1, "charged spell at full charge: Fire Slash");
 
+        t.section("spell visuals").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "beamer", null, null); hold(a); give(a, "spell_power:arcane", 10); m = dummy(at, 0, 6); })
+          .until(160, () -> spell(a).ticksFired > 2)
+          .check("Spell Engine recognises the casting soldier", () -> ((Object) a) instanceof net.spell_engine.internals.casting.SpellCaster.Entity e && e.isBeaming(), () -> a.castInfo())
+          .until(200, () -> a.castInfo().isEmpty()).check("and that it stopped", () -> ((Object) a) instanceof net.spell_engine.internals.casting.SpellCaster.Entity e && !e.isCastingSpell(), () -> "'" + a.castInfo() + "'");
+
         t.section("spell scaling").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "scorcher", null, null); hold(a); give(a, "spell_power:fire", 10); give(a, "spell_power:critical_chance", 0); m = dummy(at, 0, 6); })
           .until(160, () -> spell(a).released > 0).pause(2).run(() -> { first = hits(a, m).get(0).amount(); plain = spell(a).lastCastTicks; HITS.clear(); give(a, "spell_power:fire", 20); give(a, "spell_power:haste", 150); m.clearFire(); })
           .until(160, () -> spell(a).lastCastTicks != plain && spell(a).released > 1).pause(2).run(() -> second = (float) hits(a, m).stream().filter(h -> !h.type().contains("ire") || h.amount() > 1.5).mapToDouble(h -> h.amount()).max().orElse(0))

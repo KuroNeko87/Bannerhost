@@ -12,6 +12,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -53,6 +56,9 @@ public class Soldier extends PathfinderMob {
 
     /** Gear whose mod is missing, kept as raw data and written back unchanged. */
     private final Map<String, ListTag> quarantine = new HashMap<>();
+    /** What the soldier is casting, for clients. Empty when idle. Only the spell module knows the format. */
+    private static final EntityDataAccessor<String> CAST = SynchedEntityData.defineId(Soldier.class, EntityDataSerializers.STRING);
+
     private final Map<UUID, Long> provokers = new HashMap<>();
     private int stunnedUntil;
 
@@ -69,6 +75,10 @@ public class Soldier extends PathfinderMob {
                 .add(Attributes.ATTACK_DAMAGE, 1).add(Attributes.ATTACK_SPEED, 4).add(Attributes.FOLLOW_RANGE, 24)
                 .add(ForgeMod.ENTITY_REACH.get(), 3);
     }
+
+    @Override protected void defineSynchedData() { super.defineSynchedData(); entityData.define(CAST, ""); }
+    public String castInfo() { return entityData.get(CAST); }
+    public void setCastInfo(String info) { entityData.set(CAST, info); }
 
     @Override
     protected void registerGoals() {

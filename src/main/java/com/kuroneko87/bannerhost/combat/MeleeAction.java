@@ -63,7 +63,7 @@ public final class MeleeAction implements CombatAction {
         swings++;
         face(s, enemy);
         s.swing(offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
-        if (swing.animation() != null) Net.swing(s, swing.animation(), offhand, interval, (float) swing.windup());
+        if (swing.animation() != null) Net.animate(s, swing.animation(), Net.Kind.SWING, offhand, interval);
     }
 
     @Override

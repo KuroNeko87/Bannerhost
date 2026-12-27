@@ -16,22 +16,30 @@ Result: **the foundation works on a dedicated server.** A game client has not be
 
 Forge 47.4.28 dedicated server, Minecraft 1.20.1, flat world, easy difficulty, two processor cores. Mod versions and checksums are in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Differences from the target pack:
+### Differences from the target pack
 
-- Forge 47.4.28 instead of 47.4.32, and Cloth Config 11.1.136 instead of 11.1.165. The other eight jars are byte-identical to the pack's.
-- Java 21 ran the server. The code is compiled for Java 17.
-- Wizards and Paladins were not installed. Eight of their spell files were loaded from the source revisions listed in THIRD_PARTY.md, so the **spells** are proven and the **mods** are not.
+| | Tests so far | Target pack | Plan |
+|---|---|---|---|
+| Forge | 47.4.28 | 47.4.32 | The Gradle build and the client test use 47.4.32 |
+| Java | 21, code compiled for 17 | 17 | Both use Java 17 |
+| Cloth Config | 11.1.136 | 11.1.165 | Both use 11.1.165 |
+| Wizards and Paladins | Spell files from matching source | 3.1.3 | The client test uses the real mods |
+| Side | Dedicated server | Client with built-in server | Client test |
+
+The other eight jars, and all Epic Knights jars, are byte-identical to the pack's.
 
 ## Results by installation
 
 | Installed | Checks passed | Notes |
 |---|---|---|
-| Nothing optional | 30 of 30 | No class of an optional module is loaded |
-| Better Combat only | 39 of 39 | |
-| Spell Engine only | 57 of 57 | Repeated runs also clean |
-| All nine mods | 71 of 71 | |
-| All nine, Better Combat reporting an untested version | 57 of 57 | Module stays off, native combat takes over |
-| All nine, Spell Engine reporting an untested version | 44 of 44 | Module stays off, casters act as their fallback class |
+| Nothing optional | 31 of 31 | No class of an optional module is loaded |
+| Better Combat only | 40 of 40 | |
+| Spell Engine only | 57 of 57 | Before the cast display was added |
+| All nine mods and Epic Knights | 83 of 83 | |
+| All nine, Better Combat reporting an untested version | 57 of 57 | Before the cast display was added. Native combat takes over |
+| All nine, Spell Engine reporting an untested version | 44 of 44 | Before the cast display was added. Casters act as their fallback class |
+
+After the cast display was added, a short check confirmed for four cases (no mods, tested version, untested version, untested version allowed) that the soldier carries Spell Engine's interface only when its module is on.
 
 The number of checks differs because each module adds its own.
 
@@ -90,8 +98,8 @@ The number of checks differs because each module adds its own.
 |---|---|---|
 | Minecraft's codecs reject bad optional fields | In 1.20.1 a malformed value silently becomes the default, so a broken class looks valid | Use `StrictField` for all our data |
 | Checking the cost when a cast starts is enough | Two casters each spent the squad's last item | Check, take and deliver in one tick, and refund a failed delivery. The economy will use the same rule |
-| Posing the limbs is enough for weapons | Better Combat also turns the held item, and playerAnimator only does that for players | Bannerhost needs its own held-item layer |
-| Spell Engine shows any caster's beam | The beam and casting sound need its `SpellCaster.Entity` interface on the entity | Add the interface to the soldier through an optional mixin. Not tried yet |
+| Posing the limbs is enough for weapons | Better Combat also turns the held item, and playerAnimator only does that for players | Fixed with our own held-item layer, shown in the picture above |
+| Spell Engine shows any caster's beam | The beam and casting sound need its `SpellCaster.Entity` interface on the entity | Fixed with an optional mixin. A server recognises the casting soldier; the picture on a client is still to be checked |
 
 ## Open balance question
 
@@ -120,7 +128,7 @@ One hundred soldiers in total stay under the 8 ms target on open ground. This is
 ## Not proven
 
 - Anything on a real client: start-up, rendering, animation timing, beams.
-- The jars of Wizards, Paladins, Archers, Rogues, the expansion mods, Spartan Shields, Ranged Weapon API, Critical Strike and Shield API. Of the 47 candidate spells for soldiers, 7 have been cast, plus 1 of the 5 charged ones.
+- The jars of Archers, Rogues, the expansion mods, Spartan Shields, Ranged Weapon API, Critical Strike and Shield API. Of the 47 candidate spells for soldiers, 7 have been cast, plus 1 of the 5 charged ones.
 - Spartan Weaponry without Better Combat. Two-handedness would currently be ignored.
 - Curios on soldiers, recruitment, the roster, currency, formations and NPC factions. None of these is built.
 - A crash between two saves. Minecraft saves players and chunks separately, so recruitment and promotion need a recovery record.
@@ -129,14 +137,18 @@ One hundred soldiers in total stay under the 8 ms target on open ground. This is
 
 1. **Entity:** one `PathfinderMob`, not an owned pet and not a Spell Engine summon. Every spell path tested works without being a summon.
 2. **Combat:** one action controller per soldier owns the hands. Weapon data comes from one source at a time.
-3. **Animation:** Better Combat's animations on the soldier's model, plus our own held-item layer. Vanilla arm swings remain the fallback.
+3. **Animation:** Better Combat's and Spell Engine's animations on the soldier's model, plus our own held-item layer. Vanilla arm swings remain the fallback.
 4. **Allegiance:** one service using stored ids, with owner, commanders, faction and diplomacy separate. Diplomacy still needs saving.
 5. **Compatibility:** modules start only on tested versions, and classes depend on working capabilities rather than installed mods.
 6. **Data:** JSON files with strict codecs and our own reload listener. Forge's data registries cannot be reloaded with `/reload`.
 
 ## Repeating the tests
 
-1. Build the mod jar and the `servertest` jar and put both in the `mods` folder of a Forge 1.20.1 server, with the optional mods you want to test.
+From the project: `gradlew runServer -PserverTest`, with `-PwithMods` for the optional mods. Accept Mojang's EULA in `run-servertest/eula.txt` first.
+
+On a real server:
+
+1. Put the mod jar and a jar of the `servertest` source set in the `mods` folder, with the optional mods you want to test.
 2. Use a flat world with `generate-structures=false`. Village houses block lines of fire.
 3. For the spell tests, add a data pack with `wizards:` fire_scorch, fireball, arcane_explosion, arcane_beam, fire_breath and fire_slash, and `paladins:` heal and circle_of_healing. Installing the two mods should also work but is untested.
 4. Start the server. It runs the checks, prints lines starting with `[BHTEST]` and stops by itself.
@@ -144,6 +156,8 @@ One hundred soldiers in total stay under the 8 ms target on open ground. This is
 | JVM option | Effect |
 |---|---|
 | `-Dbannerhost.test=core` | All checks (default) |
+| `-Dbannerhost.test=client` | In a game window: opens the world `bhtest`, runs all checks, plays the scenes, takes pictures and closes |
+| `-Dbannerhost.test=scenes` | The same scenes on a server, without pictures |
 | `-Dbannerhost.test=bench` | Performance scenes |
 | `-Dbannerhost.test=persist_write`, then `persist_read` | Save, hard kill, then check after a restart |
 | `-Dbannerhost.pretend.bettercombat=1.9.9` | Pretend another version is installed (also `spell_engine`) |

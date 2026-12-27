@@ -21,12 +21,21 @@ minecraft {
         configureEach {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'info'
+            args '-mixin.config=bannerhost.spell_engine.mixins.json'
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             mods { bannerhost { source sourceSets.main } }
         }
         client {}
-        server { args '--nogui' }
+        server {
+            args '--nogui'
+            // gradlew runServer -PserverTest : runs the regression suite and stops by itself
+            if (project.hasProperty('serverTest')) {
+                workingDirectory project.file('run-servertest')
+                property 'bannerhost.test', project.findProperty('serverTest') ?: 'core'
+                mods { bannerhost_tests { source sourceSets.servertest } }
+            }
+        }
     }
 }
 
@@ -42,19 +51,26 @@ dependencies {
     compileOnly fg.deobf('blank:spell_power-forge:1.6.1+1.20.1')
     compileOnly fg.deobf('blank:bettercombat-forge:1.9.0+1.20.1')
     compileOnly fg.deobf('blank:player-animation-lib-forge:1.0.2-rc1+1.20')
-    compileOnly fg.deobf('blank:cloth-config:11.1.136-forge')
+    compileOnly fg.deobf("blank:cloth-config:${cloth_version}-forge")
+    // -PwithMods puts the same jars into the development game. The standalone suite must run without them.
+    if (project.hasProperty('withMods')) {
+        runtimeOnly fg.deobf('blank:spell_engine-forge:1.10.10+1.20.1')
+        runtimeOnly fg.deobf('blank:spell_power-forge:1.6.1+1.20.1')
+        runtimeOnly fg.deobf('blank:bettercombat-forge:1.9.0+1.20.1')
+        runtimeOnly fg.deobf('blank:player-animation-lib-forge:1.0.2-rc1+1.20')
+        runtimeOnly fg.deobf("blank:cloth-config:${cloth_version}-forge")
+    }
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
 }
 
 tasks.named('jar', Jar).configure {
     from 'LICENSE', 'NOTICE'
+    manifest { attributes('MixinConfigs': 'bannerhost.spell_engine.mixins.json', 'Implementation-Version': project.version) }
     finalizedBy 'reobfJar'
 }
-
-// The server tests are a second mod, never shipped.
-tasks.register('serverTestJar', Jar) {
-    archiveClassifier = 'servertest'
-    from sourceSets.servertest.output
-}
-reobf { serverTestJar {} }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

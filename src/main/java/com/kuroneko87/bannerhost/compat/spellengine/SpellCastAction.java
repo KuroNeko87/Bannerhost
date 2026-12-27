@@ -15,7 +15,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.spell_engine.api.spell.Spell;
 import net.spell_engine.api.spell.registry.SpellRegistry;
+import net.spell_engine.api.spell.fx.PlayerAnimation;
 import net.spell_engine.fx.ReleaseFx;
+import net.spell_engine.utils.SoundHelper;
+import com.kuroneko87.bannerhost.net.Net;
 import net.spell_engine.internals.SpellExecution;
 import net.spell_engine.internals.SpellModifiers;
 import net.spell_engine.internals.SpellParameters;
@@ -103,8 +106,12 @@ public final class SpellCastAction implements CombatAction {
         var time = SpellParameters.getCastTimeDetails(s, spell.value());
         duration = SpellParameters.isInstant(spell.value()) ? 1 : Math.max(1, time.length());
         lastCastTicks = duration;
-        channel = SpellParameters.isChanneled(spell.value())
-                ? new SpellCast.Process(s, spell, null, time.speed(), time.length(), s.level().getGameTime()) : null;
+        var process = new SpellCast.Process(s, spell, null, time.speed(), time.length(), s.level().getGameTime());
+        channel = SpellParameters.isChanneled(spell.value()) ? process : null;
+        s.setCastInfo(process.fastSyncJSON());
+        var cast = spell.value().active.cast;
+        if (cast.start_sound != null) SoundHelper.playSound(s.level(), s, cast.start_sound);
+        if (duration > 1) animate(s, cast.animation, Net.Kind.CAST);
         if (subject != null && use.use().equals("heal")) RESERVED.put(subject, s.level().getGameTime() + duration + 5);
         s.getNavigation().stop();
     }
@@ -151,8 +158,14 @@ public final class SpellCastAction implements CombatAction {
             cooldowns.set(spell, Math.max(10, lastCooldown));
         } else cooldowns.set(spell, 20);
         if (subject != null) RESERVED.remove(subject);
+        s.setCastInfo("");
         subject = null;
         channel = null;
+    }
+
+    private static void animate(Soldier s, @Nullable PlayerAnimation a, Net.Kind kind) {
+        var id = a == null ? "" : a.resolve(s);
+        if (id != null && !id.isEmpty()) Net.animate(s, id, kind, false, 0);
     }
 
     private SpellExecution.ImpactContext context(Soldier s) {
@@ -167,7 +180,9 @@ public final class SpellCastAction implements CombatAction {
         boolean[] ok = {false};
         SpellDelivery.resolveAndDeliver(s.level(), s, spell, found, ctx, r -> {
             ok[0] = r.success();
-            if (r.success()) ReleaseFx.send(s.level(), s, spell, 1);
+            if (!r.success()) return;
+            if (channel == null) { ReleaseFx.send(s.level(), s, spell, 1); animate(s, spell.value().release.animation, Net.Kind.RELEASE); }
+            else if (spell.value().active.cast.channelReleaseFx()) ReleaseFx.send(s.level(), s, spell, 1);
         });
         return ok[0];
     }

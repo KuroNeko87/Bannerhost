@@ -9,11 +9,17 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 - Soldiers use real equipment with the same numbers a player gets from it.
 - Ownership, command, faction and diplomacy are separate, and one service decides friend or foe for every attack, spell and heal.
 
-What has been proven, and what has not, is in [docs/PHASE0.md](docs/PHASE0.md).
+| Document | Contents |
+|---|---|
+| [PHASE0.md](docs/PHASE0.md) | What has been proven, and what has not |
+| [DECISIONS.md](docs/DECISIONS.md) | Decisions and their reasons |
+| [COMPATIBILITY.md](docs/COMPATIBILITY.md) | Epic Knights, bounties, loot and progression |
+| [PHASE1.md](docs/PHASE1.md) | Scope and progress of the current phase |
+| [THIRD_PARTY.md](docs/THIRD_PARTY.md) | Licenses, checksums and source revisions |
 
 ## Building
 
-Java 17. Third-party jars are not included. Put these in `libs/`, then run `gradle build` (Gradle 8.x):
+Java 17. Third-party jars are not included. Put these in `libs/`, then run `gradlew build`:
 
 | File | Version |
 |---|---|
@@ -21,7 +27,7 @@ Java 17. Third-party jars are not included. Put these in `libs/`, then run `grad
 | `spell_power-forge-1.6.1+1.20.1.jar` | 1.6.1 |
 | `bettercombat-forge-1.9.0+1.20.1.jar` | 1.9.0 |
 | `player-animation-lib-forge-1.0.2-rc1+1.20.jar` | 1.0.2-rc1 |
-| `cloth-config-11.1.136-forge.jar` | 11.1.136 |
+| `cloth-config-11.1.165-forge.jar` | 11.1.165 |
 
 The Gradle files have not been run yet. The Phase 0 jars were built with a separate offline script.
 

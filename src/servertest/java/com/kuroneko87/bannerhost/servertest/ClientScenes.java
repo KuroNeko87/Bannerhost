@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package com.kuroneko87.bannerhost.servertest;
+
+import com.kuroneko87.bannerhost.compat.CompatManager;
+import com.kuroneko87.bannerhost.soldier.Soldier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.GameType;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
+import static com.kuroneko87.bannerhost.servertest.ServerTests.*;
+
+/** Scenes for a real game window. The server side runs here; pictures and client checks are queued for the client. */
+final class ClientScenes {
+    /** Work for the client thread. Never blocks the server. */
+    static final Queue<Runnable> CLIENT = new ConcurrentLinkedQueue<>();
+    static volatile boolean finished;
+    static ServerPlayer viewer;
+    static int pictures;
+
+    interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); }
+    static volatile Eyes eyes;
+
+    private static final class Answer { volatile Boolean ok; volatile String text = "no answer from the client"; }
+
+    static void ask(Script t, String name, Supplier<Boolean> question, Supplier<String> detail) {
+        var a = new Answer();
+        t.run(() -> CLIENT.add(() -> { try { a.text = detail.get(); a.ok = question.get(); } catch (Throwable e) { a.text = e.toString(); a.ok = false; } }))
+         .until(100, () -> a.ok != null).check(name, () -> Boolean.TRUE.equals(a.ok), () -> a.text);
+    }
+    static void picture(Script t, String name) { t.run(() -> { String n = String.format(Locale.ROOT, "%02d_%s.png", ++pictures, name); CLIENT.add(() -> eyes.picture(n)); }); }
+    static boolean has(String id) { return ForgeRegistries.ITEMS.containsKey(new net.minecraft.resources.ResourceLocation(id)); }
+    static String first(String... ids) { for (var i : ids) if (has(i)) return i; return null; }
+
+    /** Plays the scenes on a server without a window, to check the scenes themselves. */
+    static void rehearse() {
+        join("Viewer", new net.minecraft.core.BlockPos(0, -60, 0));
+        eyes = new Eyes() {
+            @Override public void picture(String name) { script.print("NOTE picture " + name + ", soldier " + (a.controller.current() == null ? "idle" : a.controller.current().id()) + " " + a.castInfo()); }
+            @Override public boolean beaming(int entity) { return a.castInfo().contains("beam"); }
+            @Override public boolean animator() { return false; }
+            @Override public String shown() { return "[rehearsal]"; }
+            @Override public String unknown() { return "[]"; }
+        };
+    }
+
+    static void scene() {
+        at = nextSite();
+        viewer.teleportTo(level, at.getX() + 5.5, at.getY() + 0.6, at.getZ() + 2.0, 90, 8);
+        viewer.getAbilities().flying = true; viewer.onUpdateAbilities();
+    }
+
+    static void waitForPlayer(Script t) {
+        t.section("client").until(6000, () -> !server.getPlayerList().getPlayers().isEmpty()).run(() -> { viewer = server.getPlayerList().getPlayers().get(0); viewer.setGameMode(GameType.CREATIVE); })
+         .pause(60).check("a real player is in the world", () -> viewer != null, () -> "");
+    }
+
+    static void add(Script t) {
+        t.section("client scenes").run(() -> level.setDayTime(6000));
+        var weapons = new LinkedHashMap<String, String>();
+        weapons.put("minecraft:iron_sword", "minecraft:shield"); weapons.put("bannerhost:iron_pike", null);
+        for (var w : new String[]{first("spartanweaponry:iron_greatsword"), first("magistuarmory:iron_zweihander"), first("magistuarmory:iron_bastardsword")}) if (w != null) weapons.put(w, null);
+        weapons.forEach((w, off) -> {
+            String name = w.substring(w.indexOf(':') + 1);
+            t.run(() -> { scene(); a = soldier(at, 0, 0, "t:red", "bannerhost:man_at_arms", w, off); hold(a); m = dummy(at, 0, 2.2); }).pause(30).until(100, () -> a.controller.current() != null);
+            for (int i = 0; i < 5; i++) { picture(t, name + "_" + i); t.pause(3); }
+            t.check(name + " hits", () -> !hits(a, m).isEmpty(), () -> hits(a, m).size() + " hits");
+        });
+        if (!CompatManager.has("weapon_profiles") && !CompatManager.has("spell_casting")) ask(t, "no animation library is touched", () -> !eyes.animator(), () -> "animator " + eyes.animator());
+
+        String plate = first("magistuarmory:knight_chestplate", "minecraft:iron_chestplate"), set = plate.replace("_chestplate", "");
+        t.run(() -> { scene(); for (int i = 0; i < 4; i++) { var s = soldier(at, 0, i * 1.2, "t:red", "bannerhost:militia", i % 2 == 0 ? "minecraft:iron_sword" : "bannerhost:iron_pike", i % 2 == 0 ? first("magistuarmory:iron_heatershield", "minecraft:shield") : null); s.setNoAi(true); s.setYRot(-90); s.setYHeadRot(-90); s.setYBodyRot(-90);
+              s.setItemSlot(EquipmentSlot.HEAD, item(set + "_helmet")); s.setItemSlot(EquipmentSlot.CHEST, item(set + "_chestplate")); s.setItemSlot(EquipmentSlot.LEGS, item(set + "_leggings")); s.setItemSlot(EquipmentSlot.FEET, item(set + "_boots")); } }).pause(30);
+        picture(t, "armoured_line");
+
+        if (!CompatManager.has("spell_casting")) return;
+        String staff = first("wizards:staff_wizard", "wizards:wand_novice", "minecraft:stick"), wand = first("paladins:holy_wand", "paladins:acolyte_wand", "minecraft:stick");
+        t.section("client spells").run(() -> { scene(); a = soldier(at, 0, -2, "t:red", "fireballer", staff, null); hold(a); SpellTests.give(a, "spell_power:fire", 10); m = dummy(at, 0, 6); })
+         .until(200, () -> a.controller.current() == SpellTests.spell(a)).check("Fireball is being cast", () -> !a.castInfo().isEmpty(), () -> a.castInfo()).pause(8);
+        picture(t, "fireball_cast"); t.until(100, () -> SpellTests.spell(a).released > 0).pause(1); picture(t, "fireball_release"); t.pause(3); picture(t, "fireball_flight"); t.pause(12); picture(t, "fireball_hit");
+        t.check("Fireball hits", () -> !hits(a, m).isEmpty(), () -> hits(a, m).size() + " hits")
+         .run(() -> { scene(); a = soldier(at, 0, -2, "t:red", "beamer", staff, null); hold(a); SpellTests.give(a, "spell_power:arcane", 10); m = dummy(at, 0, 6); })
+         .until(200, () -> SpellTests.spell(a).ticksFired > 3);
+        picture(t, "beam_start"); ask(t, "the client sees the beam", () -> eyes.beaming(a.getId()), () -> "cast " + a.castInfo()); t.pause(30); picture(t, "beam_middle");
+        t.until(200, () -> a.castInfo().isEmpty()).pause(10); picture(t, "beam_ended"); ask(t, "and sees it end", () -> !eyes.beaming(a.getId()), () -> "");
+        t.run(() -> { scene(); a = soldier(at, 0, -1, "t:red", "healer", wand, null); b = soldier(at, 0, 4, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); hold(a); hold(b); b.setNoAi(true); SpellTests.give(a, "spell_power:healing", 6); b.setHealth(5); })
+         .until(200, () -> a.controller.current() == SpellTests.spell(a)).pause(8); picture(t, "heal_cast"); t.until(100, () -> SpellTests.spell(a).released > 0).pause(2); picture(t, "heal_effect");
+        t.check("the ally is healed", () -> b.getHealth() > 5, () -> "5 to " + b.getHealth());
+        ask(t, "the client played animations", () -> !eyes.shown().equals("[]"), () -> eyes.shown()); ask(t, "and knew all of them", () -> eyes.unknown().equals("[]"), () -> eyes.unknown());
+    }
+}

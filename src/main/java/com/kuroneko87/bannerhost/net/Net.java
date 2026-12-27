@@ -20,19 +20,22 @@ public final class Net {
     private static final String VERSION = "1";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(Bannerhost.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
-    public record Swing(int entity, String animation, boolean offhand, int length, float windup) {
-        void write(FriendlyByteBuf b) { b.writeVarInt(entity); b.writeUtf(animation); b.writeBoolean(offhand); b.writeVarInt(length); b.writeFloat(windup); }
-        static Swing read(FriendlyByteBuf b) { return new Swing(b.readVarInt(), b.readUtf(), b.readBoolean(), b.readVarInt(), b.readFloat()); }
+    /** SWING is stretched to a length, CAST lasts while the soldier casts, RELEASE plays once. */
+    public enum Kind { SWING, CAST, RELEASE }
+
+    public record Animate(int entity, String animation, Kind kind, boolean mirrored, int length) {
+        void write(FriendlyByteBuf b) { b.writeVarInt(entity); b.writeUtf(animation); b.writeEnum(kind); b.writeBoolean(mirrored); b.writeVarInt(length); }
+        static Animate read(FriendlyByteBuf b) { return new Animate(b.readVarInt(), b.readUtf(), b.readEnum(Kind.class), b.readBoolean(), b.readVarInt()); }
     }
 
     public static void register() {
-        CHANNEL.registerMessage(0, Swing.class, Swing::write, Swing::read, (m, c) -> {
-            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.swing(m)));
+        CHANNEL.registerMessage(0, Animate.class, Animate::write, Animate::read, (m, c) -> {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.animate(m)));
             c.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
-    public static void swing(Soldier s, String animation, boolean offhand, int length, float windup) {
-        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> s), new Swing(s.getId(), animation, offhand, length, windup));
+    public static void animate(Soldier s, String animation, Kind kind, boolean mirrored, int length) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> s), new Animate(s.getId(), animation, kind, mirrored, length));
     }
 }

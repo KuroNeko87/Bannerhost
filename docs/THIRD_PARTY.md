@@ -21,6 +21,12 @@ License as stated in the tested jar, unless noted.
 | Curios | 5.14.1 | LGPL-3.0-or-later | Present in tests, not used yet |
 | More RPG Library | 2.7.3 | MIT | Present in tests, not used yet |
 | Numismatic Overhaul | 2.0.2 (Forge port) | MIT | Present in tests. API inspected in the jar; the source revision is the Fabric original |
+| Epic Knights | 10.15 | All Rights Reserved | Test equipment only, no code link |
+| Epic Knights Addon, Antique Legacy, Slavic Armory | 2.6, 1.13, 2.1 | All Rights Reserved | Test equipment only |
+| Epic Knights Dark Ages | 1.1 | MIT | Test equipment only |
+| EpicKnight Open Helms | 1.3 | Not specified in the jar | Test equipment only |
+| Swappable Helms | 1.0 | All Rights Reserved | Present in tests |
+| Architectury | 9.2.14 | LGPL-3.0 | Required by Epic Knights |
 
 **Better Combat:** the jar and the LICENSE file at the revision below both say GPL version 3, which is compatible with GPL-3.0-only.
 
@@ -41,6 +47,14 @@ License as stated in the tested jar, unless noted.
 | `curios-forge-5.14.1+1.20.1.jar` | `1e817919a35b37cf30524aaec73f0ca5130452f23f168f844854df282eb8e51f` | `a91da6ba2396` |
 | `more_rpg_library-forge-2.7.3+1.20.1.jar` | `b0de77544a2e72991f0855375769859a52ccedf8f0f231c7af8feb8b3448b012` | `26d40423d82d` |
 | `numismaticoverhaul-1.20.1-2.0.2.jar` | `c4ea475a3ed4be1725d1e3871a24565454cad8df1b88ac2aece0d1c9e1be12cd` | `bff95760b08d` |
+| `Swappable Helms 1.0.jar` | `44bc365d8cf928e800aebdfa1c4d597c190da9024f083a56ce2c08bcf9d4bd49` | none |
+| `architectury-9.2.14-forge.jar` | `218b471d0b8a1f6cda14cfc1beb9eeb0df54304500acc6c5613d9b88ec65d9af` | none |
+| `epic-knights-1.20.1-forge-10.15.jar` | `5923859b45f6f0f8236f09980f1ead9b48ae9824872a429153d928fd10d5835d` | none |
+| `epic-knights-addon-1.20.x-forge-2.6.jar` | `cbaf743ce72199d2007fc9d9199be28d2f805a81a837230cf0d6e8ce828cd193` | none |
+| `epic-knights-antique-legacy-1.20.x-forge-1.13.jar` | `06bf57a754d93816382fd60a4b2030a84854518918a0553b3f7b38aae33f5def` | none |
+| `epic-knights-dark-ages-1.20.x-forge-1.1.jar` | `227279de86f19e44be7a05f4ea187dd3b083d17e321179d3b8da224ed545c6ae` | none |
+| `epic-knights-slavic-armory-1.20.x-forge-2.1.jar` | `f22f6f92475271f515b226f4496fffddacdd712a31f195413afa4b925a35c22d` | none |
+| `epicknights_open_helms-1.3-forge-1.20.1.jar` | `52af6a987c7870ac252abf321a4955a40b50f64d2207fda42c76e11175bee6ca` | none |
 
 The spell files used in the tests came from these source revisions. They are All Rights Reserved, were used locally only, and must never be committed here:
 

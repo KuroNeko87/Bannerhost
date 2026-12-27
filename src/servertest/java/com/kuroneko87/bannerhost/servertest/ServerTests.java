@@ -64,6 +64,7 @@ public final class ServerTests {
 
     @SubscribeEvent public static void started(ServerStartedEvent e) {
         server = e.getServer();
+        if (!server.isDedicatedServer() && !mode().equals("client")) return; // a normal game with this mod present
         level = server.overworld();
         server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
         server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
@@ -71,33 +72,43 @@ public final class ServerTests {
         level.setDayTime(18000);
         script = new Script();
         CompatManager.STATUS.forEach((k, v) -> script.print("MODULE " + k + ": " + v));
-        String mode = System.getProperty("bannerhost.test", "core");
+        script.print("ENVIRONMENT Java " + System.getProperty("java.version") + ", Forge " + net.minecraftforge.versions.forge.ForgeVersion.getVersion() + ", " + net.minecraftforge.fml.ModList.get().size() + " mods, " + (server.isDedicatedServer() ? "dedicated server" : "client"));
+        String mode = mode();
         switch (mode) {
+            case "client" -> { ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
+            case "scenes" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); ClientScenes.add(script); }
             case "bench" -> Bench.add(script);
             case "persist_write" -> persistWrite();
             case "persist_read" -> persistRead();
             case "smoke" -> smoke();
-            default -> {
-                core();
-                if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
-                if (CompatManager.has("spell_casting")) SpellTests.add(script);
-            }
+            default -> regression();
         }
+    }
+
+    static String mode() { return System.getProperty("bannerhost.test", "core"); }
+
+    private static void regression() {
+        core();
+        if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
+        if (CompatManager.has("spell_casting")) SpellTests.add(script);
+        EpicTests.add(script);
     }
 
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e) {
         if (script == null || over) return;
         if (e.phase == TickEvent.Phase.START) { Bench.begin(); return; }
         Bench.finish();
+        if (mode().equals("scenes")) for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) r.run();
         if (!script.tick()) return;
         over = true;
         script.print("RESULT " + script.passes + " passed, " + script.failures + " failed");
-        if (System.getProperty("bannerhost.test", "core").equals("persist_write")) {
+        if (mode().equals("persist_write")) {
             server.saveEverything(false, true, true);
             script.print("SAVED");
             Runtime.getRuntime().halt(137); // no orderly shutdown
         }
-        server.halt(false);
+        try { Files.write(Path.of("bannerhost-test-report.txt"), script.results); } catch (java.io.IOException x) { x.printStackTrace(); }
+        if (mode().equals("client")) ClientScenes.finished = true; else server.halt(false);
     }
 
     // ---- helpers ----
@@ -182,11 +193,19 @@ public final class ServerTests {
     static Soldier a, b, c, d; static Monster m; static BlockPos at; static ServerPlayer player; static float before;
 
     static void smoke() {
+        isolation();
         script.section("smoke").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); m = dummy(at, 0, 2); })
                 .until(100, () -> !hits(a, m).isEmpty()).check("a soldier fights", () -> !hits(a, m).isEmpty(), () -> hits(a, m).size() + " hits");
     }
 
+    static void isolation() {
+        script.section("isolation").check("the soldier knows Spell Engine only when its module is on", () ->
+                Arrays.stream(com.kuroneko87.bannerhost.soldier.Soldier.class.getInterfaces()).anyMatch(i -> i.getName().startsWith("net.spell_engine")) == CompatManager.has("spell_casting"),
+                () -> Arrays.stream(com.kuroneko87.bannerhost.soldier.Soldier.class.getInterfaces()).map(Class::getName).toList());
+    }
+
     static void core() {
+        isolation();
         script.section("numbers").run(() -> {
             at = nextSite();
             a = soldier(at, 0, 0, "t:red", "bannerhost:man_at_arms", "minecraft:iron_sword", null);

@@ -1,0 +1,54 @@
+# Compatibility findings
+
+"Tested" means it ran on a Forge server with a soldier. "Read" means it comes from source code or the jar and has not been run.
+
+## Epic Knights
+
+Installed in the target pack: the six mods below and Swappable Helms 1.0. All jars were available and loaded together with Bannerhost.
+
+| Mod | Weapons | Armour pieces | Shields | Ranged | Weapons with armour piercing |
+|---|---|---|---|---|---|
+| Epic Knights 10.15 | 228 | 70 | 100 | 2 | 100 |
+| Addon 2.6 | 58 | 290 | 1 | 0 | 9 |
+| Antique Legacy 1.13 | 20 | 84 | 5 | 0 | 0 |
+| Dark Ages 1.1 | 22 | 104 | 0 | 0 | 0 |
+| Slavic Armory 2.1 | 5 | 54 | 0 | 0 | 0 |
+| Open Helms 1.3 | 0 | 58 | 0 | 0 | 0 |
+
+| Feature | For a soldier | Evidence |
+|---|---|---|
+| Attack damage, speed, armour, toughness | Work like for a player | Tested |
+| Armour piercing | Works | Tested with a warhammer and an estoc |
+| Better Combat data | Epic Knights and three add-ons bring their own. Dark Ages brings none; Better Combat guesses most of it and 5 blades have no data | Tested |
+| Shields | Raised and stop arrows | Tested with a heater shield |
+| Longbow | Shoots, with vanilla damage | Tested. Its own power is not used yet |
+| Silver damage, bleeding, unhorsing | Should work, they accept any living attacker | Read |
+| Two-handed penalty, shield weight | Do not apply. They run only in a player's inventory | Read |
+| Heavy crossbow | Needs its own action, planned with crossbows | Read |
+| Lance charge, planting a pavise | Player only | Read |
+| Swappable Helms | Client-side key for the player's own helmet. Open Helms are separate items, so soldiers can wear either version | Read |
+
+What this means:
+
+- Better Combat decides whether a weapon is two-handed. Epic Knights also has a "hand and a half" rating, which Better Combat treats inconsistently.
+- Without Better Combat, two-handedness has to come from a Bannerhost item tag. This is open.
+- A soldier never pays Epic Knights' penalty for a two-handed weapon beside a shield, because Bannerhost lowers the shield instead.
+- A dedicated module is needed for bow and crossbow strength and for raising and lowering visors. Everything else works through ordinary equipment.
+
+## Kills, bounties, loot and progression
+
+Kill credit in most mods goes to the entity that dealt the blow. A soldier is not a player and not an owned pet, so its kills give the owner nothing by default.
+
+| Pack mod | What a soldier's kill does | Evidence |
+|---|---|---|
+| Vanilla experience and player-only loot | Nothing drops unless a player hit the monster in the last 5 seconds | Read |
+| Puffish Skills 0.19.2, base of the RPG skill trees | No skill experience. Only players and owned pets count | Read, same version |
+| **Bountiful** 6.0.4 | **May complete kill bounties of any player within 12 blocks**, whoever made the kill | Read in older public source. The installed jar must be checked |
+| **Dungeon Difficulty** 3.8.0 | The pack's settings match every living entity. A soldier first appearing in a scaled area may keep extra health, armour and damage for good | Pack settings, plus source of 2.2.1 |
+| EntityLootDrops 2.9.5 | The pack's global list is empty | Pack settings |
+| Weapon Leveling 3.2.0, Extra Bounties, Lootr | Not examined yet | |
+
+Decisions that follow:
+
+- Soldiers set their base attributes at recruitment, so difficulty scaling cannot be farmed. A setting may allow scaling.
+- Bounty credit gets a setting. How to withhold it depends on the installed Bountiful version.

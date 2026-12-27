@@ -11,12 +11,12 @@ import java.util.*;
 public final class CompatManager {
     private CompatManager() {}
 
-    private record Entry(String mod, Set<String> testedVersions, String moduleClass) {}
+    private record Entry(String mod, String moduleClass) {}
 
-    /** Exact versions that were tested. Anything else stays off unless an admin opts in. */
+    /** Only versions listed in TestedVersions start, unless an admin opts in. */
     private static final List<Entry> MODULES = List.of(
-            new Entry("spell_engine", Set.of("1.10.10+1.20.1"), "com.kuroneko87.bannerhost.compat.spellengine.SpellEngineModule"),
-            new Entry("bettercombat", Set.of("1.9.0+1.20.1"), "com.kuroneko87.bannerhost.compat.bettercombat.BetterCombatModule"));
+            new Entry("spell_engine", "com.kuroneko87.bannerhost.compat.spellengine.SpellEngineModule"),
+            new Entry("bettercombat", "com.kuroneko87.bannerhost.compat.bettercombat.BetterCombatModule"));
 
     private static final Set<String> CAPABILITIES = new HashSet<>();
     public static final Map<String, String> STATUS = new LinkedHashMap<>();
@@ -32,8 +32,8 @@ public final class CompatManager {
             var container = ModList.get().getModContainerById(m.mod);
             if (container.isEmpty()) status = "not installed";
             else {
-                String version = System.getProperty("bannerhost.pretend." + m.mod, container.get().getModInfo().getVersion().toString());
-                if (!m.testedVersions.contains(version) && !Boolean.getBoolean("bannerhost.allowUntested")) status = "off, untested version " + version;
+                String installed = container.get().getModInfo().getVersion().toString(), version = TestedVersions.effective(m.mod, installed);
+                if (!TestedVersions.accepts(m.mod, installed)) status = "off, untested version " + version;
                 else try {
                     var caps = ((CompatModule) Class.forName(m.moduleClass).getDeclaredConstructor().newInstance()).start();
                     CAPABILITIES.addAll(caps);

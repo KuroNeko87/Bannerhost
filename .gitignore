@@ -16,3 +16,5 @@ reference/
 local/
 # Pending commit message
 .commitmsg
+# Test output can contain local paths and account names
+test-results/

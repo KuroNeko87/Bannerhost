@@ -1,0 +1,58 @@
+# Decisions
+
+Newest first. "Approved" means approved by the project owner.
+
+## 2026-12-27, approval of the foundation
+
+The Phase 0 foundation is approved. Phase 1 starts when the client test passes.
+
+### Combat balance
+
+- Every successful attack counts, and numbers are a real advantage.
+- The number of soldiers engaging one target is limited. Melee, ranged and magic have separate limits. Melee starts at 4.
+- Assignment considers weapon reach, free space around the target and target size. A pike in the second rank may use a place a sword cannot.
+- Damage immunity, concentrated army damage and boss modifiers are settings.
+- These rules apply only when a Bannerhost soldier is the attacker. No global combat change.
+
+| Setting (draft) | Default |
+|---|---|
+| `melee_attackers_per_target` | 4, plus 1 for each full block of target width above 1 |
+| `ranged_attackers_per_target` | 8 |
+| `casters_per_target` | 3 |
+| `damage_immunity` | `follow_weapon_mod`: as Better Combat does with it, vanilla without it. Also `vanilla` and `ignore` |
+| `boss_damage_multiplier` | 1.0, for entities in the tag `#bannerhost:bosses` |
+
+Only the melee limit was chosen by the owner. The other numbers are starting values to be tuned in play.
+
+### Kill attribution
+
+- Soldiers earn military experience. Owners get no player experience automatically.
+- Ordinary loot drops normally.
+- Player-only loot, advancements, quest progress and kill credit each have their own setting, all off.
+- See [COMPATIBILITY.md](COMPATIBILITY.md) for two pack mods that need attention.
+
+### Equipment
+
+- Equipment from installed mods comes first. Bannerhost adds only what the standalone progression lacks. So far that is the spear and the pike.
+- Epic Knights and its add-ons are priority targets beside Spartan, Better Combat and the RPG Series.
+- Classes name equipment by tag, so one class can use whatever is installed.
+
+## 2026-12-27, technical decisions from the transition
+
+| Decision | Reason |
+|---|---|
+| The soldier shows Spell Engine its cast through one optional mixin on our own class | Spell Engine draws beams only for entities with its interface. Without a tested Spell Engine the mixin is not even listed |
+| The held weapon has its own render layer | playerAnimator turns the weapon only for players |
+| One animator serves Better Combat and Spell Engine animations | Same format, and neither mod is required |
+| Tested versions are listed in one class without game references | The mixin guard and the module loader must give the same answer |
+| Soldiers will set their own base attributes when recruited | Dungeon Difficulty would otherwise make a soldier permanently stronger depending on where it was recruited |
+
+## 2026-12-27, before Phase 0
+
+- Name Bannerhost, mod ID `bannerhost`, license GPL-3.0-only.
+- One configurable soldier entity, not an owned pet and not a Spell Engine summon.
+- Ownership, command, faction and diplomacy are separate, and one service answers friend or foe.
+- Classes are JSON read by our own loader with strict fields.
+- Spell Engine is called through its internal code on tested versions only.
+- Free casting by default. Costs from the soldier's pack or the squad supply are options.
+- Death is permanent by default and gear drops.
