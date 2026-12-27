@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="GPL-3.0-only"
+issueTrackerURL="https://github.com/KuroNeko87/bannerhost/issues"
+[[mods]]
+modId="bannerhost"
+version="0.0.1"
+displayName="Bannerhost"
+authors="KuroNeko87"
+credits="Inspired by Mine & Blade: Commander by Nerd-Boy"
+description='''Raise, equip and command a persistent host of soldiers under your banner.'''
+[[dependencies.bannerhost]]
+modId="forge"
+mandatory=true
+versionRange="[47.3,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.bannerhost]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.bannerhost]]
+modId="spell_engine"
+mandatory=false
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.bannerhost]]
+modId="bettercombat"
+mandatory=false
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

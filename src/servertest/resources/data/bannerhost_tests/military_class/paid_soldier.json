@@ -1,0 +1,1 @@
+{"schema":1,"required_capabilities":["spell_casting"],"fallback":"bannerhost:man_at_arms","cast_cost":"soldier","spells":[{"id":"bannerhost_tests:paid_bolt","use":"attack"}]}

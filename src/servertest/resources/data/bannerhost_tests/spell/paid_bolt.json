@@ -1,0 +1,1 @@
+{"school":"spell_power:fire","range":16.0,"active":{"cast":{"duration":0.5}},"target":{"type":"AIM","aim":{"required":true}},"impacts":[{"action":{"type":"DAMAGE","damage":{"spell_power_coefficient":0.5}}}],"cost":{"cooldown":{"duration":1.0},"item":{"id":"minecraft:amethyst_shard"}}}

@@ -1,0 +1,18 @@
+# Gradle / IDE
+.gradle/
+.gradle-*/
+build/
+out/
+run/
+runs/
+run-*/
+*.iml
+.idea/
+.vscode/
+logs/
+# Third-party jars and data, never published
+libs/
+reference/
+local/
+# Pending commit message
+.commitmsg

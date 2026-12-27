@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package com.kuroneko87.bannerhost.allegiance;
+
+import com.kuroneko87.bannerhost.soldier.Soldier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.TraceableEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import javax.annotation.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The one place that answers "friend or foe". Every combat path asks here: melee, arrows, spells, healing,
+ * area effects, summons, target selection and retaliation. Answers use stored ids only, never whether a
+ * player is online.
+ */
+public final class Allegiance {
+    private Allegiance() {}
+
+    private static final Map<Set<String>, Stance> DIPLOMACY = new HashMap<>();
+    private static final Map<String, String> PLAYER_FACTION = new HashMap<>();
+
+    public static void setDiplomacy(String a, String b, Stance stance) { if (!a.equals(b)) DIPLOMACY.put(Set.of(a, b), stance); }
+
+    public static void setPlayerFaction(java.util.UUID player, @Nullable String faction) {
+        if (faction == null) PLAYER_FACTION.remove("player:" + player); else PLAYER_FACTION.put("player:" + player, faction);
+    }
+
+    public static void clear() { DIPLOMACY.clear(); PLAYER_FACTION.clear(); }
+
+    /** True when this service has an opinion: a soldier, or something acting for one, is involved. */
+    public static boolean concerns(@Nullable Entity a, @Nullable Entity b) {
+        return principal(a) instanceof Soldier || principal(b) instanceof Soldier;
+    }
+
+    public static Stance stance(Entity from, Entity to) {
+        var a = principal(from);
+        var b = principal(to);
+        if (a == b) return Stance.ALLY;
+        String sa = side(a), sb = side(b);
+        if (sa != null && sb != null) {
+            if (sa.equals(sb)) return Stance.ALLY;
+            return DIPLOMACY.getOrDefault(Set.of(sa, sb), Stance.NEUTRAL);
+        }
+        if (a instanceof Enemy != b instanceof Enemy) return Stance.ENEMY;
+        return Stance.NEUTRAL;
+    }
+
+    /** Intentional or accidental harm. Neutral parties cannot be harmed by accident, only allies' orders change that. */
+    public static boolean mayHarm(Entity from, Entity to) {
+        var s = stance(from, to);
+        if (s == Stance.ENEMY) return true;
+        // Neutral soldiers may still answer an attack on themselves.
+        return s == Stance.NEUTRAL && principal(from) instanceof Soldier me && me.isProvokedBy(principal(to));
+    }
+
+    public static boolean mayHelp(Entity from, Entity to) { return stance(from, to) == Stance.ALLY; }
+
+    @Nullable public static String side(@Nullable Entity e) {
+        String side = null;
+        if (e instanceof Soldier s) side = s.standing.side();
+        else if (e instanceof Player p) side = "player:" + p.getUUID();
+        else if (e instanceof OwnableEntity o && o.getOwnerUUID() != null) side = "player:" + o.getOwnerUUID();
+        return side == null ? null : PLAYER_FACTION.getOrDefault(side, side);
+    }
+
+    /** Who is really acting: the shooter of an arrow, the summoner of a summon. */
+    @Nullable public static Entity principal(@Nullable Entity e) {
+        for (int depth = 0; e != null && depth < 4; depth++) {
+            Entity up = null;
+            if (e instanceof OwnableEntity o && o.getOwnerUUID() != null && e.level() instanceof ServerLevel sl) {
+                // Only soldiers are looked up as entities. A player owner is handled by id in side().
+                up = sl.getEntity(o.getOwnerUUID()) instanceof Soldier s ? s : null;
+            } else if (e instanceof TraceableEntity t) {
+                up = t.getOwner();
+            }
+            if (up == null || up == e) return e;
+            e = up;
+        }
+        return e;
+    }
+}

@@ -1,0 +1,60 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = "bannerhost-${minecraft_version}" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+sourceSets {
+    servertest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    copyIdeResources = true
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods { bannerhost { source sourceSets.main } }
+        }
+        client {}
+        server { args '--nogui' }
+    }
+}
+
+repositories {
+    mavenCentral()
+    flatDir { dir 'libs' }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // Optional at run time. Only the compat packages may use them.
+    compileOnly fg.deobf('blank:spell_engine-forge:1.10.10+1.20.1')
+    compileOnly fg.deobf('blank:spell_power-forge:1.6.1+1.20.1')
+    compileOnly fg.deobf('blank:bettercombat-forge:1.9.0+1.20.1')
+    compileOnly fg.deobf('blank:player-animation-lib-forge:1.0.2-rc1+1.20')
+    compileOnly fg.deobf('blank:cloth-config:11.1.136-forge')
+}
+
+tasks.named('jar', Jar).configure {
+    from 'LICENSE', 'NOTICE'
+    finalizedBy 'reobfJar'
+}
+
+// The server tests are a second mod, never shipped.
+tasks.register('serverTestJar', Jar) {
+    archiveClassifier = 'servertest'
+    from sourceSets.servertest.output
+}
+reobf { serverTestJar {} }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

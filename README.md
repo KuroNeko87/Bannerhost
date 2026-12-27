@@ -1,0 +1,34 @@
+# Bannerhost
+
+Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge.
+
+**Status: technical prototype (Phase 0). Not playable yet and not meant for real worlds.**
+
+- One configurable soldier type. Classes, equipment and spells come from data packs.
+- Works alone. Better Combat, Spartan Weaponry and the RPG Series (Spell Engine) are optional.
+- Soldiers use real equipment with the same numbers a player gets from it.
+- Ownership, command, faction and diplomacy are separate, and one service decides friend or foe for every attack, spell and heal.
+
+What has been proven, and what has not, is in [docs/PHASE0.md](docs/PHASE0.md).
+
+## Building
+
+Java 17. Third-party jars are not included. Put these in `libs/`, then run `gradle build` (Gradle 8.x):
+
+| File | Version |
+|---|---|
+| `spell_engine-forge-1.10.10+1.20.1.jar` | 1.10.10 |
+| `spell_power-forge-1.6.1+1.20.1.jar` | 1.6.1 |
+| `bettercombat-forge-1.9.0+1.20.1.jar` | 1.9.0 |
+| `player-animation-lib-forge-1.0.2-rc1+1.20.jar` | 1.0.2-rc1 |
+| `cloth-config-11.1.136-forge.jar` | 11.1.136 |
+
+The Gradle files have not been run yet. The Phase 0 jars were built with a separate offline script.
+
+## Credits
+
+- Inspired by *Mine & Blade: Commander* by Nerd-Boy. All code and assets here are original.
+- Bannerhost by KuroNeko87.
+- Development of this mod was assisted by Claude AI.
+
+License: GPL-3.0-only. Other projects' licenses: [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).

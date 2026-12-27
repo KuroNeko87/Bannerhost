@@ -1,0 +1,326 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package com.kuroneko87.bannerhost.servertest;
+
+import com.kuroneko87.bannerhost.Bannerhost;
+import com.kuroneko87.bannerhost.allegiance.Allegiance;
+import com.kuroneko87.bannerhost.allegiance.Stance;
+import com.kuroneko87.bannerhost.combat.CombatAction;
+import com.kuroneko87.bannerhost.combat.MeleeAction;
+import com.kuroneko87.bannerhost.combat.WeaponProfiles;
+import com.kuroneko87.bannerhost.compat.CompatManager;
+import com.kuroneko87.bannerhost.military.ClassRegistry;
+import com.kuroneko87.bannerhost.soldier.Soldier;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+
+@Mod("bannerhost_tests")
+@Mod.EventBusSubscriber(modid = "bannerhost_tests")
+public final class ServerTests {
+    static MinecraftServer server;
+    static ServerLevel level;
+    static Script script;
+    static int site;
+    static final Set<Integer> forced = new HashSet<>();
+    static boolean over;
+
+    /** Every point of damage that really landed. */
+    record Hit(Entity by, LivingEntity to, float amount, long time, String type) {}
+    static final List<Hit> HITS = new ArrayList<>();
+
+    @SubscribeEvent public static void onDamage(LivingDamageEvent e) {
+        if (!e.getEntity().level().isClientSide)
+            HITS.add(new Hit(e.getSource().getEntity(), e.getEntity(), e.getAmount(), e.getEntity().level().getGameTime(), e.getSource().getMsgId()));
+    }
+
+    @SubscribeEvent public static void started(ServerStartedEvent e) {
+        server = e.getServer();
+        level = server.overworld();
+        server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+        server.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
+        level.setDayTime(18000);
+        script = new Script();
+        CompatManager.STATUS.forEach((k, v) -> script.print("MODULE " + k + ": " + v));
+        String mode = System.getProperty("bannerhost.test", "core");
+        switch (mode) {
+            case "bench" -> Bench.add(script);
+            case "persist_write" -> persistWrite();
+            case "persist_read" -> persistRead();
+            case "smoke" -> smoke();
+            default -> {
+                core();
+                if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
+                if (CompatManager.has("spell_casting")) SpellTests.add(script);
+            }
+        }
+    }
+
+    @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e) {
+        if (script == null || over) return;
+        if (e.phase == TickEvent.Phase.START) { Bench.begin(); return; }
+        Bench.finish();
+        if (!script.tick()) return;
+        over = true;
+        script.print("RESULT " + script.passes + " passed, " + script.failures + " failed");
+        if (System.getProperty("bannerhost.test", "core").equals("persist_write")) {
+            server.saveEverything(false, true, true);
+            script.print("SAVED");
+            Runtime.getRuntime().halt(137); // no orderly shutdown
+        }
+        server.halt(false);
+    }
+
+    // ---- helpers ----
+
+    /** A fresh patch of flat ground, far from the others and kept loaded. */
+    static BlockPos nextSite() {
+        var all = new ArrayList<Entity>(); level.getAllEntities().forEach(all::add);
+        for (var e : all) if (e != null && !(e instanceof ServerPlayer)) e.discard();
+        HITS.clear();
+        Allegiance.clear();
+        int x = 200 * ++site;
+        for (int cx = (x >> 4) - 3; cx <= (x >> 4) + 3; cx++) for (int cz = -3; cz <= 3; cz++) level.setChunkForced(cx, cz, true);
+        level.getChunkAt(new BlockPos(x, 0, 0));
+        return new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, 0), 0);
+    }
+
+    static ResourceLocation cls(String s) { return new ResourceLocation(s.contains(":") ? s : "bannerhost_tests:" + s); }
+    static ItemStack item(String id) { return id == null ? ItemStack.EMPTY : new ItemStack(Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(new ResourceLocation(id)))); }
+
+    static Soldier soldier(BlockPos at, double dx, double dz, String faction, String type, String main, String off) {
+        var s = Bannerhost.SOLDIER.get().create(level);
+        s.moveTo(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 0.5 + dz, 0, 0);
+        s.standing.owner = UUID.nameUUIDFromBytes(("owner of " + faction).getBytes()); // never online
+        s.standing.faction = faction;
+        s.setIntendedClass(cls(type));
+        s.setItemSlot(EquipmentSlot.MAINHAND, item(main));
+        s.setItemSlot(EquipmentSlot.OFFHAND, item(off));
+        level.addFreshEntity(s);
+        return s;
+    }
+
+    /** A hostile target that stands still, wears nothing and survives. */
+    static Monster dummy(BlockPos at, double dx, double dz) {
+        var m = EntityType.PILLAGER.create(level);
+        m.moveTo(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 0.5 + dz, 180, 0);
+        m.setNoAi(true);
+        m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        m.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        m.setHealth(1000);
+        m.setPersistenceRequired();
+        level.addFreshEntity(m);
+        return m;
+    }
+
+    static void hold(LivingEntity e) { e.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0); e.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1); }
+    static List<Hit> hits(Entity by, Entity to) { return HITS.stream().filter(h -> (by == null || h.by == by) && (to == null || h.to == to)).toList(); }
+    static float sum(List<Hit> l) { float f = 0; for (var h : l) f += h.amount; return f; }
+    static MeleeAction melee(Soldier s) { return (MeleeAction) s.controller.actions().stream().filter(a -> a instanceof MeleeAction).findFirst().orElseThrow(); }
+    static boolean near(double a, double b, double tolerance) { return Math.abs(a - b) <= tolerance; }
+
+    static EmbeddedChannel channel;
+    static ServerPlayer join(String name, BlockPos at) {
+        var p = new ServerPlayer(server, level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
+        var c = new Connection(PacketFlow.SERVERBOUND);
+        channel = new EmbeddedChannel(c);
+        channel.attr(Connection.ATTRIBUTE_PROTOCOL).set(ConnectionProtocol.PLAY);
+        server.getPlayerList().placeNewPlayer(c, p);
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        p.teleportTo(level, at.getX(), at.getY(), at.getZ(), 0, 0);
+        level.getChunkSource().move(p); // real clients cause this by moving
+        return p;
+    }
+    /** Tells the server that this client has a mod's channel, as a real modded client does when it joins. */
+    static void announce(ServerPlayer p, String... names) {
+        try {
+            var list = net.minecraftforge.network.NetworkHooks.getChannelList(p.connection.connection);
+            var f = list.getClass().getDeclaredField("remoteLocations");
+            f.setAccessible(true);
+            f.set(list, Set.copyOf(Arrays.stream(names).map(ResourceLocation::new).toList()));
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+    /** Packets sent to the fake client, bundles opened. */
+    static List<Object> sent() {
+        var out = new ArrayList<Object>();
+        for (Object o; (o = channel.readOutbound()) != null; )
+            if (o instanceof ClientboundBundlePacket b) b.subPackets().forEach(out::add); else out.add(o);
+        return out;
+    }
+
+    // ---- core, runs in every profile ----
+
+    static Soldier a, b, c, d; static Monster m; static BlockPos at; static ServerPlayer player; static float before;
+
+    static void smoke() {
+        script.section("smoke").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); m = dummy(at, 0, 2); })
+                .until(100, () -> !hits(a, m).isEmpty()).check("a soldier fights", () -> !hits(a, m).isEmpty(), () -> hits(a, m).size() + " hits");
+    }
+
+    static void core() {
+        script.section("numbers").run(() -> {
+            at = nextSite();
+            a = soldier(at, 0, 0, "t:red", "bannerhost:man_at_arms", "minecraft:iron_sword", null);
+            int i = 0;
+            for (var p : List.of("helmet", "chestplate", "leggings", "boots")) a.setItemSlot(List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET).get(i++), item("minecraft:iron_" + p));
+        }).pause(3)
+          .check("iron sword gives a player's 6 attack, nothing added by class", () -> near(a.getAttributeValue(Attributes.ATTACK_DAMAGE), 6, 0.01), () -> a.getAttributeValue(Attributes.ATTACK_DAMAGE))
+          .check("attack speed 1.6 like a player", () -> near(a.getAttributeValue(Attributes.ATTACK_SPEED), 1.6, 0.01), () -> a.getAttributeValue(Attributes.ATTACK_SPEED))
+          .check("full iron gives 15 armour", () -> a.getArmorValue() == 15, () -> a.getArmorValue())
+          .check("class bonus: 25 health", () -> a.getMaxHealth() == 25, () -> a.getMaxHealth());
+
+        script.section("melee").run(() -> {
+            at = nextSite();
+            a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); hold(a);
+            m = dummy(at, 0, 2);
+        }).pause(100)
+          .check("hits land", () -> hits(a, m).size() >= 5, () -> hits(a, m).size() + " in 100 ticks")
+          .check("weapon wears out", () -> a.getMainHandItem().getDamageValue() == hits(a, m).size(), () -> a.getMainHandItem().getDamageValue() + " durability for " + hits(a, m).size() + " hits")
+          .check("swing rate follows attack speed", () -> { var h = hits(a, m); return near((h.get(h.size() - 1).time() - h.get(0).time()) / (double) (h.size() - 1), 20 / 1.6, 1.6); },
+                  () -> { var h = hits(a, m); return (h.get(h.size() - 1).time() - h.get(0).time()) / (double) (h.size() - 1) + " ticks apart, player 12.5"; })
+          .run(() -> { HITS.clear(); a.getMainHandItem().enchant(Enchantments.SHARPNESS, 5); })
+          .pause(60).check("Sharpness V adds 3", () -> near(hits(a, m).get(0).amount(), 9, 0.6) || CompatManager.has("weapon_profiles"), () -> hits(a, m).get(0).amount());
+
+        script.section("standalone spear").run(() -> {
+            at = nextSite();
+            a = soldier(at, 0, 0, "t:red", "bannerhost:spearman", "minecraft:iron_sword", null); hold(a);
+            m = dummy(at, 0, 4.2);
+        }).pause(60).check("a sword cannot reach 4.2 blocks", () -> hits(a, m).isEmpty(), () -> hits(a, m).size() + " hits, gap " + MeleeAction.gap(a, m))
+          .run(() -> a.setItemSlot(EquipmentSlot.MAINHAND, item("bannerhost:iron_pike")))
+          .pause(80).check("a pike can", () -> !hits(a, m).isEmpty(), () -> hits(a, m).size() + " hits, range " + WeaponProfiles.of(a.getMainHandItem(), a).range() + " from " + WeaponProfiles.of(a.getMainHandItem(), a).source());
+
+        script.section("shield").run(() -> {
+            at = nextSite();
+            a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, "minecraft:shield"); hold(a);
+            m = dummy(at, 0, 5);
+        }).until(100, () -> a.getTarget() != null).pause(10).check("raised between attacks", () -> a.isBlocking(), () -> "blocking " + a.isBlocking())
+          .run(() -> { var arrow = new Arrow(level, m); arrow.setPos(a.getX(), a.getEyeY() - 0.2, a.getZ() + 3); arrow.shoot(0, 0, -1, 2, 0); level.addFreshEntity(arrow); })
+          .pause(20).check("stops an arrow", () -> hits(null, a).isEmpty(), () -> "damage " + sum(hits(null, a)));
+
+        script.section("allegiance").run(() -> {
+            at = nextSite();
+            Allegiance.setDiplomacy("t:red", "t:blue", Stance.ENEMY);
+            a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null);
+            b = soldier(at, 0, 3, "t:blue", "bannerhost:militia", "minecraft:iron_sword", null);
+        }).pause(80).check("enemies fight although both owners are offline", () -> !hits(a, b).isEmpty() && !hits(b, a).isEmpty(), () -> hits(a, b).size() + " and " + hits(b, a).size() + " hits")
+          .run(() -> {
+            at = nextSite();
+            a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null);
+            b = soldier(at, 0, 3, "t:green", "bannerhost:militia", "minecraft:iron_sword", null);
+        }).pause(80).check("neutral armies leave each other alone", () -> HITS.isEmpty(), () -> HITS.size() + " hits")
+          .run(() -> { b.hurt(level.damageSources().mobAttack(a), 1); })
+          .check("a neutral cannot be hurt without cause", () -> HITS.isEmpty(), () -> HITS.size())
+          .run(() -> { player = join("Tester", at); player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); }).pause(70).run(() -> a.hurt(level.damageSources().playerAttack(player), 1))
+          .pause(40).check("a struck soldier retaliates against that player", () -> !hits(a, player).isEmpty(), () -> hits(a, player).size() + " hits")
+          .check("his neutral neighbour does not join in", () -> hits(b, player).isEmpty(), () -> hits(b, player).size())
+          .run(() -> { server.getPlayerList().remove(player); at = nextSite(); player = join("Owner", at); player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+              a = soldier(at, 0, 2, null, "bannerhost:militia", "minecraft:iron_sword", null); a.standing.faction = null; a.standing.owner = player.getUUID(); a.hurt(level.damageSources().playerAttack(player), 5); })
+          .check("an owner cannot hurt his own soldier", () -> hits(player, a).isEmpty(), () -> hits(player, a).size())
+          .run(() -> { player.getInventory(); server.getPlayerList().remove(player);
+              at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, null); b = soldier(at, 0, 3, "t:red", "bannerhost:militia", null, null); m = dummy(at, 0, 6); hold(a); hold(b);
+              var arrow = new Arrow(level, a); arrow.setPos(a.getX(), a.getEyeY() - 0.4, a.getZ() + 1); arrow.shoot(0, 0.02, 1, 2.5F, 0); level.addFreshEntity(arrow); })
+          .pause(20).check("an arrow passes an ally and hits the enemy behind", () -> hits(a, b).isEmpty() && hits(a, m).stream().anyMatch(h -> h.type().equals("arrow")), () -> hits(a, b).size() + " on ally, " + hits(a, m).size() + " on enemy")
+          .run(() -> { at = nextSite(); m = dummy(at, 0, 4); m.setNoAi(false); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); a.setTarget(null); a.hurt(level.damageSources().mobAttack(m), 1); })
+          .check("retaliates against a monster at once", () -> a.getTarget() == m, () -> a.getTarget());
+
+        script.section("bow and melee share the hands").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:bow", null); hold(a); m = dummy(at, 0, 12); })
+          .pause(120).check("shoots", () -> hits(a, m).size() >= 2, () -> hits(a, m).size() + " arrows hit")
+          .run(() -> { b = soldier(at, 0, 5, "t:red", "bannerhost:militia", null, null); hold(b); b.setTarget(null); HITS.clear(); })
+          .pause(80).check("holds fire while an ally stands in the way", () -> hits(a, null).size() <= 1, () -> hits(a, null).size() + " after ally stepped in");
+
+        classes();
+        saving();
+    }
+
+    static Path pack() { return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.DATAPACK_DIR).resolve("bhtest"); }
+    static java.util.concurrent.CompletableFuture<Void> reload;
+    static void write(String name, String json) throws Exception {
+        var f = pack().resolve("data/reloadtest/military_class/" + name + ".json");
+        Files.createDirectories(f.getParent());
+        Files.writeString(pack().resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"x\",\"pack_format\":15}}");
+        Files.writeString(f, json);
+    }
+    static void reload() {
+        var repo = server.getPackRepository(); repo.reload();
+        var ids = new ArrayList<>(repo.getSelectedIds()); if (!ids.contains("file/bhtest")) ids.add("file/bhtest");
+        reload = server.reloadResources(ids);
+    }
+    static int gen;
+
+    static void classes() {
+        script.section("classes").run(() -> { at = nextSite(); write("elite", "{\"schema\":1,\"attributes\":{\"minecraft:generic.max_health\":20}}"); reload(); })
+          .until(200, () -> reload.isDone())
+          .run(() -> a = soldier(at, 0, 0, "t:red", "reloadtest:elite", null, null)).pause(2)
+          .check("a datapack class loads", () -> a.getMaxHealth() == 40, () -> a.getMaxHealth())
+          .run(() -> { write("elite", "{\"schema\":1,\"attributes\":{\"minecraft:generic.max_health\":10}}"); reload(); }).until(200, () -> reload.isDone()).pause(3)
+          .check("/reload changes living soldiers", () -> a.getMaxHealth() == 30, () -> a.getMaxHealth())
+          .run(() -> { write("elite", "{\"schema\":1,\"attributes\":{\"minecraft:generic.max_health\":\"lots\"}}"); reload(); }).until(200, () -> reload.isDone()).pause(3)
+          .check("a broken file keeps the last good version", () -> a.getMaxHealth() == 30 && a.activeClass().getPath().equals("elite"), () -> a.getMaxHealth() + ", " + ClassRegistry.lastErrors)
+          .run(() -> { write("elite", "{\"schema\":1,\"fallback\":\"reloadtest:other\"}"); write("other", "{\"schema\":1,\"fallback\":\"reloadtest:elite\"}"); reload(); }).until(200, () -> reload.isDone())
+          .check("a fallback loop is refused", () -> ClassRegistry.lastErrors.stream().anyMatch(x -> x.contains("loops")), () -> ClassRegistry.lastErrors)
+          .run(() -> { a = soldier(at, 0, 0, "t:red", "needs_missing_mod", null, null); })
+          .check("missing mod: acts as fallback, remembers its class", () -> a.activeClass().getPath().equals("man_at_arms") && a.intendedClass().getPath().equals("needs_missing_mod"), () -> a.activeClass() + " for " + a.intendedClass())
+          .run(() -> a = soldier(at, 0, 0, "t:red", "fireballer", null, null))
+          .check("a caster class follows the capability, not the mod", () -> a.activeClass().getPath().equals(CompatManager.has("spell_casting") ? "fireballer" : "man_at_arms"),
+                  () -> a.activeClass() + ", spell_casting " + CompatManager.has("spell_casting"));
+    }
+
+    static void saving() {
+        script.section("saving").run(() -> {
+            at = nextSite();
+            a = soldier(at, 0, 0, "t:red", "needs_missing_mod", "minecraft:iron_sword", null);
+            a.experience = 42;
+            var tag = a.saveWithoutId(new CompoundTag());
+            var lost = new CompoundTag(); lost.putString("id", "gonemod:great_blade"); lost.putByte("Count", (byte) 1); lost.put("tag", new CompoundTag()); lost.getCompound("tag").putInt("Gems", 3);
+            tag.getList("HandItems", Tag.TAG_COMPOUND).set(0, lost);
+            a.discard();
+            b = Bannerhost.SOLDIER.get().create(level); b.load(tag); level.addFreshEntity(b);
+        }).pause(2)
+          .check("identity, class and experience survive", () -> b.soldierId.equals(a.soldierId) && b.experience == 42 && b.intendedClass().getPath().equals("needs_missing_mod"), () -> b.intendedClass())
+          .check("an item of a removed mod is kept as raw data", () -> {
+              var i = b.saveWithoutId(new CompoundTag()).getList("HandItems", Tag.TAG_COMPOUND).getCompound(0);
+              return b.getMainHandItem().isEmpty() && i.getString("id").equals("gonemod:great_blade") && i.getCompound("tag").getInt("Gems") == 3; },
+              () -> b.saveWithoutId(new CompoundTag()).getList("HandItems", Tag.TAG_COMPOUND).get(0));
+    }
+
+    static final UUID KEEP = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    static void persistWrite() {
+        script.section("forced stop").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "needs_missing_mod", "minecraft:diamond_sword", null); a.soldierId = KEEP; a.experience = 77; a.pack.addItem(new ItemStack(Items.BREAD, 5)); })
+              .pause(5).check("written", () -> true, () -> a.blockPosition());
+    }
+    static void persistRead() {
+        script.section("after a forced stop").pause(40).run(() -> { a = null; int n = 0; for (var e : level.getAllEntities()) if (e instanceof Soldier s && s.soldierId.equals(KEEP)) { a = s; n++; } gen = n; })
+              .check("exactly one copy", () -> gen == 1, () -> gen)
+              .check("complete", () -> a.experience == 77 && a.getMainHandItem().is(Items.DIAMOND_SWORD) && a.pack.countItem(Items.BREAD) == 5 && a.intendedClass().getPath().equals("needs_missing_mod") && a.standing.faction.equals("t:red"),
+                      () -> a.experience + " xp, " + a.getMainHandItem() + ", " + a.standing.faction);
+    }
+}

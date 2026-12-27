@@ -1,0 +1,1 @@
+{"schema":1,"required_capabilities":["spell_casting"],"fallback":"bannerhost:man_at_arms","cast_cost":"free","spells":[{"id":"wizards:arcane_beam","use":"attack"}]}

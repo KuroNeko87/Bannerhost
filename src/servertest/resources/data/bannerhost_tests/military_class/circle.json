@@ -1,0 +1,1 @@
+{"schema":1,"required_capabilities":["spell_casting"],"fallback":"bannerhost:man_at_arms","cast_cost":"free","spells":[{"id":"paladins:circle_of_healing","use":"heal","ally_health_below":0.9,"min_wounded":3}]}

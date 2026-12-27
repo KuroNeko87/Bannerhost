@@ -1,0 +1,57 @@
+# Third-party licenses and attribution
+
+Bannerhost is GPL-3.0-only. It ships **none** of the files listed here. Optional mods are installed by the player and called through their public classes.
+
+*Mine & Blade: Commander* by Nerd-Boy is the original gameplay inspiration. No code, textures, models, sounds or text were taken from it.
+
+This is a record of what each project states, not legal advice.
+
+## Tested versions
+
+License as stated in the tested jar, unless noted.
+
+| Mod | Version | License | How Bannerhost uses it |
+|---|---|---|---|
+| Better Combat | 1.9.0 | GPL-3.0 | Weapon definitions and settings are read through its classes; its animations are played from the installed mod |
+| Spell Engine | 1.10.10 | GPL-3.0 | Targeting, delivery and effects are called directly |
+| Spell Power | 1.6.1 | GPL-3.0 in the jar, LGPL-3.0 in the source LICENSE file | Spell strength of a soldier |
+| Spartan Weaponry | 3.2.1 | Apache-2.0 | Test equipment only, no code link |
+| playerAnimator | 1.0.2-rc1 | MIT | Applies animations to the soldier model |
+| Cloth Config | 11.1.136 (the pack has 11.1.165) | LGPL-3.0 | Required by others |
+| Curios | 5.14.1 | LGPL-3.0-or-later | Present in tests, not used yet |
+| More RPG Library | 2.7.3 | MIT | Present in tests, not used yet |
+| Numismatic Overhaul | 2.0.2 (Forge port) | MIT | Present in tests. API inspected in the jar; the source revision is the Fabric original |
+
+**Better Combat:** the jar and the LICENSE file at the revision below both say GPL version 3, which is compatible with GPL-3.0-only.
+
+**Spell Engine:** the jar and the LICENCE file at the revision below both say GPL version 3.
+
+**Spell Power:** the jar says GPL-3.0 and the source file says LGPL-3.0. Both are compatible with GPL-3.0-only.
+
+## Checksums and source revisions
+
+| Jar | SHA-256 | Source revision consulted |
+|---|---|---|
+| `bettercombat-forge-1.9.0+1.20.1.jar` | `49c69dccf2c641246b4e3deca81ebac21f0ee119e81fc713b838b8e33569eea1` | `8814f0297bb8` |
+| `spell_engine-forge-1.10.10+1.20.1.jar` | `db7996c0fca65d50c9392dbc514c4de8a7ecccd1d8582052849515b9e7c3a1f8` | `d38efdb802a5` |
+| `spell_power-forge-1.6.1+1.20.1.jar` | `03dd31bebf21816a1199454b635e8713e78a5e3bb7ce817618db06aa198e8f48` | `699b374a9e4c` |
+| `SpartanWeaponry-1.20.1-forge-3.2.1-all.jar` | `2736ac2dd52a7b3a188df454e61a4154cd36e273fa770f3ab89dcf6e732e88ad` | `e45342c53cd2` |
+| `player-animation-lib-forge-1.0.2-rc1+1.20.jar` | `90d9965cb9efdbda29fdc5610be3914cf7008bf5c392ff34f7ab25f96a852691` | `8465079b1859` |
+| `cloth-config-11.1.136-forge.jar` | `1e895e85cf5b1e1905ef3178ec155c8badfe22a1577b92c09143a5aa1f4ce0f2` | none |
+| `curios-forge-5.14.1+1.20.1.jar` | `1e817919a35b37cf30524aaec73f0ca5130452f23f168f844854df282eb8e51f` | `a91da6ba2396` |
+| `more_rpg_library-forge-2.7.3+1.20.1.jar` | `b0de77544a2e72991f0855375769859a52ccedf8f0f231c7af8feb8b3448b012` | `26d40423d82d` |
+| `numismaticoverhaul-1.20.1-2.0.2.jar` | `c4ea475a3ed4be1725d1e3871a24565454cad8df1b88ac2aece0d1c9e1be12cd` | `bff95760b08d` |
+
+The spell files used in the tests came from these source revisions. They are All Rights Reserved, were used locally only, and must never be committed here:
+
+| Mod | Source revision |
+|---|---|
+| Wizards | `b7679eb3d81f` |
+| Paladins | `f20e671d9ada` |
+
+## Rules for contributors
+
+- Never commit third-party jars, spell files, textures, models or sounds.
+- Projects marked All Rights Reserved may be integrated with, never copied from. That covers Wizards, Paladins, Rogues, Archers, Runes, Jewelry, Arsenal, Armory, Relics, Epic Knights and Villager Recruits.
+- Code may be adapted from a GPL-3.0-compatible project only with its copyright notice, a note in the file and an entry here. So far there is none.
+- Data that fits another mod's format, such as our own `weapon_attributes`, is written by us.
