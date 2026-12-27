@@ -3,7 +3,11 @@ package com.kuroneko87.bannerhost.military;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.kuroneko87.bannerhost.economy.Cost;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +15,8 @@ import java.util.Optional;
 
 /** A military class as read from data. Attributes are bonuses on top of real equipment, not fixed statistics. */
 public record SoldierClass(int schema, List<String> requiredMods, List<String> requiredCapabilities, Optional<ResourceLocation> fallback,
-                           Map<ResourceLocation, Double> attributes, List<SpellUse> spells, String castCost) {
+                           Map<ResourceLocation, Double> attributes, List<SpellUse> spells, String castCost, int tier,
+                           Map<String, Gear> equipment, int experiencePerHit, float projectileDamage) {
     public static final Codec<SoldierClass> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, 1).fieldOf("schema").forGetter(SoldierClass::schema),
             StrictField.of(Codec.STRING.listOf(), "required_mods", List.of()).forGetter(SoldierClass::requiredMods),
@@ -19,8 +24,27 @@ public record SoldierClass(int schema, List<String> requiredMods, List<String> r
             StrictField.of(ResourceLocation.CODEC.xmap(Optional::of, Optional::get), "fallback", Optional.<ResourceLocation>empty()).forGetter(SoldierClass::fallback),
             StrictField.of(Codec.unboundedMap(ResourceLocation.CODEC, Codec.DOUBLE), "attributes", Map.of()).forGetter(SoldierClass::attributes),
             StrictField.of(SpellUse.CODEC.listOf(), "spells", List.of()).forGetter(SoldierClass::spells),
-            StrictField.of(StrictField.oneOf("free", "soldier", "squad"), "cast_cost", "free").forGetter(SoldierClass::castCost)
+            StrictField.of(StrictField.oneOf("free", "soldier", "squad"), "cast_cost", "free").forGetter(SoldierClass::castCost),
+            StrictField.of(Codec.intRange(1, 100), "tier", 1).forGetter(SoldierClass::tier),
+            StrictField.of(Codec.unboundedMap(StrictField.oneOf("mainhand", "offhand", "head", "chest", "legs", "feet"), Gear.CODEC), "equipment", Map.of()).forGetter(SoldierClass::equipment),
+            StrictField.of(Codec.intRange(0, 1000), "experience_per_hit", 3).forGetter(SoldierClass::experiencePerHit),
+            StrictField.of(Codec.floatRange(0, 10), "projectile_damage_taken", 1F).forGetter(SoldierClass::projectileDamage)
     ).apply(i, SoldierClass::new));
+
+    /** What may go into one slot. An empty "allow" means anything that is not denied. */
+    public record Gear(List<String> allow, List<String> deny) {
+        static final Codec<Gear> CODEC = RecordCodecBuilder.create(i -> i.group(
+                StrictField.of(Codec.STRING.listOf(), "allow", List.of()).forGetter(Gear::allow),
+                StrictField.of(Codec.STRING.listOf(), "deny", List.of()).forGetter(Gear::deny)).apply(i, Gear::new));
+    }
+
+    public boolean allows(EquipmentSlot slot, ItemStack stack) {
+        var g = equipment.get(slot.getName());
+        if (stack.isEmpty() || g == null) return true;
+        return g.deny.stream().noneMatch(w -> Cost.ItemMatch.test(w, stack)) && (g.allow.isEmpty() || g.allow.stream().anyMatch(w -> Cost.ItemMatch.test(w, stack)));
+    }
+
+    public static Component name(ResourceLocation id) { return Component.translatableWithFallback("class." + id.getNamespace() + "." + id.getPath().replace('/', '.'), id.getPath().replace('_', ' ').replace('/', ' ')); }
 
     public record SpellUse(ResourceLocation id, String use, float allyHealthBelow, int minWounded, float priority) {
         public static final Codec<SpellUse> CODEC = RecordCodecBuilder.create(i -> i.group(

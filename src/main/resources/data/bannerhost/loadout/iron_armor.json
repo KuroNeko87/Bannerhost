@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:man_at_arms",
+    "bannerhost:spearman",
+    "bannerhost:knight",
+    "bannerhost:sellsword",
+    "bannerhost:pikeman"
+  ],
+  "items": [
+    "minecraft:iron_helmet",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_leggings",
+    "minecraft:iron_boots"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 24
+    },
+    {
+      "type": "coins",
+      "price": 2,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

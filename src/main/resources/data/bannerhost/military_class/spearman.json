@@ -1,1 +1,15 @@
-{"schema":1,"attributes":{"minecraft:generic.max_health":5}}
+{
+  "schema": 1,
+  "tier": 2,
+  "fallback": "bannerhost:militia",
+  "attributes": {
+    "minecraft:generic.max_health": 5
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:polearms"
+      ]
+    }
+  }
+}

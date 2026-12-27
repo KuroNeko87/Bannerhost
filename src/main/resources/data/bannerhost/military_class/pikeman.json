@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "tier": 3,
+  "fallback": "bannerhost:spearman",
+  "attributes": {
+    "minecraft:generic.max_health": 10
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:polearms"
+      ]
+    }
+  },
+  "projectile_damage_taken": 0.75
+}

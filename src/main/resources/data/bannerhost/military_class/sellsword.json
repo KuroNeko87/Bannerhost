@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "tier": 3,
+  "fallback": "bannerhost:man_at_arms",
+  "attributes": {
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.movement_speed": 0.02
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#minecraft:swords",
+        "#minecraft:axes",
+        "#bannerhost:one_handed"
+      ],
+      "deny": [
+        "#bannerhost:polearms"
+      ]
+    },
+    "offhand": {
+      "deny": [
+        "#forge:tools/shields",
+        "#forge:shields",
+        "minecraft:shield"
+      ]
+    }
+  }
+}

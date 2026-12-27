@@ -2,6 +2,18 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-27, decisions made while building Phase 1
+
+| Decision | Reason |
+|---|---|
+| No network packet of our own from client to server | The screen uses Minecraft's menu clicks and numbered buttons. The server decides what they mean, so there is less to forge |
+| Equipment slots are the soldier's real slots | Nothing has to be copied back, so nothing is lost when a screen closes early |
+| Standing and orders belong to the roster, body and gear to the soldier | Orders reach unloaded soldiers, and no value has two owners |
+| All costs of a purchase draw from one working copy of the inventory | Two prices can never count the same coin |
+| Loadouts cost at least their crafting materials | Buying equipment never becomes a source of cheap items |
+| Neighbouring soldiers share one search for enemies | Less work for large armies |
+| Players may still strike neutral soldiers | As with villagers. Allies are protected |
+
 ## 2026-12-27, approval of the foundation
 
 The Phase 0 foundation is approved. Phase 1 starts when the client test passes.
@@ -14,11 +26,12 @@ The Phase 0 foundation is approved. Phase 1 starts when the client test passes.
 - Damage immunity, concentrated army damage and boss modifiers are settings.
 - These rules apply only when a Bannerhost soldier is the attacker. No global combat change.
 
-| Setting (draft) | Default |
+| Setting | Default |
 |---|---|
-| `melee_attackers_per_target` | 4, plus 1 for each full block of target width above 1 |
+| `melee_attackers_per_target` | 4, plus 2 for each block of target width above 1, fewer where the target is hemmed in |
 | `ranged_attackers_per_target` | 8 |
 | `casters_per_target` | 3 |
+| `crowd_damage_falloff` | 0, so every hit counts in full |
 | `damage_immunity` | `follow_weapon_mod`: as Better Combat does with it, vanilla without it. Also `vanilla` and `ignore` |
 | `boss_damage_multiplier` | 1.0, for entities in the tag `#bannerhost:bosses` |
 

@@ -77,6 +77,9 @@ public final class ServerTests {
         switch (mode) {
             case "client" -> { ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
             case "scenes" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); ClientScenes.add(script); }
+            case "crash_write" -> HostTests.crashWrite(script);
+            case "crash_read" -> HostTests.crashRead(script);
+            case "host" -> HostTests.add(script);
             case "bench" -> Bench.add(script);
             case "persist_write" -> persistWrite();
             case "persist_read" -> persistRead();
@@ -89,6 +92,7 @@ public final class ServerTests {
 
     private static void regression() {
         core();
+        HostTests.add(script);
         if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
         if (CompatManager.has("spell_casting")) SpellTests.add(script);
         EpicTests.add(script);
@@ -102,6 +106,7 @@ public final class ServerTests {
         if (!script.tick()) return;
         over = true;
         script.print("RESULT " + script.passes + " passed, " + script.failures + " failed");
+        if (mode().equals("crash_write")) Runtime.getRuntime().halt(137);
         if (mode().equals("persist_write")) {
             server.saveEverything(false, true, true);
             script.print("SAVED");

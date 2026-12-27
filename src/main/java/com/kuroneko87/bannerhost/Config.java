@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package com.kuroneko87.bannerhost;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+import java.util.List;
+
+/** Server settings, one file per world. Packs can ship defaults in the defaultconfigs folder. */
+public final class Config {
+    private Config() {}
+
+    /** What happens to the short invulnerability after a hit when a soldier strikes. */
+    public enum Immunity { FOLLOW_WEAPON_MOD, VANILLA, IGNORE }
+
+    public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT;
+    public static final ForgeConfigSpec.EnumValue<Immunity> IMMUNITY;
+    public static final ForgeConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF;
+    public static final ForgeConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS;
+
+    static {
+        var b = new ForgeConfigSpec.Builder();
+        b.push("army");
+        MAX_SOLDIERS = b.comment("Living soldiers one player may own.").defineInRange("max_soldiers_per_player", 100, 0, 10000);
+        HORN_RANGE = b.comment("How far the command horn is heard, in blocks.").defineInRange("horn_range", 15, 1, 128);
+        LEASH = b.comment("How far a soldier under orders chases an enemy, measured from its post or leader.").defineInRange("chase_distance", 24, 4, 128);
+        HEAL_OUT_OF_COMBAT = b.comment("Soldiers recover 1 health every 3 seconds after 20 seconds without combat.").define("heal_out_of_combat", true);
+        b.pop().push("combat");
+        MELEE_LIMIT = b.comment("Soldiers fighting one target hand to hand. Wide targets allow more, cramped ones fewer. Long weapons count half.").defineInRange("melee_attackers_per_target", 4, 1, 100);
+        RANGED_LIMIT = b.comment("Archers shooting at one target.").defineInRange("ranged_attackers_per_target", 8, 1, 100);
+        CASTER_LIMIT = b.comment("Casters attacking one target.").defineInRange("casters_per_target", 3, 1, 100);
+        IMMUNITY = b.comment("Invulnerability after a hit, only for hits by soldiers. FOLLOW_WEAPON_MOD does what Better Combat is set to, and vanilla behaviour without it.").defineEnum("damage_immunity", Immunity.FOLLOW_WEAPON_MOD);
+        BOSS_DAMAGE = b.comment("Damage of soldiers against entities in the tag bannerhost:bosses.").defineInRange("boss_damage_multiplier", 1.0, 0, 100);
+        CROWD_FALLOFF = b.comment("Damage lost for each further soldier on the same target. 0.05 means 5% less each, never below 25%.").defineInRange("crowd_damage_falloff", 0.0, 0, 1);
+        REFUSED_MODIFIERS = b.comment("Attribute modifiers whose name starts with one of these are removed from soldiers. Without this, Dungeon Difficulty would strengthen them for good.")
+                .defineListAllowEmpty(List.of("refused_modifiers"), () -> List.of("dungeon_difficulty:"), o -> o instanceof String);
+        b.pop().comment("What an owner gets for a kill made by a soldier. The owner must be online.").push("kill_rewards");
+        PLAYER_LOOT = b.comment("Loot that normally needs a player kill.").define("player_only_loot", false);
+        OWNER_EXPERIENCE = b.comment("Experience orbs.").define("experience", false);
+        KILL_CREDIT = b.comment("Advancements and statistics.").define("kill_credit", false);
+        b.pop();
+        SPEC = b.build();
+    }
+}

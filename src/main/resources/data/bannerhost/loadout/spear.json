@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:militia",
+    "bannerhost:spearman"
+  ],
+  "items": [
+    "bannerhost:iron_spear"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "type": "items",
+      "item": "minecraft:stick",
+      "count": 2
+    },
+    {
+      "type": "coins",
+      "price": 1,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

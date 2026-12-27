@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:militia",
+    "bannerhost:man_at_arms",
+    "bannerhost:knight"
+  ],
+  "items": [
+    "minecraft:iron_sword",
+    "minecraft:shield"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    {
+      "type": "items",
+      "item": "#minecraft:planks",
+      "count": 8
+    },
+    {
+      "type": "coins",
+      "price": 1,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

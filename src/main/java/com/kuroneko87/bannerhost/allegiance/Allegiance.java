@@ -2,6 +2,10 @@
 package com.kuroneko87.bannerhost.allegiance;
 
 import com.kuroneko87.bannerhost.soldier.Soldier;
+import com.kuroneko87.bannerhost.host.HostStore;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.OwnableEntity;
@@ -25,13 +29,32 @@ public final class Allegiance {
     private static final Map<Set<String>, Stance> DIPLOMACY = new HashMap<>();
     private static final Map<String, String> PLAYER_FACTION = new HashMap<>();
 
-    public static void setDiplomacy(String a, String b, Stance stance) { if (!a.equals(b)) DIPLOMACY.put(Set.of(a, b), stance); }
+    public static void setDiplomacy(String a, String b, Stance stance) { if (!a.equals(b)) DIPLOMACY.put(Set.of(a, b), stance); HostStore.touch(); }
 
     public static void setPlayerFaction(java.util.UUID player, @Nullable String faction) {
         if (faction == null) PLAYER_FACTION.remove("player:" + player); else PLAYER_FACTION.put("player:" + player, faction);
+        HostStore.touch();
     }
 
     public static void clear() { DIPLOMACY.clear(); PLAYER_FACTION.clear(); }
+
+    public static CompoundTag save() {
+        var out = new CompoundTag();
+        var list = new ListTag();
+        DIPLOMACY.forEach((pair, stance) -> { var i = pair.iterator(); var t = new CompoundTag(); t.putString("A", i.next()); t.putString("B", i.next()); t.putString("Stance", stance.name()); list.add(t); });
+        out.put("Diplomacy", list);
+        var f = new CompoundTag();
+        PLAYER_FACTION.forEach(f::putString);
+        out.put("Factions", f);
+        return out;
+    }
+
+    public static void load(CompoundTag in) {
+        clear();
+        for (var x : in.getList("Diplomacy", Tag.TAG_COMPOUND)) { var t = (CompoundTag) x; DIPLOMACY.put(Set.of(t.getString("A"), t.getString("B")), Stance.valueOf(t.getString("Stance"))); }
+        var f = in.getCompound("Factions");
+        for (var k : f.getAllKeys()) PLAYER_FACTION.put(k, f.getString(k));
+    }
 
     /** True when this service has an opinion: a soldier, or something acting for one, is involved. */
     public static boolean concerns(@Nullable Entity a, @Nullable Entity b) {

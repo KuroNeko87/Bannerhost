@@ -52,5 +52,8 @@ public final class ClientHooks {
     }
 
     @SubscribeEvent
+    public static void setup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) { e.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(Bannerhost.SOLDIER_MENU.get(), SoldierScreen::new)); }
+
+    @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) { e.registerEntityRenderer(Bannerhost.SOLDIER.get(), SoldierRenderer::new); }
 }

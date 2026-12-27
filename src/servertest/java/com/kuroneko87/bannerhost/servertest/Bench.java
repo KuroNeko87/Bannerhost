@@ -36,7 +36,7 @@ final class Bench {
         scene(t, "empty", 40, () -> at = nextSite());
         for (int n : new int[]{10, 25, 50, 100, 200}) {
             scene(t, n + " idle", 60, () -> { at = nextSite(); spawn(n, "t:red", 0, "minecraft:iron_sword", false); });
-            scene(t, n + " marching", 20, () -> { at = nextSite(); for (var s : spawn(n, "t:red", -30, "minecraft:iron_sword", false)) s.post = s.blockPosition().offset(0, 0, 60); });
+            scene(t, n + " marching", 20, () -> { at = nextSite(); for (var s : spawn(n, "t:red", -30, "minecraft:iron_sword", false)) s.command(com.kuroneko87.bannerhost.host.Order.guard("minecraft:overworld", s.blockPosition().offset(0, 0, 60))); });
             scene(t, n + " fighting " + n, 60, () -> { at = nextSite(); Allegiance.setDiplomacy("t:red", "t:blue", Stance.ENEMY); spawn(n, "t:red", -8, "minecraft:iron_sword", true); spawn(n, "t:blue", 8, "minecraft:iron_sword", true); });
             scene(t, n + " zombies fighting " + n + " iron golems, vanilla mobs", 60, () -> { at = nextSite(); vanilla(n); });
         }

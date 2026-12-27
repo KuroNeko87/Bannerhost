@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:sellsword"
+  ],
+  "items": [
+    "minecraft:iron_sword",
+    "minecraft:iron_sword"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 4
+    },
+    {
+      "type": "items",
+      "item": "minecraft:stick",
+      "count": 2
+    },
+    {
+      "type": "coins",
+      "price": 1,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

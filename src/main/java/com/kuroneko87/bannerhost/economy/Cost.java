@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package com.kuroneko87.bannerhost.economy;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.*;
+
+/** One part of a price. Other currencies add their own type here; the purchase itself stays the same. */
+public interface Cost {
+    String type();
+    /** Takes the price from the working copy, or returns false and leaves it as it was. */
+    boolean take(Purse purse);
+    Component describe();
+
+    Map<String, Codec<? extends Cost>> TYPES = new HashMap<>(Map.of("items", Items.CODEC, "coins", Coins.CODEC, "levels", Levels.CODEC));
+
+    Codec<Cost> CODEC = Codec.STRING.partialDispatch("type", c -> DataResult.success(c.type()),
+            t -> TYPES.containsKey(t) ? DataResult.success(TYPES.get(t)) : DataResult.error(() -> "unknown cost type '" + t + "'"));
+
+    /** Any mix of matching items. "#" starts a tag. */
+    record Items(String item, int count) implements Cost {
+        static final Codec<Items> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("item").forGetter(Items::item), Codec.intRange(1, 6400).fieldOf("count").forGetter(Items::count)).apply(i, Items::new));
+        @Override public String type() { return "items"; }
+        @Override public boolean take(Purse p) { return p.take(s -> ItemMatch.test(item, s), count); }
+        @Override public Component describe() { return Component.literal(count + " ").append(ItemMatch.name(item)); }
+    }
+
+    /** Coins of different value. Pays with the smallest first and gives change. */
+    record Coins(int price, Map<ResourceLocation, Integer> values) implements Cost {
+        static final Codec<Coins> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(1, 1_000_000).fieldOf("price").forGetter(Coins::price),
+                Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(1, 1_000_000)).fieldOf("values").forGetter(Coins::values)).apply(i, Coins::new));
+        @Override public String type() { return "coins"; }
+
+        private List<Map.Entry<Item, Integer>> known() {
+            return values.entrySet().stream().filter(e -> ForgeRegistries.ITEMS.containsKey(e.getKey()))
+                    .map(e -> Map.entry(ForgeRegistries.ITEMS.getValue(e.getKey()), e.getValue())).sorted(Map.Entry.comparingByValue()).toList();
+        }
+
+        @Override
+        public boolean take(Purse p) {
+            var coins = known();
+            long have = 0;
+            for (var c : coins) have += (long) p.count(s -> s.is(c.getKey())) * c.getValue();
+            if (coins.isEmpty() || have < price) return false;
+            // Taking everything small first can overpay, but never by more than change can cover with the smallest coin of value 1.
+            var used = new int[coins.size()];
+            long paid = 0;
+            for (int k = 0; k < used.length && paid < price; k++) {
+                var item = coins.get(k).getKey();
+                int v = coins.get(k).getValue(), n = p.count(s -> s.is(item));
+                used[k] = (int) Math.min(n, (price - paid + v - 1) / v);
+                paid += (long) used[k] * v;
+            }
+            long change = paid - price;
+            // Hand back what was taken needlessly, then make change from the largest coin down.
+            for (int k = used.length - 1; k >= 0; k--) { int v = coins.get(k).getValue(); int back = (int) Math.min(used[k], change / v); used[k] -= back; change -= (long) back * v; }
+            var give = new ArrayList<ItemStack>();
+            for (int k = used.length - 1; k >= 0 && change > 0; k--) { int v = coins.get(k).getValue(); int n = (int) (change / v); if (n > 0) { give.add(new ItemStack(coins.get(k).getKey(), n)); change -= (long) n * v; } }
+            if (change > 0) return false; // no coin small enough to give exact change
+            for (int k = 0; k < used.length; k++) { var item = coins.get(k).getKey(); if (used[k] > 0 && !p.take(s -> s.is(item), used[k])) throw new IllegalStateException("counted coins vanished"); }
+            give.forEach(p::give);
+            return true;
+        }
+
+        @Override public Component describe() {
+            var c = known();
+            if (c.isEmpty()) return Component.literal(price + " ?");
+            MutableComponent out = Component.empty(); int left = price;
+            for (int k = c.size() - 1; k >= 0; k--) { int n = left / c.get(k).getValue(); if (n == 0) continue; left -= n * c.get(k).getValue(); if (!out.getSiblings().isEmpty()) out.append(", "); out.append(Component.literal(n + " ").append(c.get(k).getKey().getDescription())); }
+            return out;
+        }
+    }
+
+    record Levels(int levels) implements Cost {
+        static final Codec<Levels> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.intRange(1, 1000).fieldOf("levels").forGetter(Levels::levels)).apply(i, Levels::new));
+        @Override public String type() { return "levels"; }
+        @Override public boolean take(Purse p) { if (p.levels < levels) return false; p.levels -= levels; return true; }
+        @Override public Component describe() { return Component.translatable("bannerhost.cost.levels", levels); }
+    }
+
+    /** "namespace:item" or "#namespace:tag". Unknown names match nothing, so data for absent mods is harmless. */
+    final class ItemMatch {
+        private ItemMatch() {}
+        public static boolean test(String what, ItemStack s) {
+            if (s.isEmpty()) return false;
+            if (what.startsWith("#")) { var id = ResourceLocation.tryParse(what.substring(1)); return id != null && s.is(TagKey.create(Registries.ITEM, id)); }
+            var key = ForgeRegistries.ITEMS.getKey(s.getItem());
+            return key != null && key.toString().equals(what);
+        }
+        public static Component name(String what) {
+            var id = ResourceLocation.tryParse(what.startsWith("#") ? what.substring(1) : what);
+            if (id == null) return Component.literal(what);
+            if (what.startsWith("#")) return Component.translatableWithFallback("tag.item." + id.getNamespace() + "." + id.getPath().replace('/', '.'), id.getPath().replace('_', ' ').replace('/', ' '));
+            var item = ForgeRegistries.ITEMS.getValue(id);
+            return item == null ? Component.literal(what) : item.getDescription();
+        }
+    }
+}

@@ -2,6 +2,22 @@
 package com.kuroneko87.bannerhost.allegiance;
 
 import com.kuroneko87.bannerhost.Bannerhost;
+import com.kuroneko87.bannerhost.Config;
+import com.kuroneko87.bannerhost.combat.Engagement;
+import com.kuroneko87.bannerhost.military.ClassRegistry;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
+import javax.annotation.Nullable;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.EntityHitResult;
@@ -29,7 +45,47 @@ public final class AllegianceEvents {
 
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent e) {
-        if (e.getEntity() instanceof Soldier s && !s.level().isClientSide) s.onHurtBy(Allegiance.principal(e.getSource().getEntity()), e.getAmount());
+        if (e.getEntity().level().isClientSide) return;
+        if (e.getEntity() instanceof Soldier s) {
+            if (e.getSource().is(DamageTypeTags.IS_PROJECTILE)) e.setAmount(e.getAmount() * ClassRegistry.get(s.activeClass()).projectileDamage());
+            s.onHurtBy(Allegiance.principal(e.getSource().getEntity()), e.getAmount());
+        }
+        if (Allegiance.principal(e.getSource().getEntity()) instanceof Soldier) {
+            float f = Engagement.crowdFactor(e.getEntity());
+            if (e.getEntity().getType().is(BOSSES)) f *= Config.BOSS_DAMAGE.get().floatValue();
+            if (f != 1) e.setAmount(e.getAmount() * f);
+        }
+    }
+
+    public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Bannerhost.id("bosses"));
+
+    /** Damage that really landed on an enemy is what soldiers learn from. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDamage(LivingDamageEvent e) {
+        if (e.getAmount() > 0 && Allegiance.principal(e.getSource().getEntity()) instanceof Soldier s && Allegiance.stance(s, e.getEntity()) == Stance.ENEMY)
+            s.gainExperience(ClassRegistry.get(s.activeClass()).experiencePerHit());
+    }
+
+    /** The owner of the soldier that made this kill, when online. */
+    @Nullable private static ServerPlayer owner(DamageSource source) {
+        return Allegiance.principal(source.getEntity()) instanceof Soldier s && s.standing.owner != null && s.getServer() != null ? s.getServer().getPlayerList().getPlayer(s.standing.owner) : null;
+    }
+
+    /** By default the owner gets nothing from a soldier's kill, and only ordinary loot drops. */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onDeath(LivingDeathEvent e) {
+        if (e.getEntity().level().isClientSide) return;
+        var p = owner(e.getSource());
+        if (p == null || e.getEntity() instanceof Player) return;
+        if (Config.PLAYER_LOOT.get()) e.getEntity().setLastHurtByPlayer(p);
+        if (Config.OWNER_EXPERIENCE.get() && e.getEntity() instanceof Mob m) p.giveExperiencePoints(m.getExperienceReward());
+        if (Config.KILL_CREDIT.get()) { CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(p, e.getEntity(), e.getSource()); p.awardStat(Stats.ENTITY_KILLED.get(e.getEntity().getType())); }
+    }
+
+    /** Player-only loot switches on experience orbs as well. That is a separate setting, already paid out above. */
+    @SubscribeEvent
+    public static void onExperience(LivingExperienceDropEvent e) {
+        if (Config.PLAYER_LOOT.get() && e.getEntity().getLastDamageSource() != null && owner(e.getEntity().getLastDamageSource()) != null) e.setCanceled(true);
     }
 
     @SubscribeEvent

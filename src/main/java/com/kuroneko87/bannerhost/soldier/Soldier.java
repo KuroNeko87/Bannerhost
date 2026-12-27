@@ -5,12 +5,16 @@ import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.allegiance.Stance;
 import com.kuroneko87.bannerhost.allegiance.Standing;
 import com.kuroneko87.bannerhost.combat.*;
+import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.compat.CompatManager;
+import com.kuroneko87.bannerhost.host.HostStore;
+import com.kuroneko87.bannerhost.host.Order;
+import com.kuroneko87.bannerhost.menu.SoldierMenu;
 import com.kuroneko87.bannerhost.military.ClassRegistry;
 import com.kuroneko87.bannerhost.military.SoldierClass;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,7 +28,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
@@ -41,11 +50,14 @@ public class Soldier extends PathfinderMob {
     private static final UUID CLASS_BONUS = UUID.fromString("b8f5d6a2-52a4-4f6f-8b2f-1a6f1b7a9c33");
 
     public UUID soldierId = UUID.randomUUID();
-    public final Standing standing = new Standing();
+    /** While the soldier is loaded this is the roster's own object. */
+    public Standing standing = new Standing();
+    public Order order = Order.FREE;
+    /** Recent purchases this body has received, to compare with the journal after a crash. */
+    public final Set<UUID> purchases = new LinkedHashSet<>();
     public final ActionController controller = new ActionController(this);
     public final SimpleContainer pack = new SimpleContainer(9);
     @Nullable public Container squadSupply;
-    @Nullable public BlockPos post;
 
     /** What the soldier has earned. Never changed because a mod went missing. */
     private ResourceLocation intendedClass = ClassRegistry.DEFAULT;
@@ -56,6 +68,11 @@ public class Soldier extends PathfinderMob {
 
     /** Gear whose mod is missing, kept as raw data and written back unchanged. */
     private final Map<String, ListTag> quarantine = new HashMap<>();
+    private final List<CompoundTag> lost = new ArrayList<>();
+    private boolean admitted;
+    private long lastFight;
+    /** The one player who has the equipment screen open. */
+    @Nullable public Player viewer;
     /** What the soldier is casting, for clients. Empty when idle. Only the spell module knows the format. */
     private static final EntityDataAccessor<String> CAST = SynchedEntityData.defineId(Soldier.class, EntityDataSerializers.STRING);
 
@@ -84,9 +101,8 @@ public class Soldier extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new FightGoal());
+        goalSelector.addGoal(2, new FollowGoal());
         goalSelector.addGoal(3, new PostGoal());
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
-                e -> Allegiance.stance(this, e) == Stance.ENEMY));
     }
 
     // ---- class ----
@@ -125,13 +141,151 @@ public class Soldier extends PathfinderMob {
         super.customServerAiStep();
         if (classGeneration != ClassRegistry.generation()) refreshClass();
         var t = getTarget();
-        if (t != null && !t.isAlive()) setTarget(null);
+        if (t != null && !keeps(t)) setTarget(null);
+        if (getTarget() == null && (tickCount + getId()) % 5 == 0) chooseTarget();
+        if (getTarget() != null) lastFight = level().getGameTime();
+        else if (Config.HEAL_OUT_OF_COMBAT.get() && tickCount % 60 == 0 && level().getGameTime() - lastFight > 400) heal(1);
+        if (tickCount % 100 == 0) refuseModifiers();
         controller.tick(getTarget());
+    }
+
+    @Override
+    public void tick() {
+        if (!level().isClientSide && !admitted) {
+            var host = HostStore.get();
+            if (host != null && !host.admit(this)) { discard(); return; }
+            admitted = true;
+            refuseModifiers();
+        }
+        super.tick();
+    }
+
+    @Override
+    public void remove(RemovalReason why) {
+        if (!level().isClientSide && admitted && HostStore.get() != null) HostStore.get().left(this, why);
+        super.remove(why);
+    }
+
+    // ---- targets ----
+
+    /** Which kind of place this soldier takes at a target. */
+    public Engagement.Kind fightsAs() {
+        if (getMainHandItem().getItem() instanceof BowItem) return Engagement.Kind.RANGED;
+        return CompatManager.has("spell_casting") && ClassRegistry.get(activeClass).spells().stream().anyMatch(x -> x.use().equals("attack")) ? Engagement.Kind.MAGIC : Engagement.Kind.MELEE;
+    }
+
+    private void chooseTarget() {
+        double range = getAttributeValue(Attributes.FOLLOW_RANGE);
+        var near = new ArrayList<LivingEntity>();
+        for (var e : EnemyScan.around(this, 32))
+            if (e != this && e.isAlive() && e.level() == level() && distanceToSqr(e) < range * range && Allegiance.stance(this, e) == Stance.ENEMY && canAttack(e) && inLeash(e)) near.add(e);
+        near.sort(Comparator.comparingDouble(this::distanceToSqr));
+        int looked = 0;
+        for (var e : near) {
+            if (++looked > 12) return;
+            if (!Engagement.hasRoom(e, this) || !getSensing().hasLineOfSight(e)) continue;
+            setTarget(e);
+            return;
+        }
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity e) {
+        super.setTarget(e);
+        if (getTarget() != null) Engagement.join(getTarget(), this);
+    }
+
+    private boolean keeps(LivingEntity e) {
+        double range = getAttributeValue(Attributes.FOLLOW_RANGE) * 1.5;
+        return e.isAlive() && e.level() == level() && distanceToSqr(e) < range * range && Allegiance.mayHarm(this, e) && canAttack(e) && inLeash(e);
+    }
+
+    /** Under orders a soldier does not chase enemies across the map. */
+    private boolean inLeash(LivingEntity e) {
+        double leash = Config.LEASH.get();
+        return switch (order.kind()) {
+            case FREE -> true;
+            case GUARD -> order.pos().distToCenterSqr(e.position()) < leash * leash || !here();
+            case FOLLOW -> { var p = level().getPlayerByUUID(order.leader()); yield p == null || p.distanceToSqr(e) < leash * leash; }
+        };
+    }
+    /** A post in another dimension cannot be walked to, so the soldier stays where it is. */
+    private boolean here() { return order.dimension() == null || order.dimension().equals(level().dimension().location().toString()); }
+
+    public void guardHere() { command(Order.guard(level().dimension().location().toString(), blockPosition())); }
+    public void command(Order o) {
+        var host = HostStore.get();
+        var e = host == null ? null : host.entry(soldierId);
+        if (e != null) host.order(e, o); else order = o;
+        getNavigation().stop();
+    }
+
+    // ---- service ----
+
+    public void gainExperience(int amount) { experience = Math.min(1_000_000, experience + amount); }
+
+    /** Puts an item into the pack, or on the ground when the pack is full. */
+    public void receive(ItemStack stack) { var rest = pack.addItem(stack.copy()); if (!rest.isEmpty()) spawnAtLocation(rest); }
+
+    /** Fills empty slots from the pack with what the class may use. */
+    public void equipFromPack() {
+        var c = ClassRegistry.get(activeClass);
+        for (int i = 0; i < pack.getContainerSize(); i++) {
+            var x = pack.getItem(i);
+            if (x.isEmpty()) continue;
+            var slot = getEquipmentSlotForItem(x);
+            boolean weapon = !x.getAttributeModifiers(EquipmentSlot.MAINHAND).isEmpty();
+            // A second weapon goes into the other hand only for classes that have a rule for that hand.
+            if (slot == EquipmentSlot.MAINHAND && weapon && !getMainHandItem().isEmpty() && c.equipment().containsKey("offhand")) slot = EquipmentSlot.OFFHAND;
+            if (slot == EquipmentSlot.MAINHAND && !weapon && !(x.getItem() instanceof BowItem) || !getItemBySlot(slot).isEmpty() || !c.allows(slot, x)) continue;
+            setItemSlot(slot, pack.removeItem(i, 1));
+        }
+    }
+
+    /** Takes one matching item back, wherever the soldier carries it. */
+    public void surrender(ItemStack stack) {
+        for (var slot : EquipmentSlot.values()) if (ItemStack.isSameItem(getItemBySlot(slot), stack)) { setItemSlot(slot, ItemStack.EMPTY); return; }
+        for (int i = 0; i < pack.getContainerSize(); i++) if (ItemStack.isSameItem(pack.getItem(i), stack)) { pack.removeItem(i, 1); return; }
+    }
+
+    /** Gear the current class may not use goes into the pack. */
+    public void stowForbiddenGear() {
+        var c = ClassRegistry.get(activeClass);
+        for (var slot : EquipmentSlot.values()) { var i = getItemBySlot(slot); if (!c.allows(slot, i)) { setItemSlot(slot, ItemStack.EMPTY); receive(i); } }
+    }
+
+    /** Lasting bonuses from other mods that would make a soldier's strength depend on where it has been. */
+    private void refuseModifiers() {
+        var refused = Config.REFUSED_MODIFIERS.get();
+        if (refused.isEmpty()) return;
+        float share = getHealth() / getMaxHealth(); boolean any = false;
+        for (var a : ForgeRegistries.ATTRIBUTES) {
+            var i = getAttribute(a);
+            if (i == null) continue;
+            for (var m : List.copyOf(i.getModifiers())) if (refused.stream().anyMatch(m.getName()::startsWith)) { i.removeModifier(m); any = true; }
+        }
+        if (any) setHealth(getMaxHealth() * share);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean player) {
+        super.dropCustomDeathLoot(source, looting, player);
+        for (var i : pack.removeAllItems()) spawnAtLocation(i);
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player p, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND || p.isSecondaryUseActive()) return InteractionResult.PASS;
+        if (level().isClientSide) return InteractionResult.CONSUME;
+        if (!standing.mayCommand(p.getUUID())) return InteractionResult.PASS;
+        SoldierMenu.open((ServerPlayer) p, this);
+        return InteractionResult.CONSUME;
     }
 
     public void onHurtBy(@Nullable Entity by, float amount) {
         if (by instanceof LivingEntity l && by != this && Allegiance.stance(this, by) != Stance.ALLY) {
             provokers.put(by.getUUID(), level().getGameTime() + 600);
+            lastFight = level().getGameTime();
             if (getTarget() == null) setTarget(l);
         }
         if (amount >= getMaxHealth() * 0.2F) controller.interrupt(CombatAction.Interruption.HEAVY_HIT);
@@ -167,13 +321,19 @@ public class Soldier extends PathfinderMob {
         standing.save(st);
         tag.put("Standing", st);
         tag.put("Pack", pack.createTag());
-        if (post != null) tag.putLong("Post", post.asLong());
+        tag.put("Order", order.save());
+        var bought = new ListTag();
+        purchases.stream().skip(Math.max(0, purchases.size() - 16)).forEach(u -> bought.add(NbtUtils.createUUID(u)));
+        tag.put("Purchases", bought);
+        var gone = new ListTag();
+        gone.addAll(lost);
         // Put the unknown items back exactly where they were, unless the slot is in use again.
         quarantine.forEach((key, raw) -> {
             var out = tag.getList(key, Tag.TAG_COMPOUND);
             for (int i = 0; i < raw.size() && i < out.size(); i++)
-                if (!raw.getCompound(i).isEmpty() && out.getCompound(i).isEmpty()) out.set(i, raw.getCompound(i).copy());
+                if (!raw.getCompound(i).isEmpty()) { if (out.getCompound(i).isEmpty()) out.set(i, raw.getCompound(i).copy()); else gone.add(raw.getCompound(i).copy()); }
         });
+        tag.put("LostGear", gone); // unknown items whose slot has been filled again
     }
 
     @Override
@@ -197,7 +357,14 @@ public class Soldier extends PathfinderMob {
         experience = tag.getInt("Experience");
         standing.load(tag.getCompound("Standing"));
         pack.fromTag(tag.getList("Pack", Tag.TAG_COMPOUND));
-        post = tag.contains("Post") ? BlockPos.of(tag.getLong("Post")) : null;
+        order = Order.load(tag.getCompound("Order"));
+        purchases.clear();
+        for (var x : tag.getList("Purchases", Tag.TAG_INT_ARRAY)) purchases.add(NbtUtils.loadUUID(x));
+        lost.clear();
+        for (var x : tag.getList("LostGear", Tag.TAG_COMPOUND)) {
+            var id = ResourceLocation.tryParse(((CompoundTag) x).getString("id"));
+            if (id != null && ForgeRegistries.ITEMS.containsKey(id)) pack.addItem(ItemStack.of((CompoundTag) x)); else lost.add((CompoundTag) x);
+        }
         classGeneration = -1;
     }
 
@@ -227,9 +394,21 @@ public class Soldier extends PathfinderMob {
     private final class PostGoal extends Goal {
         private int repath;
         PostGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
-        @Override public boolean canUse() { return post != null && getTarget() == null && post.distToCenterSqr(position()) > 2.25; }
+        @Override public boolean canUse() { return order.kind() == Order.Kind.GUARD && here() && getTarget() == null && order.pos().distToCenterSqr(position()) > 2.25; }
         @Override public void start() { repath = 0; }
-        @Override public void tick() { if (--repath <= 0) { repath = 20; getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 1); } }
+        @Override public void tick() { if (--repath <= 0) { repath = 20; var p = order.pos(); getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 1); } }
+        @Override public void stop() { getNavigation().stop(); }
+    }
+
+    /** Walks after the leader. Never teleports. */
+    private final class FollowGoal extends Goal {
+        private int repath;
+        FollowGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Nullable private Player leader() { return order.kind() == Order.Kind.FOLLOW ? level().getPlayerByUUID(order.leader()) : null; }
+        @Override public boolean canUse() { var p = leader(); return p != null && getTarget() == null && distanceToSqr(p) > 25; }
+        @Override public boolean canContinueToUse() { var p = leader(); return p != null && getTarget() == null && distanceToSqr(p) > 9; }
+        @Override public void start() { repath = 0; }
+        @Override public void tick() { var p = leader(); if (p == null) return; getLookControl().setLookAt(p, 10, 40); if (--repath <= 0) { repath = 10; getNavigation().moveTo(p, distanceToSqr(p) > 144 ? 1.35 : 1.1); } }
         @Override public void stop() { getNavigation().stop(); }
     }
 }

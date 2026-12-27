@@ -23,7 +23,7 @@ final class ClientScenes {
     static ServerPlayer viewer;
     static int pictures;
 
-    interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); }
+    interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); String screen(); void press(int button); }
     static volatile Eyes eyes;
 
     private static final class Answer { volatile Boolean ok; volatile String text = "no answer from the client"; }
@@ -46,13 +46,15 @@ final class ClientScenes {
             @Override public boolean animator() { return false; }
             @Override public String shown() { return "[rehearsal]"; }
             @Override public String unknown() { return "[]"; }
+            @Override public String screen() { return "SoldierScreen (rehearsal: " + viewer.containerMenu.getClass().getSimpleName() + ")"; }
+            @Override public void press(int button) { viewer.containerMenu.clickMenuButton(viewer, button); }
         };
     }
 
     static void scene() {
         at = nextSite();
         viewer.teleportTo(level, at.getX() + 5.5, at.getY() + 0.6, at.getZ() + 2.0, 90, 8);
-        viewer.getAbilities().flying = true; viewer.onUpdateAbilities();
+        viewer.setGameMode(GameType.CREATIVE); viewer.getAbilities().flying = true; viewer.onUpdateAbilities();
     }
 
     static void waitForPlayer(Script t) {
@@ -77,6 +79,18 @@ final class ClientScenes {
         t.run(() -> { scene(); for (int i = 0; i < 4; i++) { var s = soldier(at, 0, i * 1.2, "t:red", "bannerhost:militia", i % 2 == 0 ? "minecraft:iron_sword" : "bannerhost:iron_pike", i % 2 == 0 ? first("magistuarmory:iron_heatershield", "minecraft:shield") : null); s.setNoAi(true); s.setYRot(-90); s.setYHeadRot(-90); s.setYBodyRot(-90);
               s.setItemSlot(EquipmentSlot.HEAD, item(set + "_helmet")); s.setItemSlot(EquipmentSlot.CHEST, item(set + "_chestplate")); s.setItemSlot(EquipmentSlot.LEGS, item(set + "_leggings")); s.setItemSlot(EquipmentSlot.FEET, item(set + "_boots")); } }).pause(30);
         picture(t, "armoured_line");
+
+        t.section("client screen").run(() -> { scene(); viewer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, HostTests.banner(1)); HostTests.useOn(viewer, viewer.getMainHandItem(), at.offset(1, -1, 1)); }).pause(5)
+         .check("a banner recruits a soldier", () -> HostTests.army(viewer).size() == 1, () -> HostTests.army(viewer).size() + " soldiers")
+         .run(() -> { a = HostTests.army(viewer).get(0); a.experience = 100; a.setItemSlot(EquipmentSlot.MAINHAND, item("bannerhost:iron_spear")); a.setItemSlot(EquipmentSlot.CHEST, item("minecraft:iron_chestplate")); a.receive(item("minecraft:bread"));
+              viewer.teleportTo(level, at.getX() + 5, at.getY() + 0.6, at.getZ() + 1.5, 90, 8); viewer.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 3)); viewer.setGameMode(GameType.SURVIVAL);
+              com.kuroneko87.bannerhost.menu.SoldierMenu.open(viewer, a); }).pause(20);
+        picture(t, "soldier_screen");
+        ask(t, "the soldier's screen is open", () -> eyes.screen().contains("SoldierScreen"), () -> eyes.screen());
+        t.pause(5).run(() -> CLIENT.add(() -> eyes.press(HostTests.offer((com.kuroneko87.bannerhost.menu.SoldierMenu) viewer.containerMenu, "militia_to_spearman")))).pause(25)
+         .check("pressing the button promotes and takes 3 nuggets", () -> a.intendedClass().getPath().equals("spearman") && HostTests.money(viewer) == 24, () -> a.intendedClass() + ", gold " + HostTests.money(viewer));
+        picture(t, "after_promotion");
+        t.pause(5).run(() -> { viewer.closeContainer(); viewer.setGameMode(GameType.CREATIVE); viewer.getInventory().clearContent(); }).pause(10);
 
         if (!CompatManager.has("spell_casting")) return;
         String staff = first("wizards:staff_fire", "wizards:staff_arcane", "minecraft:stick"), wand = first("paladins:holy_wand", "paladins:acolyte_wand", "minecraft:stick");

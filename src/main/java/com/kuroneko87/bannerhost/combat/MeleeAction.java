@@ -2,6 +2,7 @@
 package com.kuroneko87.bannerhost.combat;
 
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
+import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.net.Net;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.world.InteractionHand;
@@ -100,7 +101,8 @@ public final class MeleeAction implements CombatAction {
             attack.addTransientModifier(new AttributeModifier(SWING, "Swing", swing.damage() * spread - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
             try {
                 for (var e : targets) {
-                    if (profile.ignoreInvulnerability()) e.invulnerableTime = 0;
+                    boolean ignore = switch (Config.IMMUNITY.get()) { case FOLLOW_WEAPON_MOD -> profile.ignoreInvulnerability(); case VANILLA -> false; case IGNORE -> true; };
+                    if (ignore) e.invulnerableTime = 0;
                     ItemStack weapon = s.getMainHandItem();
                     // doHurtTarget covers damage enchantments, knockback and fire aspect.
                     // hurtEnemy adds what mobs normally skip: durability and weapon traits.

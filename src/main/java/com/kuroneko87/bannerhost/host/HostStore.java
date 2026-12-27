@@ -1,0 +1,294 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package com.kuroneko87.bannerhost.host;
+
+import com.kuroneko87.bannerhost.Bannerhost;
+import com.kuroneko87.bannerhost.allegiance.Allegiance;
+import com.kuroneko87.bannerhost.soldier.Soldier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.*;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.storage.LevelResource;
+import javax.annotation.Nullable;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+
+/**
+ * Everything the host remembers about a world, in one file: roster, diplomacy, held duplicates and the purchase
+ * journal. The file is replaced in one step and the previous one is kept, so a crash never leaves half a file.
+ */
+public final class HostStore {
+    private static final String MARKS = "BannerhostPurchases";
+    @Nullable private static HostStore active;
+
+    private final MinecraftServer server;
+    private final Path file;
+    private final Map<UUID, RosterEntry> roster = new LinkedHashMap<>();
+    private final Map<UUID, Transaction> journal = new LinkedHashMap<>();
+    /** Soldiers whose price turned out never to have been paid. */
+    private final Set<UUID> voided = new HashSet<>();
+    /** Second copies of a soldier that is already loaded, kept for an admin. */
+    private final List<CompoundTag> held = new ArrayList<>();
+    private final Map<UUID, Soldier> live = new HashMap<>();
+    private boolean dirty;
+
+    private HostStore(MinecraftServer server) {
+        this.server = server;
+        file = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("bannerhost.dat");
+    }
+
+    @Nullable public static HostStore get() { return active; }
+
+    // ---- life cycle ----
+
+    static void open(MinecraftServer server) {
+        Allegiance.clear();
+        active = new HostStore(server);
+        active.read();
+    }
+    static void close() {
+        if (active != null && active.dirty) active.write();
+        active = null;
+        Allegiance.clear();
+        com.kuroneko87.bannerhost.combat.Engagement.clear();
+        com.kuroneko87.bannerhost.combat.EnemyScan.clear();
+    }
+
+    private Path previous() { return file.resolveSibling("bannerhost.dat_old"); }
+
+    private void read() {
+        for (var p : List.of(file, previous())) {
+            if (!Files.exists(p)) continue;
+            try {
+                load(NbtIo.readCompressed(p.toFile()));
+                if (p != file) Bannerhost.LOG.error("The host file was unreadable. The previous one is in use.");
+                return;
+            } catch (IOException | RuntimeException e) {
+                Bannerhost.LOG.error("Cannot read {}", p, e);
+                roster.clear(); journal.clear(); voided.clear(); held.clear();
+                try { Files.copy(p, p.resolveSibling(p.getFileName() + ".damaged"), StandardCopyOption.REPLACE_EXISTING); } catch (IOException ignored) {}
+            }
+        }
+    }
+
+    private void load(CompoundTag t) {
+        for (var x : t.getList("Roster", Tag.TAG_COMPOUND)) { var e = RosterEntry.load((CompoundTag) x); roster.put(e.id, e); }
+        for (var x : t.getList("Journal", Tag.TAG_COMPOUND)) { var e = Transaction.load((CompoundTag) x); journal.put(e.id, e); }
+        for (var x : t.getList("Voided", Tag.TAG_INT_ARRAY)) voided.add(NbtUtils.loadUUID(x));
+        for (var x : t.getList("Held", Tag.TAG_COMPOUND)) held.add((CompoundTag) x);
+        Allegiance.load(t.getCompound("Allegiance"));
+    }
+
+    private void write() {
+        var t = new CompoundTag();
+        t.putInt("DataVersion", 1);
+        var a = new ListTag(); roster.values().forEach(e -> a.add(e.save())); t.put("Roster", a);
+        var b = new ListTag(); journal.values().forEach(e -> b.add(e.save())); t.put("Journal", b);
+        var c = new ListTag(); voided.forEach(u -> c.add(NbtUtils.createUUID(u))); t.put("Voided", c);
+        var d = new ListTag(); d.addAll(held); t.put("Held", d);
+        t.put("Allegiance", Allegiance.save());
+        try {
+            Files.createDirectories(file.getParent());
+            var next = file.resolveSibling("bannerhost.dat_new");
+            NbtIo.writeCompressed(t, next.toFile());
+            if (Files.exists(file)) Files.copy(file, previous(), StandardCopyOption.REPLACE_EXISTING);
+            try { Files.move(next, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
+            catch (AtomicMoveNotSupportedException e) { Files.move(next, file, StandardCopyOption.REPLACE_EXISTING); }
+            dirty = false;
+        } catch (IOException e) { Bannerhost.LOG.error("Cannot save the host file", e); }
+    }
+
+    public void changed() { dirty = true; }
+    public static void touch() { if (active != null) active.dirty = true; }
+
+    // ---- roster ----
+
+    public Collection<RosterEntry> roster() { return Collections.unmodifiableCollection(roster.values()); }
+    @Nullable public RosterEntry entry(UUID soldier) { return roster.get(soldier); }
+    @Nullable public Soldier live(UUID soldier) { return live.get(soldier); }
+    public List<CompoundTag> held() { return Collections.unmodifiableList(held); }
+    public long owned(UUID player) { return roster.values().stream().filter(e -> e.alive() && player.equals(e.standing.owner)).count(); }
+
+    /** The first tick of a soldier. False means it must not exist here. */
+    public boolean admit(Soldier s) {
+        var id = s.soldierId;
+        if (voided.contains(id)) { Bannerhost.LOG.info("{} was never paid for before the last crash and leaves", s.getName().getString()); return false; }
+        var other = live.get(id);
+        if (other != null && other != s && !other.isRemoved()) {
+            held.add(s.saveWithoutId(new CompoundTag()));
+            dirty = true;
+            Bannerhost.LOG.warn("A second copy of soldier {} appeared at {} and was set aside", id, s.blockPosition());
+            return false;
+        }
+        live.put(id, s);
+        var e = roster.get(id);
+        if (e == null) { // summoned by command, or the host file was lost: the soldier's own copy rebuilds the entry
+            e = new RosterEntry(id);
+            e.standing = s.standing; e.order = s.order;
+            roster.put(id, e);
+        } else { s.standing = e.standing; s.order = e.order; }
+        e.state = RosterEntry.State.ACTIVE;
+        for (var t : List.copyOf(journal.values())) if (t.soldier.equals(id) && t.paid != null) { settle(t, s); journal.remove(t.id); }
+        e.refresh(s);
+        dirty = true;
+        return true;
+    }
+
+    /** Brings a soldier into line with what was really paid. */
+    private void settle(Transaction t, Soldier s) {
+        boolean has = s.purchases.contains(t.id);
+        if (t.kind == Transaction.Kind.RECRUIT || has == t.paid) return;
+        Bannerhost.LOG.info("Repairing {} of {} after a crash, paid: {}", t.kind, s.getName().getString(), t.paid);
+        if (t.kind == Transaction.Kind.PROMOTE) {
+            s.setIntendedClass(new ResourceLocation(t.detail.getString(t.paid ? "To" : "From")));
+            s.experience = t.paid ? 0 : t.detail.getInt("Experience");
+        } else for (var x : t.detail.getList("Items", Tag.TAG_COMPOUND)) {
+            var item = net.minecraft.world.item.ItemStack.of((CompoundTag) x);
+            if (t.paid) s.receive(item); else s.surrender(item);
+        }
+        if (t.paid) s.purchases.add(t.id); else s.purchases.remove(t.id);
+    }
+
+    public void left(Soldier s, Entity.RemovalReason why) {
+        if (live.get(s.soldierId) != s) return;
+        live.remove(s.soldierId);
+        var e = roster.get(s.soldierId);
+        if (e == null) return;
+        e.refresh(s);
+        switch (why) {
+            case KILLED -> e.state = RosterEntry.State.DEAD;
+            case DISCARDED -> { if (e.state != RosterEntry.State.DISMISSED) roster.remove(s.soldierId); }
+            case CHANGED_DIMENSION -> {}
+            default -> e.state = RosterEntry.State.UNLOADED;
+        }
+        dirty = true;
+    }
+
+    /** Works for unloaded soldiers too: they find the newest order when they load. */
+    public void order(RosterEntry e, Order o) {
+        e.order = o;
+        var s = live.get(e.id);
+        if (s != null) s.order = o;
+        dirty = true;
+    }
+
+    /** Followers of a player who leaves stand guard where they are. */
+    void leaderLeft(UUID player) {
+        for (var e : roster.values()) if (e.alive() && e.order.kind() == Order.Kind.FOLLOW && player.equals(e.order.leader())) {
+            var s = live.get(e.id);
+            order(e, s == null ? Order.guard(e.dimension, e.pos) : Order.guard(s.level().dimension().location().toString(), s.blockPosition()));
+        }
+    }
+
+    // ---- purchases ----
+
+    /** Call in the same tick as the purchase, after everything has happened. */
+    public void record(ServerPlayer payer, Transaction t) {
+        journal.put(t.id, t);
+        var root = payer.getPersistentData();
+        var keep = root.getCompound(Player.PERSISTED_NBT_TAG);
+        var marks = new ListTag();
+        for (var x : keep.getList(MARKS, Tag.TAG_INT_ARRAY)) if (journal.containsKey(NbtUtils.loadUUID(x))) marks.add(x);
+        marks.add(NbtUtils.createUUID(t.id));
+        keep.put(MARKS, marks);
+        root.put(Player.PERSISTED_NBT_TAG, keep);
+        write();
+    }
+    public int openPurchases() { return journal.size(); }
+
+    void playerSaved(UUID player) { for (var t : journal.values()) if (t.payer.equals(player)) t.playerSaved = true; }
+    void worldSaved(ServerLevel level) {
+        var d = level.dimension().location().toString();
+        for (var t : journal.values()) if (t.dimension.equals(d)) t.worldSaved = true;
+        if (level == server.overworld() && dirty) write();
+    }
+
+    /** A purchase is forgotten only some time after both files were written, because chunks are written in the background. */
+    void tick() {
+        long now = server.getTickCount();
+        for (var s : List.copyOf(live.values())) if ((now + s.getId()) % 40 == 0) { var e = roster.get(s.soldierId); if (e != null && e.refresh(s)) dirty = true; }
+        for (var i = journal.values().iterator(); i.hasNext(); ) {
+            var t = i.next();
+            if (!t.playerSaved || !t.worldSaved) continue;
+            if (t.settledAt == 0) t.settledAt = now;
+            else if (now - t.settledAt > 200) { i.remove(); dirty = true; }
+        }
+        for (var i = missing.iterator(); i.hasNext(); ) if (i.next().tick()) i.remove();
+    }
+
+    // ---- after a restart ----
+
+    private final List<Recovery> missing = new ArrayList<>();
+
+    void recover() {
+        for (var t : List.copyOf(journal.values())) {
+            if (t.paid == null) t.paid = marked(t.payer, t.id);
+            if (t.kind != Transaction.Kind.RECRUIT) continue; // settled when the soldier loads
+            if (t.paid) missing.add(new Recovery(t));
+            else { voided.add(t.soldier); roster.remove(t.soldier); journal.remove(t.id); }
+            dirty = true;
+        }
+        if (dirty) write();
+    }
+
+    /** Reads the payer's own saved data. In singleplayer the host's data comes from the world file, as the game itself does it. */
+    private boolean marked(UUID player, UUID purchase) {
+        CompoundTag tag = null;
+        var host = server.getSingleplayerProfile();
+        if (host != null && player.equals(host.getId())) tag = server.getWorldData().getLoadedPlayerTag();
+        var f = server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player + ".dat");
+        if (tag == null && Files.exists(f)) try { tag = NbtIo.readCompressed(f.toFile()); } catch (IOException e) { Bannerhost.LOG.error("Cannot read {}", f, e); }
+        if (tag == null) return false;
+        for (var x : tag.getCompound("ForgeData").getCompound(Player.PERSISTED_NBT_TAG).getList(MARKS, Tag.TAG_INT_ARRAY)) if (NbtUtils.loadUUID(x).equals(purchase)) return true;
+        return false;
+    }
+
+    /** A paid recruit: load the places where it can be, and only if it is in neither, bring it back from the journal. */
+    private final class Recovery {
+        private final Transaction t;
+        private final Map<ServerLevel, Set<ChunkPos>> chunks = new HashMap<>();
+        private int age;
+
+        Recovery(Transaction t) {
+            this.t = t;
+            add(t.dimension, t.pos);
+            var e = roster.get(t.soldier);
+            if (e != null) add(e.dimension, e.pos);
+            chunks.forEach((l, set) -> set.forEach(c -> l.setChunkForced(c.x, c.z, true)));
+        }
+        private void add(String dimension, BlockPos p) {
+            var l = level(dimension);
+            if (l != null && !l.getForcedChunks().contains(ChunkPos.asLong(p))) chunks.computeIfAbsent(l, k -> new HashSet<>()).add(new ChunkPos(p));
+        }
+        boolean tick() {
+            boolean found = live.containsKey(t.soldier);
+            if (!found && ++age < 100) return false;
+            var l = level(t.dimension);
+            if (!found && l != null) {
+                var s = Bannerhost.SOLDIER.get().create(l);
+                s.load(t.detail);
+                s.setUUID(UUID.randomUUID());
+                l.addFreshEntity(s);
+                Bannerhost.LOG.info("Restored recruit {} after a crash", s.getName().getString());
+            }
+            chunks.forEach((level, set) -> set.forEach(c -> level.setChunkForced(c.x, c.z, false)));
+            journal.remove(t.id);
+            dirty = true;
+            return true;
+        }
+    }
+
+    @Nullable public ServerLevel level(String dimension) {
+        var id = ResourceLocation.tryParse(dimension);
+        return id == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+    }
+}

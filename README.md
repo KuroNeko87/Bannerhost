@@ -2,7 +2,7 @@
 
 Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge.
 
-**Status: technical prototype (Phase 0). Not playable yet and not meant for real worlds.**
+**Status: first playable foundation (Phase 1), in testing. Not meant for real worlds yet.**
 
 - One configurable soldier type. Classes, equipment and spells come from data packs.
 - Works alone. Better Combat, Spartan Weaponry and the RPG Series (Spell Engine) are optional.
@@ -16,6 +16,12 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [COMPATIBILITY.md](docs/COMPATIBILITY.md) | Epic Knights, bounties, loot and progression |
 | [PHASE1.md](docs/PHASE1.md) | Scope and progress of the current phase |
 | [THIRD_PARTY.md](docs/THIRD_PARTY.md) | Licenses, checksums and source revisions |
+
+## Playing
+
+1. Craft a **Muster Banner** from any banner, paper and an ink sac. Use it on the ground with 2 gold nuggets in your inventory.
+2. Right-click your soldier to give him equipment, orders and, after 100 experience, a promotion.
+3. Craft a **Command Horn**. Use it to call soldiers to follow, sneak and use it to make them guard, or use it on a block to send them there.
 
 ## Building
 

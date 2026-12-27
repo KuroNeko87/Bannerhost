@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package com.kuroneko87.bannerhost.menu;
+
+import com.kuroneko87.bannerhost.Bannerhost;
+import com.kuroneko87.bannerhost.economy.Market;
+import com.kuroneko87.bannerhost.host.HostStore;
+import com.kuroneko87.bannerhost.host.Order;
+import com.kuroneko87.bannerhost.host.RosterEntry;
+import com.kuroneko87.bannerhost.military.ClassRegistry;
+import com.kuroneko87.bannerhost.military.SoldierClass;
+import com.kuroneko87.bannerhost.soldier.Soldier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.NetworkHooks;
+import javax.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Equipment, pack, orders and offers of one soldier. Uses only Minecraft's own menu packets: a client can click a
+ * slot or press a numbered button, and the server decides what that means. The slots are the soldier's real
+ * slots, not a copy, so nothing can be lost or doubled when the screen closes early.
+ */
+public final class SoldierMenu extends AbstractContainerMenu {
+    public static final int FOLLOW = 0, GUARD = 1, DISMISS = 2, OFFERS = 10;
+    public static final EquipmentSlot[] GEAR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
+    private static final int PACK = 9, OWN = GEAR.length + PACK;
+
+    @Nullable public final Soldier soldier;
+    public final List<Market.Offer> offers;
+    public final ContainerData data;
+    private final Player player;
+    private long dismissUntil, lastButton;
+
+    public static void open(ServerPlayer p, Soldier s) {
+        if (s.viewer != null && s.viewer != p && s.viewer.containerMenu instanceof SoldierMenu m && m.soldier == s) { p.displayClientMessage(Component.translatable("bannerhost.refused.busy"), true); return; }
+        var offers = Market.offers(p, s);
+        s.viewer = p;
+        NetworkHooks.openScreen(p, new SimpleMenuProvider((id, inv, who) -> new SoldierMenu(id, inv, s, offers), s.getName()), b -> {
+            b.writeVarInt(s.getId());
+            b.writeCollection(offers, (x, o) -> { x.writeEnum(o.kind()); x.writeResourceLocation(o.id()); x.writeComponent(o.title()); x.writeComponent(o.price()); x.writeNullable(o.reason(), FriendlyByteBuf::writeComponent); });
+        });
+    }
+
+    /** Client side. */
+    public SoldierMenu(int id, Inventory inv, FriendlyByteBuf b) {
+        this(id, inv, inv.player.level().getEntity(b.readVarInt()) instanceof Soldier s ? s : null,
+                b.readCollection(ArrayList::new, x -> new Market.Offer(x.readEnum(Market.Kind.class), x.readResourceLocation(), x.readComponent(), x.readComponent(), x.readNullable(FriendlyByteBuf::readComponent))),
+                new SimpleContainer(OWN), new SimpleContainerData(7));
+    }
+    private SoldierMenu(int id, Inventory inv, Soldier s, List<Market.Offer> offers) { this(id, inv, s, offers, new Carried(s), new Numbers(s)); ((Numbers) data).menu = this; }
+
+    private SoldierMenu(int id, Inventory inv, @Nullable Soldier s, List<Market.Offer> offers, Container gear, ContainerData data) {
+        super(Bannerhost.SOLDIER_MENU.get(), id);
+        soldier = s; this.offers = offers; this.data = data; player = inv.player;
+        for (int i = 0; i < GEAR.length; i++) addSlot(new GearSlot(gear, i, i < 4 ? 8 : 80, i < 4 ? 18 + i * 18 : 18 + (i - 4) * 18));
+        for (int i = 0; i < PACK; i++) addSlot(new Slot(gear, GEAR.length + i, 8 + i * 18, 94));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, 9 + r * 9 + c, 8 + c * 18, 126 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 184));
+        addDataSlots(data);
+    }
+
+    @Override
+    public boolean stillValid(Player p) {
+        return soldier != null && soldier.isAlive() && !soldier.isRemoved() && soldier.level() == p.level() && soldier.distanceToSqr(p) < 64 && (p.level().isClientSide || soldier.standing.mayCommand(p.getUUID()));
+    }
+
+    @Override public void removed(Player p) { super.removed(p); if (soldier != null && soldier.viewer == p) soldier.viewer = null; }
+
+    @Override
+    public boolean clickMenuButton(Player who, int button) {
+        if (!(who instanceof ServerPlayer p) || soldier == null || !stillValid(p)) return false;
+        long now = p.level().getGameTime();
+        if (now - lastButton < 4) return false;
+        lastButton = now;
+        boolean owner = p.getUUID().equals(soldier.standing.owner);
+        if (button == FOLLOW) { soldier.command(Order.follow(p.getUUID())); return true; }
+        if (button == GUARD) { soldier.guardHere(); return true; }
+        if (button == DISMISS) {
+            if (!owner) return refuse(p, Component.translatable("bannerhost.refused.owner"));
+            if (now > dismissUntil) { dismissUntil = now + 60; return true; } // the button now asks "really?"
+            dismiss();
+            p.closeContainer();
+            return true;
+        }
+        int i = button - OFFERS;
+        if (i < 0 || i >= offers.size()) return false;
+        var why = Market.accept(p, soldier, offers.get(i).kind(), offers.get(i).id());
+        if (why != null) return refuse(p, why);
+        open(p, soldier); // fresh offers
+        return true;
+    }
+
+    private static boolean refuse(ServerPlayer p, Component why) { p.displayClientMessage(why, true); return false; }
+
+    /** The soldier leaves for good and puts everything it carried on the ground. */
+    private void dismiss() {
+        for (var slot : EquipmentSlot.values()) { var i = soldier.getItemBySlot(slot); if (!i.isEmpty()) { soldier.setItemSlot(slot, ItemStack.EMPTY); soldier.spawnAtLocation(i); } }
+        for (var i : soldier.pack.removeAllItems()) soldier.spawnAtLocation(i);
+        var host = HostStore.get();
+        var e = host == null ? null : host.entry(soldier.soldierId);
+        if (e != null) { e.state = RosterEntry.State.DISMISSED; host.changed(); }
+        soldier.discard();
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player p, int index) {
+        var slot = slots.get(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        var stack = slot.getItem(); var before = stack.copy();
+        if (index < OWN) { if (!moveItemStackTo(stack, OWN, slots.size(), true)) return ItemStack.EMPTY; }
+        else {
+            var fits = Mob.getEquipmentSlotForItem(stack);
+            boolean moved = false;
+            for (int i = 0; i < GEAR.length && !moved; i++) if (GEAR[i] == fits && !slots.get(i).hasItem() && slots.get(i).mayPlace(stack)) moved = moveItemStackTo(stack, i, i + 1, false);
+            if (!moved && !moveItemStackTo(stack, GEAR.length, OWN, false)) return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();
+        if (stack.getCount() == before.getCount()) return ItemStack.EMPTY;
+        slot.onTake(p, stack);
+        return before;
+    }
+
+    private final class GearSlot extends Slot {
+        private final EquipmentSlot gear;
+        GearSlot(Container c, int i, int x, int y) { super(c, i, x, y); gear = GEAR[i]; }
+        @Override public int getMaxStackSize() { return gear.isArmor() ? 1 : super.getMaxStackSize(); }
+        @Override public boolean mayPlace(ItemStack s) {
+            if (gear.isArmor() && (soldier == null || !s.canEquip(gear, soldier))) return false;
+            // The client only knows the class rules in singleplayer. The server always decides.
+            return player.level().isClientSide || soldier != null && ClassRegistry.get(soldier.activeClass()).allows(gear, s);
+        }
+    }
+
+    /** The soldier's own slots seen as a container. */
+    private record Carried(Soldier s) implements Container {
+        @Override public int getContainerSize() { return OWN; }
+        @Override public boolean isEmpty() { for (int i = 0; i < OWN; i++) if (!getItem(i).isEmpty()) return false; return true; }
+        @Override public ItemStack getItem(int i) { return i < GEAR.length ? s.getItemBySlot(GEAR[i]) : s.pack.getItem(i - GEAR.length); }
+        @Override public ItemStack removeItem(int i, int n) { var x = getItem(i); if (x.isEmpty() || n <= 0) return ItemStack.EMPTY; var out = x.split(n); if (x.isEmpty()) setItem(i, ItemStack.EMPTY); return out; }
+        @Override public ItemStack removeItemNoUpdate(int i) { var x = getItem(i); setItem(i, ItemStack.EMPTY); return x; }
+        @Override public void setItem(int i, ItemStack x) { if (i < GEAR.length) s.setItemSlot(GEAR[i], x); else s.pack.setItem(i - GEAR.length, x); }
+        @Override public void setChanged() {}
+        @Override public boolean stillValid(Player p) { return s.isAlive(); }
+        @Override public void clearContent() { for (int i = 0; i < OWN; i++) setItem(i, ItemStack.EMPTY); }
+    }
+
+    public static final int EXPERIENCE = 0, HEALTH = 1, MAX_HEALTH = 2, ARMOR = 3, ORDER = 4, REALLY = 5, ATTACK = 6;
+    private static final class Numbers implements ContainerData {
+        private final Soldier s; private SoldierMenu menu;
+        Numbers(Soldier s) { this.s = s; }
+        @Override public int get(int i) {
+            return switch (i) {
+                case EXPERIENCE -> Math.min(32000, s.experience); case HEALTH -> (int) Math.ceil(s.getHealth()); case MAX_HEALTH -> Math.round(s.getMaxHealth()); case ARMOR -> s.getArmorValue();
+                case ORDER -> s.order.kind().ordinal(); case REALLY -> menu != null && s.level().getGameTime() <= menu.dismissUntil ? 1 : 0;
+                case ATTACK -> (int) Math.round(s.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 10); default -> 0;
+            };
+        }
+        @Override public void set(int i, int v) {}
+        @Override public int getCount() { return 7; }
+    }
+
+    public Component className() { return soldier == null ? Component.empty() : SoldierClass.name(soldier.intendedClass()); }
+}

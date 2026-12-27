@@ -25,7 +25,7 @@ import java.util.*;
 @Mod.EventBusSubscriber(modid = Bannerhost.ID)
 public final class ClassRegistry extends SimpleJsonResourceReloadListener {
     public static final ResourceLocation DEFAULT = Bannerhost.id("militia");
-    private static final SoldierClass BUILT_IN = new SoldierClass(1, List.of(), List.of(), Optional.empty(), Map.of(), List.of(), "free");
+    private static final SoldierClass BUILT_IN = new SoldierClass(1, List.of(), List.of(), Optional.empty(), Map.of(), List.of(), "free", 1, Map.of(), 3, 1F);
 
     private static volatile Map<ResourceLocation, SoldierClass> classes = Map.of();
     private static volatile int generation;
@@ -34,7 +34,12 @@ public final class ClassRegistry extends SimpleJsonResourceReloadListener {
     private ClassRegistry() { super(new Gson(), "military_class"); }
 
     @SubscribeEvent
-    public static void onReload(AddReloadListenerEvent e) { e.addListener(new ClassRegistry()); }
+    public static void onReload(AddReloadListenerEvent e) {
+        e.addListener(new ClassRegistry());
+        e.addListener(JsonRegistry.PROMOTIONS.listener());
+        e.addListener(JsonRegistry.RECRUITMENTS.listener());
+        e.addListener(JsonRegistry.LOADOUTS.listener());
+    }
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {

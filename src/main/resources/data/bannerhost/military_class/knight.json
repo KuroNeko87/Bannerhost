@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "tier": 3,
+  "fallback": "bannerhost:man_at_arms",
+  "attributes": {
+    "minecraft:generic.max_health": 10
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#minecraft:swords",
+        "#minecraft:axes",
+        "#bannerhost:one_handed"
+      ],
+      "deny": [
+        "#bannerhost:polearms"
+      ]
+    }
+  },
+  "projectile_damage_taken": 0.75
+}

@@ -6,7 +6,18 @@ import com.kuroneko87.bannerhost.net.Net;
 import com.kuroneko87.bannerhost.soldier.PolearmItem;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import com.mojang.logging.LogUtils;
+import com.kuroneko87.bannerhost.item.CommandHornItem;
+import com.kuroneko87.bannerhost.item.MusterBannerItem;
+import com.kuroneko87.bannerhost.menu.SoldierMenu;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
@@ -38,10 +49,23 @@ public final class Bannerhost {
     public static final RegistryObject<Item> IRON_PIKE = ITEMS.register("iron_pike",
             () -> new PolearmItem(Tiers.IRON, 4, -3.1F, 2.0, new Item.Properties()));
 
+    public static final RegistryObject<Item> MUSTER_BANNER = ITEMS.register("muster_banner", () -> new MusterBannerItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> COMMAND_HORN = ITEMS.register("command_horn", () -> new CommandHornItem(new Item.Properties().stacksTo(1)));
+
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
+    public static final RegistryObject<MenuType<SoldierMenu>> SOLDIER_MENU = MENUS.register("soldier", () -> IForgeMenuType.create(SoldierMenu::new));
+
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.bannerhost")).icon(() -> new ItemStack(MUSTER_BANNER.get()))
+            .displayItems((p, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get()))).build());
+
     public Bannerhost() {
         var bus = FMLJavaModLoadingContext.get().getModEventBus();
         ENTITIES.register(bus);
         ITEMS.register(bus);
+        MENUS.register(bus);
+        TABS.register(bus);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(SOLDIER.get(), Soldier.attributes().build()));
         bus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(CompatManager::load));
         Net.register();
