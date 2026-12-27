@@ -120,7 +120,7 @@ One hundred soldiers in total stay under the 8 ms target on open ground. This is
 ## Not proven
 
 - Anything on a real client: start-up, rendering, animation timing, beams.
-- The jars of Wizards, Paladins, Archers, Rogues, the expansion mods, Spartan Shields, Ranged Weapon API, Critical Strike and Shield API. Of the 47 candidate spells for soldiers, 8 have been cast.
+- The jars of Wizards, Paladins, Archers, Rogues, the expansion mods, Spartan Shields, Ranged Weapon API, Critical Strike and Shield API. Of the 47 candidate spells for soldiers, 7 have been cast, plus 1 of the 5 charged ones.
 - Spartan Weaponry without Better Combat. Two-handedness would currently be ignored.
 - Curios on soldiers, recruitment, the roster, currency, formations and NPC factions. None of these is built.
 - A crash between two saves. Minecraft saves players and chunks separately, so recruitment and promotion need a recovery record.
