@@ -102,7 +102,7 @@ Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when 
 
 ## Open
 
-- Outposts and muster halls have been generated and checked on a server, not yet visited on a real client, and not tested beside the terrain and structure mods of the pack.
+- Outposts and muster halls work in a real game. They have not been tested beside the terrain and structure mods of the pack.
 - Followers do not go through portals. While their leader is in another dimension they keep the follow order, stay behind, and have no limit on how far they chase an enemy.
 - Playing by hand: the board, its screen, the skins and a promotion have been seen in a real game and work. Still to be judged: orders by horn, the rally point and the feel of a night fight.
 - Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.
