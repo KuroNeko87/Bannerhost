@@ -92,11 +92,13 @@ public final class ServerTests {
             case "slimes" -> MonsterTests.slimes(script);
             case "worldgen" -> PlaceTests.world(script);
             case "places" -> PlaceTests.add(script);
+            case "squads" -> SquadTests.add(script);
             case "phase1" -> PhaseOneTests.add(script);
             case "travel_write" -> PhaseOneTests.crashWrite(script);
             case "travel_read" -> PhaseOneTests.crashRead(script);
             case "monsters" -> MonsterTests.add(script);
             case "host" -> HostTests.add(script);
+            case "bench_squads" -> Bench.squads(script);
             case "bench" -> Bench.add(script);
             case "persist_write" -> persistWrite();
             case "persist_read" -> persistRead();
@@ -128,6 +130,7 @@ public final class ServerTests {
         HostTests.add(script);
         PhaseOneTests.add(script);
         PlaceTests.add(script);
+        SquadTests.add(script);
         MonsterTests.add(script);
         if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
         if (CompatManager.has("spell_casting")) SpellTests.add(script);

@@ -41,6 +41,7 @@ public final class HostStore {
     /** Where each player's soldiers gather. */
     private final Map<UUID, Order> rally = new HashMap<>();
     private final Map<UUID, Soldier> live = new HashMap<>();
+    private final Map<UUID, Squad[]> squads = new HashMap<>();
     private boolean dirty;
 
     private HostStore(MinecraftServer server) {
@@ -61,6 +62,7 @@ public final class HostStore {
         if (active != null && active.dirty) active.write();
         active = null;
         Allegiance.clear();
+        Command.clear();
         com.kuroneko87.bannerhost.combat.Engagement.clear();
         com.kuroneko87.bannerhost.combat.EnemyScan.clear();
         com.kuroneko87.bannerhost.combat.Standby.clear();
@@ -78,7 +80,7 @@ public final class HostStore {
                 return;
             } catch (IOException | RuntimeException e) {
                 Bannerhost.LOG.error("Cannot read {}", p, e);
-                roster.clear(); journal.clear(); voided.clear(); held.clear(); rally.clear();
+                roster.clear(); journal.clear(); voided.clear(); held.clear(); rally.clear(); squads.clear();
                 try { Files.copy(p, p.resolveSibling(p.getFileName() + ".damaged"), StandardCopyOption.REPLACE_EXISTING); } catch (IOException ignored) {}
             }
         }
@@ -90,6 +92,7 @@ public final class HostStore {
         for (var x : t.getList("Voided", Tag.TAG_INT_ARRAY)) voided.add(NbtUtils.loadUUID(x));
         for (var x : t.getList("Held", Tag.TAG_COMPOUND)) held.add((CompoundTag) x);
         for (var x : t.getList("Rally", Tag.TAG_COMPOUND)) { var r = (CompoundTag) x; var o = Order.load(r.getCompound("Order")); if (o.kind() == Order.Kind.GUARD) rally.put(r.getUUID("Player"), o); }
+        for (var x : t.getList("Squads", Tag.TAG_COMPOUND)) { var q = Squad.load((CompoundTag) x); if (q.number > 0 && q.number <= Squad.MOST) squads.computeIfAbsent(q.owner, k -> new Squad[Squad.MOST + 1])[q.number] = q; }
         Allegiance.load(t.getCompound("Allegiance"));
     }
 
@@ -101,6 +104,7 @@ public final class HostStore {
         var c = new ListTag(); voided.forEach(u -> c.add(NbtUtils.createUUID(u))); t.put("Voided", c);
         var d = new ListTag(); d.addAll(held); t.put("Held", d);
         var g = new ListTag(); rally.forEach((u, o) -> { var r = new CompoundTag(); r.putUUID("Player", u); r.put("Order", o.save()); g.add(r); }); t.put("Rally", g);
+        var h = new ListTag(); squads().forEach(q -> h.add(q.save())); t.put("Squads", h);
         t.put("Allegiance", Allegiance.save());
         try {
             Files.createDirectories(file.getParent());
@@ -114,6 +118,17 @@ public final class HostStore {
     }
 
     private final Travel travel = new Travel(this);
+    private final Ranks ranks = new Ranks(this);
+
+    // ---- squads ----
+
+    public List<Squad> squads() { var out = new ArrayList<Squad>(); for (var a : squads.values()) for (var q : a) if (q != null) out.add(q); return out; }
+    /** The squad with that number. It exists from the first time somebody asks for it. */
+    public Squad squad(UUID owner, int number) { var a = squads.computeIfAbsent(owner, k -> new Squad[Squad.MOST + 1]); if (a[number] == null) { a[number] = new Squad(owner, number); dirty = true; } return a[number]; }
+    @Nullable public Squad squadOf(Soldier s) {
+        var e = roster.get(s.soldierId);
+        return e == null || e.squad <= 0 || e.squad > Squad.MOST || e.standing.owner == null ? null : squad(e.standing.owner, e.squad);
+    }
 
     /** Written at once. After a crash one dimension may be older than the other, and the soldier must be in exactly one. */
     void travelled(Soldier s, String from) {
@@ -126,7 +141,7 @@ public final class HostStore {
         if (e != null) e.refresh(s);
         write();
     }
-    void leaderDied(UUID player) { travel.leaderDied(player); }
+    void leaderDied(UUID player) { ranks.halt(player); travel.leaderDied(player); }
 
     public void changed() { dirty = true; }
     public static void touch() { if (active != null) active.dirty = true; }
@@ -211,6 +226,8 @@ public final class HostStore {
 
     /** Followers of a player who leaves stand guard where they are. */
     void leaderLeft(UUID player) {
+        ranks.halt(player);
+        Command.forget(player);
         for (var e : roster.values()) if (e.alive() && e.order.kind() == Order.Kind.FOLLOW && player.equals(e.order.leader())) {
             var s = live.get(e.id);
             order(e, s == null ? Order.guard(e.dimension, e.pos) : Order.guard(s.level().dimension().location().toString(), s.blockPosition()));
@@ -252,6 +269,8 @@ public final class HostStore {
             else if (now - t.settledAt > 200) { i.remove(); dirty = true; }
         }
         travel.tick(server);
+        ranks.tick(server);
+        Command.tick(server, this);
         for (var i = missing.iterator(); i.hasNext(); ) if (i.next().tick()) i.remove();
     }
 

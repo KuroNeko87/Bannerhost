@@ -2,6 +2,17 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-28, squads and formations
+
+| Decision | Reason |
+|---|---|
+| A soldier is in the ranks while his order equals the squad's order | No second state that could disagree with the first, and every older way of giving orders keeps working |
+| Formations are arithmetic without knowledge of the world, one other class puts them on the ground | Shapes can be tested completely, terrain is handled in one place |
+| The formation turns with the leader's path, not with his view | A line would otherwise swing round whenever he looks about |
+| Holding is a property of the squad, not an order | It applies equally to following, guarding and marching |
+| The client may send one request, to open the squad screen. Everything else are numbered menu buttons | Little to validate, the server decides everything |
+| Nobody can be ordered to attack villagers, animals or neutral players' people | One wrong look with the horn must not start a massacre |
+
 ## 2026-12-28, closing Phase 1
 
 | Decision | Reason |

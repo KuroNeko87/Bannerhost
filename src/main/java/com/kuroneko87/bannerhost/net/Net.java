@@ -14,10 +14,10 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.Optional;
 
-/** Server to client only. There is no packet a client could send yet. */
+/** The only thing a client can send is that it wants the command screen. Its buttons are ordinary menu buttons. */
 public final class Net {
     private Net() {}
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(Bannerhost.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     /** SWING is stretched to a length, CAST lasts while the soldier casts, RELEASE plays once. */
@@ -28,7 +28,22 @@ public final class Net {
         static Animate read(FriendlyByteBuf b) { return new Animate(b.readVarInt(), b.readUtf(), b.readEnum(Kind.class), b.readBoolean(), b.readVarInt()); }
     }
 
+    /** Soldiers to outline. */
+    public record Marked(int[] ids) {}
+    public record OpenCommand() {}
+
+    public static void marked(net.minecraft.server.level.ServerPlayer p, java.util.List<Integer> ids) { CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Marked(ids.stream().mapToInt(i -> i).toArray())); }
+
     public static void register() {
+        CHANNEL.registerMessage(1, Marked.class, (m, b) -> b.writeVarIntArray(m.ids), b -> new Marked(b.readVarIntArray()), (m, c) -> {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.marked(m.ids)));
+            c.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(2, OpenCommand.class, (m, b) -> {}, b -> new OpenCommand(), (m, c) -> {
+            var p = c.get().getSender();
+            c.get().enqueueWork(() -> { if (p != null) com.kuroneko87.bannerhost.menu.CommandMenu.open(p); });
+            c.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(0, Animate.class, Animate::write, Animate::read, (m, c) -> {
             c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.animate(m)));
             c.get().setPacketHandled(true);

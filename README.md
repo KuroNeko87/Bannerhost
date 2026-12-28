@@ -2,7 +2,7 @@
 
 Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge.
 
-**Status: first playable foundation (Phase 1), in testing. Not meant for real worlds yet.**
+**Status: playable foundation finished (Phase 1), squads and formations in testing (Phase 2). Not meant for real worlds yet.**
 
 - One configurable soldier type. Classes, equipment and spells come from data packs.
 - Works alone. Better Combat, Spartan Weaponry and the RPG Series (Spell Engine) are optional.
@@ -15,14 +15,15 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [DECISIONS.md](docs/DECISIONS.md) | Decisions and their reasons |
 | [COMPATIBILITY.md](docs/COMPATIBILITY.md) | Epic Knights, bounties, loot and progression |
 | [RECRUITMENT.md](docs/RECRUITMENT.md) | Boards, outposts and halls, and how packs change them |
-| [PHASE1.md](docs/PHASE1.md) | Scope and progress of the current phase |
+| [PHASE1.md](docs/PHASE1.md) | The playable foundation |
+| [PHASE2.md](docs/PHASE2.md) | Squads and formations, current phase |
 | [THIRD_PARTY.md](docs/THIRD_PARTY.md) | Licenses, checksums and source revisions |
 
 ## Playing
 
 1. Find a recruitment outpost or a muster hall, or craft and place a **Recruitment Board**: planks, any banner, 2 paper and a gold ingot. A board lists people who look for service. Hire one, and he or she comes walking to you.
 2. Right-click your soldier to give him equipment, orders and, after 100 experience, a promotion.
-3. Craft a **Command Horn**. Use it to call soldiers to follow, sneak and use it to make them guard, or use it on a block to send them there.
+3. Craft a **Command Horn**. Use it to call soldiers to follow, sneak and use it to make them guard, use it on a block to send them there, or use it while looking at an enemy to attack. With the horn in hand, G opens the squads: up to 8, each with its own formation.
 4. Monsters attack soldiers. Creepers do so only if `creepers_attack_soldiers` is on in `serverconfig/bannerhost-server.toml`.
 5. Use a **Muster Banner** on the ground to name a rally point. Your soldiers nearby gather there, and so do new recruits. Sneak and use it to give the point up.
 

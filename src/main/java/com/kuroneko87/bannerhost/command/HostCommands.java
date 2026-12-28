@@ -92,6 +92,7 @@ public final class HostCommands {
         if (e == null || !e.alive() || p.serverLevel().getGameTime() > o.until || !o.from.equals(e.standing.owner) || host.owned(p.getUUID()) >= com.kuroneko87.bannerhost.Config.MAX_SOLDIERS.get()) { c.getSource().sendFailure(Component.translatable("bannerhost.refused.unknown")); return 0; }
         e.standing.owner = p.getUUID();
         e.standing.commanders.clear();
+        e.squad = 0;
         host.changed();
         return say(c, "accepted", e.name);
     }

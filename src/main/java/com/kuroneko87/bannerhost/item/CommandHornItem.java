@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.item;
 
-import com.kuroneko87.bannerhost.Config;
-import com.kuroneko87.bannerhost.host.Order;
-import com.kuroneko87.bannerhost.host.Places;
-import com.kuroneko87.bannerhost.soldier.Soldier;
+import com.kuroneko87.bannerhost.host.Command;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,9 +17,12 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nullable;
 
 import java.util.List;
-import java.util.function.Function;
+import java.util.function.ToIntFunction;
 
-/** Orders for every soldier in earshot: in the air "follow", sneaking "guard here", on a block "go there". */
+/**
+ * Orders for the selected soldiers, or for everybody in earshot when nobody is selected. In the air "follow",
+ * sneaking "guard here", on a block "go there", while looking at an enemy "attack". On a soldier it picks him.
+ */
 public final class CommandHornItem extends Item {
     public CommandHornItem(Properties p) { super(p); }
 
@@ -30,8 +30,8 @@ public final class CommandHornItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player who, InteractionHand hand) {
         var stack = who.getItemInHand(hand);
         if (who instanceof ServerPlayer p) {
-            if (p.isSecondaryUseActive()) sound(p, "guard", s -> Order.guard(level.dimension().location().toString(), s.blockPosition()));
-            else sound(p, "follow", s -> Order.follow(p.getUUID()));
+            if (p.isSecondaryUseActive()) sound(p, "guard", Command::guard);
+            else { var e = Command.enemy(p); if (e != null) sound(p, "attack", x -> Command.attack(x, e)); else sound(p, "follow", Command::follow); }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
@@ -43,25 +43,20 @@ public final class CommandHornItem extends Item {
         return InteractionResult.sidedSuccess(c.getLevel().isClientSide);
     }
 
-    /** Neighbouring places, so a group does not fight over one block. */
-    private static void goTo(ServerPlayer p, BlockPos to) {
-        int[] n = {0};
-        sound(p, "go", s -> {
-            return Order.guard(p.level().dimension().location().toString(), Places.around(p.level(), to, n[0]++));
-        });
-    }
+    public static void goTo(ServerPlayer p, BlockPos to) { sound(p, "go", x -> Command.go(x, to)); }
 
-    private static void sound(ServerPlayer p, String what, Function<Soldier, Order> order) {
+    /** One order with its signal and an answer. */
+    public static void sound(ServerPlayer p, String what, ToIntFunction<ServerPlayer> order) {
         var horn = p.getMainHandItem().getItem() instanceof CommandHornItem i ? i : p.getOffhandItem().getItem();
-        if (p.getCooldowns().isOnCooldown(horn)) return;
+        if (!(horn instanceof CommandHornItem) || p.getCooldowns().isOnCooldown(horn)) return;
         p.getCooldowns().addCooldown(horn, 10);
-        double r = Config.HORN_RANGE.get();
-        var heard = p.level().getEntitiesOfClass(Soldier.class, p.getBoundingBox().inflate(r), s -> s.isAlive() && s.distanceToSqr(p) <= r * r && s.standing.mayCommand(p.getUUID()));
-        heard.sort(java.util.Comparator.comparingInt(net.minecraft.world.entity.Entity::getId));
-        for (var s : heard) s.command(order.apply(s));
-        p.level().playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.PLAYERS, 2, what.equals("guard") ? 0.8F : 1.1F);
-        p.displayClientMessage(Component.translatable("bannerhost.horn." + what, heard.size()), true);
+        int n = order.applyAsInt(p);
+        p.level().playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.PLAYERS, 2, what.equals("guard") ? 0.8F : what.equals("attack") ? 1.4F : 1.1F);
+        p.displayClientMessage(n == 0 ? Component.translatable("bannerhost.horn.nobody") : Component.translatable("bannerhost.horn." + what, n), true);
     }
 
-    @Override public void appendHoverText(ItemStack s, @Nullable Level l, List<Component> out, TooltipFlag f) { for (int i = 1; i <= 3; i++) out.add(Component.translatable("item.bannerhost.command_horn.hint" + i).withStyle(net.minecraft.ChatFormatting.GRAY)); }
+    @Override public void appendHoverText(ItemStack s, @Nullable Level l, List<Component> out, TooltipFlag f) {
+        for (int i = 1; i <= 5; i++) out.add(Component.translatable("item.bannerhost.command_horn.hint" + i).withStyle(net.minecraft.ChatFormatting.GRAY));
+        out.add(Component.translatable("item.bannerhost.command_horn.hint6", Component.keybind("key.bannerhost.command")).withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
 }

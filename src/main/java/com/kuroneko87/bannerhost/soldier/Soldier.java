@@ -111,8 +111,9 @@ public class Soldier extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new FightGoal());
         goalSelector.addGoal(2, new StandbyGoal());
-        goalSelector.addGoal(3, new FollowGoal());
-        goalSelector.addGoal(4, new PostGoal());
+        goalSelector.addGoal(3, new RankGoal());
+        goalSelector.addGoal(4, new FollowGoal());
+        goalSelector.addGoal(5, new PostGoal());
     }
 
     // ---- class ----
@@ -197,6 +198,11 @@ public class Soldier extends PathfinderMob {
         double range = getAttributeValue(Attributes.FOLLOW_RANGE);
         long now = level().getGameTime();
         waitingFor = null;
+        if (focus != null && (!focus.isAlive() || focus.level() != level() || distanceToSqr(focus) > 96 * 96 || !Allegiance.mayHarm(this, focus))) focus = null;
+        if (focus != null && canAttack(focus) && unreachable.getOrDefault(focus, 0L) < now) {
+            if (Engagement.hasRoom(focus, this)) { setTarget(focus); return; }
+            waitingFor = focus;
+        }
         record Seen(LivingEntity e, double cost) {}
         var near = new ArrayList<Seen>();
         for (var e : EnemyScan.around(this, 32))
@@ -223,6 +229,8 @@ public class Soldier extends PathfinderMob {
 
     /** Whether his orders let him stand there. */
     public boolean mayGo(Vec3 at) {
+        if (focus != null) return focus.distanceToSqr(at) < 256;
+        if (holding && slot != null) { double r = controller.preferredDistance() + (fightsAs() == Engagement.Kind.MELEE ? 2 : 0); return slot.distanceToSqr(at) < r * r; }
         double leash = Config.LEASH.get();
         return switch (order.kind()) {
             case FREE -> true;
@@ -239,11 +247,11 @@ public class Soldier extends PathfinderMob {
 
     private boolean keeps(LivingEntity e) {
         double range = getAttributeValue(Attributes.FOLLOW_RANGE) * 1.5;
-        return e.isAlive() && e.level() == level() && distanceToSqr(e) < range * range && Allegiance.mayHarm(this, e) && canAttack(e) && inLeash(e);
+        return e.isAlive() && e.level() == level() && (e == focus || distanceToSqr(e) < range * range) && Allegiance.mayHarm(this, e) && canAttack(e) && inLeash(e);
     }
 
     /** Under orders a soldier does not chase enemies across the map. */
-    private boolean inLeash(LivingEntity e) { return mayGo(e.position()); }
+    private boolean inLeash(LivingEntity e) { return e == focus || mayGo(e.position()); }
     /** Where and when he last saw the player he follows. */
     @Nullable public Vec3 leaderPos;
     public long leaderSeen;
@@ -256,11 +264,41 @@ public class Soldier extends PathfinderMob {
 
     public void guardHere() { command(Order.guard(level().dimension().location().toString(), blockPosition())); }
     public void command(Order o) {
+        if (focus != null) { provokers.remove(focus.getUUID()); if (getTarget() == focus) setTarget(null); focus = null; }
+        leaveRanks();
         var host = HostStore.get();
         var e = host == null ? null : host.entry(soldierId);
         if (e != null) host.order(e, o); else order = o;
         getNavigation().stop();
     }
+
+    // ---- squad ----
+
+    /** His place in the formation, or null when he is not in the ranks. */
+    @Nullable private Vec3 slot;
+    private double frontX, frontZ;
+    private boolean holding;
+    /** An enemy he has been told to attack. */
+    @Nullable private LivingEntity focus;
+    private long outOfRanks;
+
+    @Nullable public Vec3 slot() { return slot; }
+    @Nullable public LivingEntity focus() { return focus; }
+    public void takeRank(Vec3 at, double fx, double fz, boolean hold) { slot = at; frontX = fx; frontZ = fz; holding = hold; }
+    public void leaveRanks() { slot = null; holding = false; }
+    private boolean ranked() { return slot != null && level().getGameTime() >= outOfRanks; }
+
+    public void attack(LivingEntity e) {
+        if (e == this || !canAttack(e)) return;
+        focus = e;
+        unreachable.remove(e);
+        // A calm monster becomes his enemy by this order.
+        if (Allegiance.stance(this, e) != Stance.ENEMY) provokers.put(e.getUUID(), level().getGameTime() + 6000);
+        if (getTarget() != e) setTarget(null);
+    }
+
+    /** Has spells, but none to attack with. */
+    public boolean healsOnly() { var x = ClassRegistry.get(activeClass).spells(); return CompatManager.has("spell_casting") && !x.isEmpty() && x.stream().noneMatch(y -> y.use().equals("attack")); }
 
     // ---- service ----
 
@@ -315,11 +353,20 @@ public class Soldier extends PathfinderMob {
         for (var i : pack.removeAllItems()) spawnAtLocation(i);
     }
 
+    /** Who is outlined for the player at this computer. Set by the client. */
+    public static java.util.function.Predicate<Soldier> marked = s -> false;
+    @Override public boolean isCurrentlyGlowing() { return super.isCurrentlyGlowing() || level().isClientSide && marked.test(this); }
+
     @Override
     protected InteractionResult mobInteract(Player p, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || p.isSecondaryUseActive()) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.CONSUME;
         if (!standing.mayCommand(p.getUUID())) return InteractionResult.PASS;
+        if (com.kuroneko87.bannerhost.host.Command.holdsHorn(p)) {
+            boolean now = com.kuroneko87.bannerhost.host.Command.pick((ServerPlayer) p, this);
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable(now ? "bannerhost.horn.picked" : "bannerhost.horn.unpicked", getName(), com.kuroneko87.bannerhost.host.Command.picked((ServerPlayer) p)), true);
+            return InteractionResult.CONSUME;
+        }
         SoldierMenu.open((ServerPlayer) p, this);
         return InteractionResult.CONSUME;
     }
@@ -441,7 +488,10 @@ public class Soldier extends PathfinderMob {
             var c = controller.current();
             if (c != null && c.rooted()) { getNavigation().stop(); return; }
             double want = controller.preferredDistance();
-            if (MeleeAction.gap(Soldier.this, t) <= want && hasLineOfSight(t)) { getNavigation().stop(); stuck = 0; }
+            boolean kept = holding && slot != null && t != focus;
+            if (MeleeAction.gap(Soldier.this, t) <= want && hasLineOfSight(t)) { if (!kept || slot.distanceToSqr(position()) < 9) getNavigation().stop(); stuck = 0; }
+            // Whoever holds the line takes a step or two at most.
+            else if (kept && (fightsAs() != Engagement.Kind.MELEE || slot.distanceToSqr(position()) > 6)) { if (--repath <= 0) { repath = 10; getNavigation().moveTo(slot.x, slot.y, slot.z, 1); } }
             else if (--repath <= 0) {
                 repath = 10 + random.nextInt(6);
                 getNavigation().moveTo(t, 1.1);
@@ -459,7 +509,7 @@ public class Soldier extends PathfinderMob {
         @Nullable private LivingEntity enemy;
         private long again;
         StandbyGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return getTarget() == null && waitingFor != null && waitingFor.isAlive() && !isStunned(); }
+        @Override public boolean canUse() { return getTarget() == null && waitingFor != null && waitingFor.isAlive() && !isStunned() && !(holding && ranked() && waitingFor != focus); }
         @Override public void start() { if (enemy != waitingFor) { spot = null; again = 0; } }
         @Override public void stop() { getNavigation().stop(); }
         @Override public void tick() {
@@ -475,10 +525,39 @@ public class Soldier extends PathfinderMob {
         }
     }
 
+    /** Keeps his place in the formation and looks where the squad looks. */
+    private final class RankGoal extends Goal {
+        private int repath, failed;
+        RankGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return ranked() && getTarget() == null && !isStunned(); }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { repath = 0; failed = 0; }
+        @Override public void stop() { getNavigation().stop(); }
+        @Override public void tick() {
+            var to = slot;
+            if (to == null) return;
+            double dx = to.x - getX(), dz = to.z - getZ(), d = Math.sqrt(dx * dx + dz * dz);
+            if ((d < 1.1 || d < 2.5 && getNavigation().isDone()) && Math.abs(to.y - getY()) < 0.6) {
+                failed = 0;
+                getNavigation().stop();
+                if (d > 0.2) getMoveControl().setWantedPosition(to.x, to.y, to.z, d > 1 ? 1 : 0.7);
+                else getLookControl().setLookAt(getX() + frontX * 8, getEyeY(), getZ() + frontZ * 8, 15, 30);
+                return;
+            }
+            if (--repath > 0) return;
+            repath = d > 12 ? 10 : 5;
+            // The path leads to a block, so the last step is made without it.
+            getNavigation().moveTo(to.x, to.y, to.z, d > 5 ? 1.45 : d > 2 ? 1.25 : 1.05);
+            var path = getNavigation().getPath();
+            failed = path == null || !path.canReach() ? failed + 1 : 0;
+            if (failed >= 6) { failed = 0; outOfRanks = level().getGameTime() + 100; }
+        }
+    }
+
     private final class PostGoal extends Goal {
         private int repath;
         PostGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
-        @Override public boolean canUse() { return order.kind() == Order.Kind.GUARD && here() && getTarget() == null && order.pos().distToCenterSqr(position()) > 2.25; }
+        @Override public boolean canUse() { return order.kind() == Order.Kind.GUARD && !ranked() && here() && getTarget() == null && order.pos().distToCenterSqr(position()) > 2.25; }
         @Override public void start() { repath = 0; }
         @Override public void tick() { if (--repath <= 0) { repath = 20; var p = order.pos(); getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 1); } }
         @Override public void stop() { getNavigation().stop(); }
@@ -489,8 +568,8 @@ public class Soldier extends PathfinderMob {
         private int repath;
         FollowGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Nullable private Player leader() { return order.kind() == Order.Kind.FOLLOW ? level().getPlayerByUUID(order.leader()) : null; }
-        @Override public boolean canUse() { var p = leader(); return p != null && getTarget() == null && distanceToSqr(p) > 25; }
-        @Override public boolean canContinueToUse() { var p = leader(); return p != null && getTarget() == null && distanceToSqr(p) > 9; }
+        @Override public boolean canUse() { var p = leader(); return p != null && !ranked() && getTarget() == null && distanceToSqr(p) > 25; }
+        @Override public boolean canContinueToUse() { var p = leader(); return p != null && !ranked() && getTarget() == null && distanceToSqr(p) > 9; }
         @Override public void start() { repath = 0; }
         @Override public void tick() { var p = leader(); if (p == null) return; getLookControl().setLookAt(p, 10, 40); if (--repath <= 0) { repath = 10; getNavigation().moveTo(p, distanceToSqr(p) > 144 ? 1.35 : 1.1); } }
         @Override public void stop() { getNavigation().stop(); }

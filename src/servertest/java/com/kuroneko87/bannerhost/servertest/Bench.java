@@ -40,6 +40,27 @@ final class Bench {
     }
     private static void horde(int n) { for (int i = 0; i < n; i++) { var e = EntityType.ZOMBIE.create(level); e.moveTo(at.getX() - 30 + i % 20 * 1.5, at.getY(), at.getZ() - 8 + i / 20 * 1.5, 0, 0); e.setPersistenceRequired(); level.addFreshEntity(e); } }
 
+    /** A hundred soldiers of one player in five squads, standing and behind him on the march, against the same hundred without squads. */
+    static void squads(Script t) {
+        t.section("bench squads");
+        scene(t, "empty", 100, () -> at = nextSite());
+        for (int round = 0; round < 2; round++) for (boolean squads : new boolean[]{false, true}) {
+            String what = "100 " + (squads ? "in five squads" : "without squads");
+            t.run(() -> {
+                at = nextSite(); HostTests.p = HostTests.enter("Drill" + System.nanoTime() % 100000, 0);
+                for (int i = 0; i < 100; i++) { var s = soldier(at, i % 10 - 5, -4 - i / 10, "x", "bannerhost:militia", "minecraft:iron_sword", null); s.standing.faction = null; s.standing.owner = HostTests.p.getUUID(); s.command(com.kuroneko87.bannerhost.host.Order.follow(HostTests.p.getUUID())); }
+            }).pause(5);
+            scene(t, what + ", standing", 200, () -> {
+                int i = 0; var me = HostTests.p.getUUID();
+                if (squads) { for (var s : HostTests.army(HostTests.p)) HostTests.host().entry(s.soldierId).squad = i++ / 20 + 1; for (int n = 1; n <= 5; n++) HostTests.host().squad(me, n).order = com.kuroneko87.bannerhost.host.Order.follow(me); }
+            });
+            t.note(() -> HostTests.army(HostTests.p).size() + " soldiers, " + HostTests.army(HostTests.p).stream().filter(s -> s.slot() != null).count() + " in ranks");
+            t.run(() -> { times.clear(); on = true; });
+            for (int i = 0; i < 300; i++) t.run(() -> SquadTests.step(0, 0.2)).pause(1);
+            t.run(() -> on = false).note(() -> what + ", marching: " + stats() + String.format(Locale.ROOT, ", above empty %.2f ms", avg() - baseline)).run(() -> HostTests.leave(HostTests.p));
+        }
+    }
+
     static void add(Script t) {
         t.section("bench");
         scene(t, "warm-up", 200, () -> { at = nextSite(); spawn(100, "t:red", -12, "minecraft:iron_sword", true); });

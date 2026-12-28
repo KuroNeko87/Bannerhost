@@ -12,6 +12,7 @@ import com.kuroneko87.bannerhost.world.LevelGroundStructure;
 import com.mojang.logging.LogUtils;
 import com.kuroneko87.bannerhost.item.CommandHornItem;
 import com.kuroneko87.bannerhost.item.MusterBannerItem;
+import com.kuroneko87.bannerhost.menu.CommandMenu;
 import com.kuroneko87.bannerhost.menu.SoldierMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -75,6 +76,8 @@ public final class Bannerhost {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
     public static final RegistryObject<MenuType<SoldierMenu>> SOLDIER_MENU = MENUS.register("soldier", () -> IForgeMenuType.create(SoldierMenu::new));
     public static final RegistryObject<MenuType<BoardMenu>> BOARD_MENU = MENUS.register("recruitment_board", () -> IForgeMenuType.create(BoardMenu::new));
+
+    public static final RegistryObject<MenuType<CommandMenu>> COMMAND_MENU = MENUS.register("command", () -> IForgeMenuType.create((id, inv, b) -> new CommandMenu(id)));
 
     private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, ID);
     public static final RegistryObject<StructureType<LevelGroundStructure>> LEVEL_GROUND = STRUCTURES.register("level_ground", () -> () -> LevelGroundStructure.CODEC);
