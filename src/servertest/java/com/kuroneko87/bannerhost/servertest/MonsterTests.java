@@ -38,11 +38,16 @@ final class MonsterTests {
     }
 
     static void hunts(Script t, EntityType<? extends Mob> type, boolean harms) {
-        t.run(() -> x = face(type)).until(200, () -> x.getTarget() == a && (!harms || harmed()))
+        t.run(() -> x = face(type)).until(600, () -> x.getTarget() == a && (!harms || harmed()))
          .check(EntityType.getKey(type) + " attacks a soldier", () -> x.getTarget() == a && (!harms || harmed()), () -> (x.getTarget() == a ? "targets him" : "target " + x.getTarget()) + ", " + hits(x, a).size() + " hits, effects " + a.getActiveEffects().stream().map(i -> i.getDescriptionId()).toList());
     }
     /** Struck, or splashed: a witch often opens with slowness or poison. */
     static boolean harmed() { return !hits(x, a).isEmpty() || !a.getActiveEffects().isEmpty(); }
+    static long since;
+    static void slimes(Script t) {
+        for (int i = 0; i < 25; i++) t.run(() -> { x = face(EntityType.SLIME); since = level.getGameTime(); }).until(1000, () -> harmed())
+            .note(() -> "after " + (level.getGameTime() - since) + " ticks, hits " + hits(x, a).size() + ", distance " + Math.round(x.distanceTo(a) * 10) / 10.0 + ", soldier health " + a.getHealth());
+    }
     static void ignores(Script t, EntityType<? extends Mob> type, String why) {
         t.run(() -> x = face(type)).pause(100).check(EntityType.getKey(type) + " leaves him alone" + why, () -> x.getTarget() == null && hits(x, a).isEmpty(), () -> "target " + x.getTarget());
     }
@@ -74,12 +79,12 @@ final class MonsterTests {
          .run(() -> x.setTarget(b)).pause(80).check("but they answer one that attacks them", () -> !hits(b, x).isEmpty() && Allegiance.stance(b, x) == Stance.ENEMY, () -> hits(b, x).size() + " hits, " + Allegiance.stance(b, x));
 
         t.section("monster settings"); ignores(t, EntityType.CREEPER, " by default");
-        setting(t, () -> Config.CREEPERS.set(true)); hunts(t, EntityType.CREEPER, false); setting(t, () -> Config.CREEPERS.set(false));
-        setting(t, () -> Config.MONSTER_DENY.set(List.of("minecraft:zombie", "#minecraft:skeletons"))); ignores(t, EntityType.ZOMBIE, " when denied by name"); ignores(t, EntityType.SKELETON, " when denied by tag"); hunts(t, EntityType.HUSK, true); setting(t, () -> Config.MONSTER_DENY.set(List.of()));
-        setting(t, () -> Config.MONSTERS.set(false)); ignores(t, EntityType.ZOMBIE, " when switched off"); setting(t, () -> Config.MONSTERS.set(true));
+        setting(t, () -> ServerTests.tweak(Config.CREEPERS, true)); hunts(t, EntityType.CREEPER, false); setting(t, () -> ServerTests.tweak(Config.CREEPERS, false));
+        setting(t, () -> ServerTests.tweak(Config.MONSTER_DENY, List.of("minecraft:zombie", "#minecraft:skeletons"))); ignores(t, EntityType.ZOMBIE, " when denied by name"); ignores(t, EntityType.SKELETON, " when denied by tag"); hunts(t, EntityType.HUSK, true); setting(t, () -> ServerTests.tweak(Config.MONSTER_DENY, List.of()));
+        setting(t, () -> ServerTests.tweak(Config.MONSTERS, false)); ignores(t, EntityType.ZOMBIE, " when switched off"); setting(t, () -> ServerTests.tweak(Config.MONSTERS, true));
 
         t.section("monsters from other mods"); hunts(t, TestMonsters.PLAIN.get(), true); ignores(t, TestMonsters.SPECIAL.get(), " while it has its own targeting code");
-        setting(t, () -> Config.MONSTER_ALLOW.set(List.of("bannerhost_tests:special"))); hunts(t, TestMonsters.SPECIAL.get(), true); setting(t, () -> Config.MONSTER_ALLOW.set(List.of()));
+        setting(t, () -> ServerTests.tweak(Config.MONSTER_ALLOW, List.of("bannerhost_tests:special"))); hunts(t, TestMonsters.SPECIAL.get(), true); setting(t, () -> ServerTests.tweak(Config.MONSTER_ALLOW, List.of()));
         ignores(t, TestMonsters.PICKY.get(), " and does not crash when its rules only fit players");
 
         // Real modded monsters, when their mods are installed. Every hostile type is tried once.

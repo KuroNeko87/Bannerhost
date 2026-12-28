@@ -78,10 +78,12 @@ public final class ServerTests {
         String mode = mode();
         switch (mode) {
             case "client" -> { ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
+            case "client_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
             case "scenes" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); ClientScenes.add(script); }
             case "crash_write" -> HostTests.crashWrite(script);
             case "crash_read" -> HostTests.crashRead(script);
             case "bench_monsters" -> Bench.monsters(script);
+            case "slimes" -> MonsterTests.slimes(script);
             case "monsters" -> MonsterTests.add(script);
             case "host" -> HostTests.add(script);
             case "bench" -> Bench.add(script);
@@ -90,6 +92,12 @@ public final class ServerTests {
             case "smoke" -> smoke();
             default -> regression();
         }
+    }
+
+    /** Changes a setting in memory only. Writing the file would let Forge's file watcher read it half written and restore the defaults. */
+    static <T> void tweak(net.minecraftforge.common.ForgeConfigSpec.ConfigValue<T> v, T to) {
+        try { var f = net.minecraftforge.common.ForgeConfigSpec.ConfigValue.class.getDeclaredField("cachedValue"); f.setAccessible(true); f.set(v, to); }
+        catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
     static String mode() { return System.getProperty("bannerhost.test", "core"); }
@@ -107,7 +115,7 @@ public final class ServerTests {
         if (script == null || over) return;
         if (e.phase == TickEvent.Phase.START) { Bench.begin(); return; }
         Bench.finish();
-        if (mode().equals("scenes")) for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) r.run();
+        if (mode().equals("scenes") || mode().equals("client_rehearsal")) for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) r.run();
         if (!script.tick()) return;
         over = true;
         script.print("RESULT " + script.passes + " passed, " + script.failures + " failed");

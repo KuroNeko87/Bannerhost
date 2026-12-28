@@ -34,7 +34,7 @@
 | Everything, standalone | 75 checks. 74 passed in the full run; the last one, a timing fault in the test itself, passes since it was corrected |
 | Monster targeting alone | 28 of 28, four runs |
 | Everything, standalone, monster targeting included | 102 of 102, before the last monster check was added |
-| Everything, with the client test's mod set, monster targeting included | 154 of 154, before the last monster check was added |
+| Everything, with the client test's mod set, monster targeting and the client scenes included, rehearsed on a server | 171 of 171 |
 | Monsters of Dwarfs' Tyranny 1.0.9 from the pack | 5 of 6 types hunt soldiers. The jeweler does not |
 | With the pack's Dungeon Difficulty and its settings | A golem in the nether doubles its health, a soldier stays at 20 |
 | Crash after a purchase, with nothing, only the player, only the world, or everything saved | 5 of 5 in each case. Gold, recruit, promotion and equipment always agree |
@@ -81,7 +81,7 @@ A monster that hunts a soldier turns to a player or villager who comes into view
 
 A monster whose own conditions can only judge players simply does not hunt soldiers.
 
-Cost: 200 zombies take 5.9 ms per tick without the goal and 6.1 ms with it when there are no soldiers, and 8.0 ms in both cases with 100 soldiers out of reach. That is within the noise of the measurement (four runs each, balanced order).
+Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when there are no soldiers, and 7.2 and 7.3 ms with 100 soldiers out of reach. That is within the noise of the measurement (four runs each, balanced order).
 
 ## Open
 

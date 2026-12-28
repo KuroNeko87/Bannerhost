@@ -35,8 +35,8 @@ final class Bench {
         t.section("bench monsters");
         scene(t, "warm-up", 200, () -> { at = nextSite(); horde(200); }); scene(t, "empty", 40, () -> at = nextSite());
         for (int soldiers : new int[]{0, 100}) for (boolean on : new boolean[]{false, true, true, false, false, true, true, false}) // balanced, so that drift cancels out
-            scene(t, "200 zombies, " + soldiers + " soldiers out of reach, goal " + (on ? "on" : "off"), 100, () -> { at = nextSite(); com.kuroneko87.bannerhost.Config.MONSTERS.set(on); horde(200); for (int i = 0; i < soldiers; i++) soldier(at, 60 + i % 10, i / 10 * 1.5 - 8, null, "bannerhost:militia", null, null).setNoAi(true); });
-        t.run(() -> com.kuroneko87.bannerhost.Config.MONSTERS.set(true));
+            scene(t, "200 zombies, " + soldiers + " soldiers out of reach, goal " + (on ? "on" : "off"), 100, () -> { at = nextSite(); ServerTests.tweak(com.kuroneko87.bannerhost.Config.MONSTERS, on); horde(200); for (int i = 0; i < soldiers; i++) soldier(at, 60 + i % 10, i / 10 * 1.5 - 8, null, "bannerhost:militia", null, null).setNoAi(true); });
+        t.run(() -> ServerTests.tweak(com.kuroneko87.bannerhost.Config.MONSTERS, true));
     }
     private static void horde(int n) { for (int i = 0; i < n; i++) { var e = EntityType.ZOMBIE.create(level); e.moveTo(at.getX() - 30 + i % 20 * 1.5, at.getY(), at.getZ() - 8 + i / 20 * 1.5, 0, 0); e.setPersistenceRequired(); level.addFreshEntity(e); } }
 

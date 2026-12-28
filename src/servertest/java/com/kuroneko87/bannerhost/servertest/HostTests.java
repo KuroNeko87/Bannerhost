@@ -92,7 +92,7 @@ final class HostTests {
          .check("a recruit costs 2 nuggets and one banner", () -> army(p).size() == 1 && money(p) == 8 && p.getMainHandItem().getCount() == 2, () -> army(p).size() + " soldiers, gold " + money(p) + ", banners " + p.getMainHandItem().getCount())
          .check("belongs to the player, has a name and no free equipment", () -> { var s = army(p).get(0); return s.hasCustomName() && s.getMainHandItem().isEmpty() && s.intendedClass().equals(MILITIA) && s.order.kind() == Order.Kind.GUARD; }, () -> army(p).get(0).getName().getString() + ", " + army(p).get(0).intendedClass())
          .check("is in the roster", () -> { var e = host().entry(army(p).get(0).soldierId); return e != null && e.state == RosterEntry.State.ACTIVE && host().owned(p.getUUID()) == 1; }, () -> host().owned(p.getUUID()))
-         .run(() -> { int before = Config.MAX_SOLDIERS.get(); Config.MAX_SOLDIERS.set(1); useOn(p, p.getMainHandItem(), at.offset(2, -1, 2)); Config.MAX_SOLDIERS.set(before); })
+         .run(() -> { int before = Config.MAX_SOLDIERS.get(); ServerTests.tweak(Config.MAX_SOLDIERS, 1); useOn(p, p.getMainHandItem(), at.offset(2, -1, 2)); ServerTests.tweak(Config.MAX_SOLDIERS, before); })
          .check("the limit holds", () -> army(p).size() == 1 && money(p) == 8, () -> army(p).size())
          .run(() -> { level.setBlockAndUpdate(at.offset(4, 1, 4), Blocks.STONE.defaultBlockState()); useOn(p, p.getMainHandItem(), at.offset(4, -1, 4)); })
          .check("no room, no charge", () -> army(p).size() == 1 && money(p) == 8, () -> army(p).size());
@@ -169,15 +169,15 @@ final class HostTests {
     static LivingEntity witness;
 
     static void rules(Script t) {
-        t.section("combat settings").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, null); a.setNoAi(true); m = dummy(at, 0, 2); Config.BOSS_DAMAGE.set(0.5); m.hurt(level.damageSources().mobAttack(a), 10); base = sum(hits(a, m));
-              var w = EntityType.WARDEN.create(level); w.moveTo(at.getX() + 5, at.getY(), at.getZ()); w.setNoAi(true); level.addFreshEntity(w); w.hurt(level.damageSources().mobAttack(a), 10); row2 = w; Config.BOSS_DAMAGE.set(1.0); })
+        t.section("combat settings").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, null); a.setNoAi(true); m = dummy(at, 0, 2); ServerTests.tweak(Config.BOSS_DAMAGE, 0.5); m.hurt(level.damageSources().mobAttack(a), 10); base = sum(hits(a, m));
+              var w = EntityType.WARDEN.create(level); w.moveTo(at.getX() + 5, at.getY(), at.getZ()); w.setNoAi(true); level.addFreshEntity(w); w.hurt(level.damageSources().mobAttack(a), 10); row2 = w; ServerTests.tweak(Config.BOSS_DAMAGE, 1.0); })
          .check("boss damage is a setting and touches only bosses", () -> near(base, 10, 0.1) && near(sum(hits(a, row2)), 5, 0.1), () -> base + " and " + sum(hits(a, row2)))
-         .run(() -> { HITS.clear(); var z = EntityType.IRON_GOLEM.create(level); z.moveTo(at.getX() - 5, at.getY(), at.getZ()); level.addFreshEntity(z); Config.BOSS_DAMAGE.set(0.5); row2.invulnerableTime = 0; row2.hurt(level.damageSources().mobAttack(z), 10); Config.BOSS_DAMAGE.set(1.0); })
+         .run(() -> { HITS.clear(); var z = EntityType.IRON_GOLEM.create(level); z.moveTo(at.getX() - 5, at.getY(), at.getZ()); level.addFreshEntity(z); ServerTests.tweak(Config.BOSS_DAMAGE, 0.5); row2.invulnerableTime = 0; row2.hurt(level.damageSources().mobAttack(z), 10); ServerTests.tweak(Config.BOSS_DAMAGE, 1.0); })
          .check("others hit bosses as always", () -> near(sum(hits(null, row2)), 10, 0.1), () -> sum(hits(null, row2)));
 
         t.section("kill rewards").run(() -> { at = nextSite(); leave(p); p = enter("Heir", 3); a = soldier(at, 0, 0, "x", "bannerhost:militia", null, null); a.standing.faction = null; a.standing.owner = p.getUUID(); a.setNoAi(true); kill(); }).pause(3)
          .check("by default the owner gets no experience and no orbs drop", () -> p.totalExperience == 0 && level.getEntitiesOfClass(ExperienceOrb.class, new AABB(at).inflate(20)).isEmpty(), () -> p.totalExperience)
-         .pause(40).run(() -> Config.OWNER_EXPERIENCE.set(true)).pause(60).run(() -> { base = Config.OWNER_EXPERIENCE.get() ? 1 : 0; kill(); Config.OWNER_EXPERIENCE.set(false); }).check("unless the pack allows it", () -> p.totalExperience > 0, () -> p.totalExperience + " experience, setting was " + base);
+         .pause(40).run(() -> ServerTests.tweak(Config.OWNER_EXPERIENCE, true)).pause(60).run(() -> { base = Config.OWNER_EXPERIENCE.get() ? 1 : 0; kill(); ServerTests.tweak(Config.OWNER_EXPERIENCE, false); }).check("unless the pack allows it", () -> p.totalExperience > 0, () -> p.totalExperience + " experience, setting was " + base);
 
         t.section("foreign bonuses").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, null);
               a.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(UUID.randomUUID(), "dungeon_difficulty:dungeon", 5, AttributeModifier.Operation.MULTIPLY_BASE));
