@@ -32,6 +32,7 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            jvmArgument '-Xmx3G'
             // gradlew runServer -PserverTest : runs the regression suite and stops by itself
             if (project.hasProperty('serverTest')) {
                 gameDirectory = file('run-servertest')

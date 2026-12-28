@@ -2,47 +2,47 @@
   "replace": false,
   "values": [
     {
-      "id": "#spartanweaponry:battleaxes",
+      "id": "#spartan_weaponry_unofficial:battleaxe",
       "required": false
     },
     {
-      "id": "#spartanweaponry:flanged_maces",
+      "id": "#spartan_weaponry_unofficial:flanged_mace",
       "required": false
     },
     {
-      "id": "#spartanweaponry:battle_hammers",
+      "id": "#spartan_weaponry_unofficial:battle_hammer",
       "required": false
     },
     {
-      "id": "#spartanweaponry:clubs",
+      "id": "#spartan_weaponry_unofficial:club",
       "required": false
     },
     {
-      "id": "#spartanweaponry:rapiers",
+      "id": "#spartan_weaponry_unofficial:rapier",
       "required": false
     },
     {
-      "id": "#spartanweaponry:sabers",
+      "id": "#spartan_weaponry_unofficial:saber",
       "required": false
     },
     {
-      "id": "#spartanweaponry:longswords",
+      "id": "#spartan_weaponry_unofficial:longsword",
       "required": false
     },
     {
-      "id": "#spartanweaponry:greatswords",
+      "id": "#spartan_weaponry_unofficial:greatsword",
       "required": false
     },
     {
-      "id": "#spartanweaponry:katanas",
+      "id": "#spartan_weaponry_unofficial:katana",
       "required": false
     },
     {
-      "id": "#spartanweaponry:daggers",
+      "id": "#spartan_weaponry_unofficial:dagger",
       "required": false
     },
     {
-      "id": "#spartanweaponry:warhammers",
+      "id": "#spartan_weaponry_unofficial:warhammer",
       "required": false
     }
   ]

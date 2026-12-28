@@ -4,19 +4,19 @@
     "bannerhost:iron_spear",
     "bannerhost:iron_pike",
     {
-      "id": "#spartanweaponry:spears",
+      "id": "#spartan_weaponry_unofficial:spear",
       "required": false
     },
     {
-      "id": "#spartanweaponry:pikes",
+      "id": "#spartan_weaponry_unofficial:pike",
       "required": false
     },
     {
-      "id": "#spartanweaponry:halberds",
+      "id": "#spartan_weaponry_unofficial:halberd",
       "required": false
     },
     {
-      "id": "#spartanweaponry:glaives",
+      "id": "#spartan_weaponry_unofficial:glaive",
       "required": false
     },
     {

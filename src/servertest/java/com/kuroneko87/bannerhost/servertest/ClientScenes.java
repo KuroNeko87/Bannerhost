@@ -68,7 +68,7 @@ final class ClientScenes {
         t.section("client scenes").run(() -> level.setDayTime(6000));
         var weapons = new LinkedHashMap<String, String>();
         weapons.put("minecraft:iron_sword", "minecraft:shield"); weapons.put("bannerhost:iron_pike", null);
-        for (var w : new String[]{first("spartanweaponry:iron_greatsword"), first("magistuarmory:iron_zweihander"), first("magistuarmory:iron_bastardsword")}) if (w != null) weapons.put(w, null);
+        for (var w : new String[]{first("spartan_weaponry_unofficial:iron_greatsword"), first("magistuarmory:iron_zweihander"), first("magistuarmory:iron_bastardsword")}) if (w != null) weapons.put(w, null);
         weapons.forEach((w, off) -> {
             String name = w.substring(w.indexOf(':') + 1);
             t.run(() -> { scene(); a = soldier(at, 0, 0, "t:red", "bannerhost:man_at_arms", w, off); hold(a); m = dummy(at, 0, 2.2); }).pause(30).until(100, () -> a.controller.current() != null);

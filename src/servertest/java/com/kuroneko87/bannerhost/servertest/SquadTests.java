@@ -74,7 +74,7 @@ final class SquadTests {
          .until(200, () -> lined(first.subList(0, 9))).check("all of it", () -> lined(first.subList(0, 9)), () -> offs(first.subList(0, 9)));
 
         t.section("horn calls").run(() -> { at = nextSite(); p = enter("Herald", 0); go(level, at); look(0); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item("bannerhost:command_horn")); });
-        for (var c : com.kuroneko87.bannerhost.item.HornCall.values()) t.pause(12).run(() -> { sent(); switch (c) {
+        for (var c : com.kuroneko87.bannerhost.item.HornCall.values()) t.pause(12).run(() -> { p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item("bannerhost:command_horn")); p.getCooldowns().removeCooldown(item("bannerhost:command_horn").getItem()); sent(); switch (c) {
                 case FOLLOW -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "follow", x -> 1); case HOLD -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "guard", x -> 1); case CHARGE -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "attack", x -> 1);
                 case GO -> com.kuroneko87.bannerhost.item.CommandHornItem.goTo(p, at); case RALLY -> useOn(p, item("bannerhost:muster_banner"), at.below()); } heard = sent(); })
             .check(c.name().toLowerCase(Locale.ROOT) + " has its own call", () -> calls().equals(List.of(c.sound.getId().toString())), SquadTests::calls);

@@ -47,7 +47,7 @@ final class BetterCombatTests {
         });
 
         t.section("bc weapons");
-        for (var id : List.of("minecraft:iron_sword", "minecraft:iron_axe", "spartanweaponry:iron_pike", "spartanweaponry:iron_halberd", "spartanweaponry:iron_greatsword", "spartanweaponry:iron_rapier", "spartanweaponry:iron_dagger", "bannerhost:iron_pike")) {
+        for (var id : List.of("minecraft:iron_sword", "minecraft:iron_axe", "spartan_weaponry_unofficial:iron_pike", "spartan_weaponry_unofficial:iron_halberd", "spartan_weaponry_unofficial:iron_greatsword", "spartan_weaponry_unofficial:iron_rapier", "spartan_weaponry_unofficial:iron_dagger", "bannerhost:iron_pike")) {
             if (!BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id))) { t.note(() -> id + " does not exist"); continue; }
             t.run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", id, null); hold(a); m = dummy(at, 0, 2); }).pause(160)
              .check(id, () -> {

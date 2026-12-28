@@ -91,6 +91,7 @@ public final class ServerTests {
             case "worldgen" -> PlaceTests.world(script);
             case "places" -> PlaceTests.add(script);
             case "squads" -> SquadTests.add(script);
+            case "mods" -> { if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script); if (CompatManager.has("spell_casting")) SpellTests.add(script); }
             case "phase1" -> PhaseOneTests.add(script);
             case "travel_write" -> PhaseOneTests.crashWrite(script);
             case "travel_read" -> PhaseOneTests.crashRead(script);
@@ -138,6 +139,7 @@ public final class ServerTests {
     @SubscribeEvent public static void begin(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) { if (script != null && !over) Bench.begin(); }
     @SubscribeEvent public static void tick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
         if (script == null || over) return;
+        for (var g : GUESTS) if (!g.hasDisconnected()) { g.connection.chunkSender.onChunkBatchReceivedByClient(64); if (server.getTickCount() % 10 == 0) g.serverLevel().getChunkSource().move(g); }
         Bench.finish();
         if (mode().equals("scenes") || mode().endsWith("_rehearsal")) for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) r.run();
         // With hundreds of mods a new place takes a while until things live there. The clock of a test starts after that.
@@ -209,6 +211,8 @@ public final class ServerTests {
     static boolean near(double a, double b, double tolerance) { return Math.abs(a - b) <= tolerance; }
 
     static EmbeddedChannel channel;
+    /** Players without a client. Their chunks are confirmed and they count as moving, otherwise the server would not show them any creature. */
+    private static final Set<ServerPlayer> GUESTS = Collections.newSetFromMap(new WeakHashMap<>());
     static ServerPlayer join(String name, BlockPos at) {
         var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name), false);
         var p = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
@@ -217,6 +221,7 @@ public final class ServerTests {
         // This client knows every mod's packets, like a real one with the same mods.
         net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(c);
         server.getPlayerList().placeNewPlayer(c, p, cookie);
+        GUESTS.add(p);
         p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
         p.teleportTo(level, at.getX(), at.getY(), at.getZ(), 0, 0);
         level.getChunkSource().move(p); // real clients cause this by moving

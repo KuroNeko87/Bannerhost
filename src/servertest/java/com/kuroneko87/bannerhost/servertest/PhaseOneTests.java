@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 
-import java.lang.reflect.Constructor;
 import java.util.*;
 
 import static com.kuroneko87.bannerhost.servertest.HostTests.*;
@@ -111,26 +110,21 @@ final class PhaseOneTests {
 
     // ---- the real Bountiful ----
 
-    static final String B = "io.ejekta.bountiful.bounty.";
-    static Object companion() throws ReflectiveOperationException { return Class.forName(B + "BountyData").getField("Companion").get(null); }
+    static final String B = "io.ejekta.bountiful.";
+    static Object stack(ItemStack s) throws ReflectiveOperationException { return Class.forName(B + "components.BountyStack").getConstructor(ItemStack.class).newInstance(s); }
+    /** A bounty for ten zombies. */
     static ItemStack bounty() {
         try {
-            var type = Class.forName(B + "BountyDataEntry"); Constructor<?> c = null;
-            for (var k : type.getDeclaredConstructors()) if (k.getParameterCount() > 0 && k.getParameterTypes()[0] == String.class && Arrays.stream(k.getParameterTypes()).noneMatch(q -> q.getName().contains("Marker"))) c = k;
-            c.setAccessible(true); var args = new Object[c.getParameterCount()]; int strings = 0, ids = 0, ints = 0;
-            for (int i = 0; i < args.length; i++) { var q = c.getParameterTypes()[i];
-                if (q == String.class) args[i] = new String[]{"zombies", "minecraft:zombie", null}[strings++]; else if (q == ResourceLocation.class) args[i] = ids++ == 0 ? ResourceLocation.parse("entity") : null;
-                else if (q == int.class) args[i] = ints++ == 0 ? 10 : 0; else if (q == boolean.class) args[i] = false; else if (q.isEnum()) args[i] = q.getEnumConstants()[0];
-                else if (q.getSimpleName().equals("JsonObject")) args[i] = q.getConstructor(Map.class).newInstance(new HashMap<>()); }
-            var data = Class.forName(B + "BountyData").getConstructor().newInstance();
-            @SuppressWarnings("unchecked") var list = (List<Object>) data.getClass().getMethod("getObjectives").invoke(data); list.add(c.newInstance(args));
-            var content = Class.forName("io.ejekta.bountiful.content.BountifulContent"); var s = new ItemStack((Item) content.getMethod("getBOUNTY_ITEM").invoke(content.getField("INSTANCE").get(null)));
-            companion().getClass().getMethod("set", ItemStack.class, Object.class).invoke(companion(), s, data);
+            var rarity = Class.forName(B + "bounty.BountyRarity");
+            var entry = Class.forName(B + "components.BountyDataEntry").getConstructor(String.class, String.class, rarity, String.class, int.class, String.class, com.google.gson.JsonObject.class)
+                    .newInstance("zombies", "minecraft:zombie", rarity.getEnumConstants()[0], "entity", 10, null, new com.google.gson.JsonObject());
+            var content = Class.forName(B + "content.BountifulContent"); var s = new ItemStack((Item) content.getMethod("getBOUNTY_ITEM").invoke(content.getField("INSTANCE").get(null)));
+            var b = stack(s); b.getClass().getMethod("setObjs", List.class).invoke(b, List.of(entry));
             return s;
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
     static int progress() {
-        try { for (var s : p.getInventory().items) if (!s.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals("bountiful:bounty")) { var d = companion().getClass().getMethod("get", ItemStack.class).invoke(companion(), s); var e = ((List<?>) d.getClass().getMethod("getObjectives").invoke(d)).get(0); return (int) e.getClass().getMethod("getCurrent").invoke(e); } }
+        try { for (var s : p.getInventory().items) if (!s.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals("bountiful:bounty")) { var b = stack(s); var e = ((List<?>) b.getClass().getMethod("getObjs").invoke(b)).get(0); return (int) b.getClass().getMethod("progressOf", e.getClass()).invoke(b, e); } }
         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
         return -1;
     }
