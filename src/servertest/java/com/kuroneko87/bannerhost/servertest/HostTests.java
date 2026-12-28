@@ -135,6 +135,9 @@ final class HostTests {
         t.section("screen data").run(() -> { at = nextSite(); leave(p); p = enter("Reader", 2); a = soldier(at, 0, 0, "t:red", "bannerhost:spearman", null, null);
             var b = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()); SoldierMenu.describe(a, List.of(), b); a.setIntendedClass(MILITIA);
             t.report(new SoldierMenu(1, p.getInventory(), b).className().equals(com.kuroneko87.bannerhost.military.SoldierClass.name(new net.minecraft.resources.ResourceLocation("bannerhost:spearman"))) && b.readableBytes() == 0, "the screen is told the class", ""); });
+        t.section("data command").run(() -> { at = nextSite(); leave(p); p = enter("Tester", 2); a = soldier(at, 0, 0, "x", "bannerhost:militia", "minecraft:iron_sword", null); a.standing.faction = null; a.standing.owner = p.getUUID(); a.receive(item("minecraft:bread")); a.guardHere(); }).pause(3)
+         .run(() -> server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "data merge entity @e[type=bannerhost:soldier,limit=1,sort=nearest] {Experience:100}")).pause(3)
+         .check("experience can be set for testing, nothing else changes", () -> a.isAlive() && a.experience == 100 && p.getUUID().equals(a.standing.owner) && a.getMainHandItem().is(Items.IRON_SWORD) && a.pack.countItem(Items.BREAD) == 1 && a.order.kind() == Order.Kind.GUARD, () -> a.experience + ", " + a.standing.owner + ", " + a.getMainHandItem() + ", " + a.order);
         t.section("experience").run(() -> { at = nextSite(); leave(p); leave(q); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); hold(a); m = dummy(at, 0, 2); }).pause(60)
          .check("5 for each hit of a militiaman", () -> a.experience > 0 && a.experience == 5 * hits(a, m).size(), () -> a.experience + " for " + hits(a, m).size() + " hits");
 
