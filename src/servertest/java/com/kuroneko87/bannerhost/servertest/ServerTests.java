@@ -82,6 +82,8 @@ public final class ServerTests {
             case "pack_world" -> { ClientScenes.waitForPlayer(script); PackTests.environment(script); PackTests.world(script); }
             case "pack_flat_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); packFlat(); }
             case "pack_world_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); PackTests.environment(script); PackTests.world(script); }
+            case "pack_rest" -> { ClientScenes.waitForPlayer(script); packRest(); }
+            case "pack_rest_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); packRest(); }
             case "pack_weapons" -> PackTests.equipment(script);
             case "client_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
             case "scenes" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); ClientScenes.add(script); }
@@ -114,7 +116,7 @@ public final class ServerTests {
     }
 
     /** Tests that run inside a real client. */
-    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "pack_flat", "pack_world");
+    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "pack_flat", "pack_world", "pack_rest");
 
     /** From the command line, or from a file in the game folder, which a launcher that is already open cannot overlook. */
     static final boolean BY_FILE = System.getProperty("bannerhost.test") == null && Files.exists(Path.of("bannerhost-test-mode.txt"));
@@ -127,6 +129,14 @@ public final class ServerTests {
 
     /** The parts that matter most come first, in case somebody else's mod ends the run early. */
     private static void packFlat() { PackTests.environment(script); PackTests.equipment(script); PackTests.show(script); PackTests.monsters(script); PackTests.load(script); regression(); ClientScenes.add(script); }
+
+    /** What was left when the first run with the full 1.21.1 pack had to be stopped. Reloads nothing: four reloads of 495 mods brought the game to its knees. */
+    private static void packRest() {
+        PackTests.environment(script); MonsterTests.add(script);
+        if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
+        if (CompatManager.has("spell_casting")) SpellTests.add(script);
+        EpicTests.add(script); ClientScenes.add(script);
+    }
 
     private static void regression() {
         core();
@@ -265,7 +275,7 @@ public final class ServerTests {
             int i = 0;
             for (var p : List.of("helmet", "chestplate", "leggings", "boots")) a.setItemSlot(List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET).get(i++), item("minecraft:iron_" + p));
         }).pause(3)
-          .check("iron sword gives a player's 6 attack, nothing added by class", () -> near(a.getAttributeValue(Attributes.ATTACK_DAMAGE), 6, 0.01) || a.getAttribute(Attributes.ATTACK_DAMAGE).getModifiers().stream().allMatch(x -> Arrays.stream(EquipmentSlot.values()).anyMatch(e -> com.kuroneko87.bannerhost.combat.Wielding.modifiers(a.getItemBySlot(e), e).get(Attributes.ATTACK_DAMAGE).stream().anyMatch(y -> y.id().equals(x.id())))),
+          .check("iron sword gives a player's 6 attack, nothing added by class", () -> near(a.getAttributeValue(Attributes.ATTACK_DAMAGE), 6, 0.01) || a.getAttribute(Attributes.ATTACK_DAMAGE).getModifiers().stream().allMatch(x -> !x.id().getNamespace().equals("bannerhost") && !x.id().getNamespace().equals("minecraft") /* a set bonus of the pack */ || Arrays.stream(EquipmentSlot.values()).anyMatch(e -> com.kuroneko87.bannerhost.combat.Wielding.modifiers(a.getItemBySlot(e), e).get(Attributes.ATTACK_DAMAGE).stream().anyMatch(y -> y.id().equals(x.id())))),
                   () -> a.getAttributeValue(Attributes.ATTACK_DAMAGE) + " from " + a.getAttribute(Attributes.ATTACK_DAMAGE).getModifiers())
           .check("attack speed 1.6 like a player", () -> near(a.getAttributeValue(Attributes.ATTACK_SPEED), 1.6, 0.01), () -> a.getAttributeValue(Attributes.ATTACK_SPEED))
           .check("full iron gives 15 armour", () -> a.getArmorValue() == 15, () -> a.getArmorValue())

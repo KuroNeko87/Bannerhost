@@ -89,7 +89,7 @@ final class MonsterTests {
 
         // Real modded monsters, when their mods are installed. Every hostile type is tried once.
         t.section("real modded monsters").run(() -> {
-            if (PackTests.counted()) return; // each has been tried already
+            if (PackTests.counted() || ServerTests.mode().startsWith("pack_rest")) return; // each has been tried already
             for (var e : BuiltInRegistries.ENTITY_TYPE.entrySet()) {
                 var ns = e.getKey().location().getNamespace();
                 if (Set.of("minecraft", "bannerhost", "bannerhost_tests", "forge", "spell_engine").contains(ns)) continue;
