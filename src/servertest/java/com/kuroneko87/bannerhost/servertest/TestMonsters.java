@@ -21,6 +21,9 @@ final class TestMonsters {
     static final RegistryObject<EntityType<Special>> SPECIAL = TYPES.register("special", () -> EntityType.Builder.of(Special::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("special"));
     static final RegistryObject<EntityType<Picky>> PICKY = TYPES.register("picky", () -> EntityType.Builder.of(Picky::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("picky"));
 
+    /** Hunts like Plain, but a tag says it blows itself up. */
+    static final RegistryObject<EntityType<Plain>> HISSER = TYPES.register("hisser", () -> EntityType.Builder.of(Plain::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("hisser"));
+
     /** A hostile creature of our own. Some mods replace everything that is a pillager when it appears. */
     static class Dummy extends Monster { Dummy(EntityType<? extends Dummy> t, Level l) { super(t, l); } }
     static final RegistryObject<EntityType<Dummy>> DUMMY = TYPES.register("dummy", () -> EntityType.Builder.of(Dummy::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).canSpawnFarFromPlayer().build("dummy"));
@@ -33,7 +36,7 @@ final class TestMonsters {
 
     static void register(IEventBus bus) {
         TYPES.register(bus);
-        bus.addListener((EntityAttributeCreationEvent e) -> { for (var t : java.util.List.of(PLAIN, SPECIAL, PICKY)) e.put(t.get(), Monster.createMonsterAttributes().build()); e.put(DUMMY.get(), Monster.createMonsterAttributes().build()); });
+        bus.addListener((EntityAttributeCreationEvent e) -> { for (var t : java.util.List.of(PLAIN, HISSER, SPECIAL, PICKY)) e.put(t.get(), Monster.createMonsterAttributes().build()); e.put(DUMMY.get(), Monster.createMonsterAttributes().build()); });
     }
 
     /** Hunts players the usual way. */

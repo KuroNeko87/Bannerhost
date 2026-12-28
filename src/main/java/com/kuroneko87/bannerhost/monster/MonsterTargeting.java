@@ -39,12 +39,15 @@ public final class MonsterTargeting {
     /** Never hunt soldiers. Stronger than everything else. */
     public static final TagKey<EntityType<?>> IGNORES = TagKey.create(Registries.ENTITY_TYPE, Bannerhost.id("ignores_soldiers"));
 
+    /** Monsters of other mods that blow themselves up. The creeper setting decides about them too. */
+    public static final TagKey<EntityType<?>> CREEPERS = TagKey.create(Registries.ENTITY_TYPE, Bannerhost.id("creepers"));
+
     private static final Map<EntityType<?>, Boolean> ALLOWED = new HashMap<>();
     /** Settings and tags may change while the game runs, so answers are looked up again from time to time. */
     public static void forget() { ALLOWED.clear(); }
 
     static boolean allows(Mob mob) {
-        if (!Config.MONSTERS.get() || mob instanceof Creeper && !Config.CREEPERS.get()) return false;
+        if (!Config.MONSTERS.get() || (mob instanceof Creeper || mob.getType().is(CREEPERS)) && !Config.CREEPERS.get()) return false;
         return ALLOWED.computeIfAbsent(mob.getType(), t -> !t.is(IGNORES) && !listed(Config.MONSTER_DENY.get(), t));
     }
 

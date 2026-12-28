@@ -78,8 +78,8 @@ final class MonsterTests {
          .run(() -> { x = face(EntityType.ZOMBIFIED_PIGLIN); a.setNoAi(false); b = soldier(at, 2, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); x.hurt(level.damageSources().mobAttack(b), 1); }).pause(10).run(() -> x.hurt(level.damageSources().mobAttack(b), 1)).pause(1)
          .run(() -> x.setTarget(b)).pause(80).check("but they answer one that attacks them", () -> !hits(b, x).isEmpty() && Allegiance.stance(b, x) == Stance.ENEMY, () -> hits(b, x).size() + " hits, " + Allegiance.stance(b, x));
 
-        t.section("monster settings"); ignores(t, EntityType.CREEPER, " by default");
-        setting(t, () -> ServerTests.tweak(Config.CREEPERS, true)); hunts(t, EntityType.CREEPER, false); setting(t, () -> ServerTests.tweak(Config.CREEPERS, false));
+        t.section("monster settings"); ignores(t, EntityType.CREEPER, " by default"); ignores(t, TestMonsters.HISSER.get(), " by default");
+        setting(t, () -> ServerTests.tweak(Config.CREEPERS, true)); hunts(t, EntityType.CREEPER, false); hunts(t, TestMonsters.HISSER.get(), true); setting(t, () -> ServerTests.tweak(Config.CREEPERS, false));
         setting(t, () -> ServerTests.tweak(Config.MONSTER_DENY, List.of("minecraft:zombie", "#minecraft:skeletons"))); ignores(t, EntityType.ZOMBIE, " when denied by name"); ignores(t, EntityType.SKELETON, " when denied by tag"); hunts(t, EntityType.HUSK, true); setting(t, () -> ServerTests.tweak(Config.MONSTER_DENY, List.of()));
         setting(t, () -> ServerTests.tweak(Config.MONSTERS, false)); ignores(t, EntityType.ZOMBIE, " when switched off"); setting(t, () -> ServerTests.tweak(Config.MONSTERS, true));
 

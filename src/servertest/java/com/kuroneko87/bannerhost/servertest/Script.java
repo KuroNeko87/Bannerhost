@@ -44,6 +44,7 @@ final class Script {
             try { if (!steps.peek().run()) return false; }
             catch (Throwable t) { report(false, "step threw", t.toString()); t.printStackTrace(); }
             steps.poll();
+            if (ServerTests.waiting != null) return false; // a new place first has to come alive
         }
         return true;
     }

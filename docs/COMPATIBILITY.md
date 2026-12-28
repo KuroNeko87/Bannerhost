@@ -43,7 +43,16 @@ Any modded monster with Minecraft's ordinary player goal hunts soldiers without 
 |---|---|---|
 | Dwarfs' Tyranny 1.0.9 | Villager, king, guard, blacksmith and innkeeper hunt soldiers. The jeweler does not | Tested on a server |
 | Villagers Reborn 1.0.9b, Villager Patrols 1.0.3 | They replace Minecraft's illagers and villagers by their own. The replacements hunt soldiers like the originals. Village guards, knights, elves and dwarves leave him alone | Tested on a server |
-| Bones Uprising, Savage and Ravage, Ancient Remnants, Alex's Mobs | Not tested | |
+| Bones Uprising | Skeleton warrior, guard and archer hunt soldiers | Full pack |
+| Savage and Ravage | They hunt soldiers. The creepie, a small creeper, now follows the creeper setting. The executioner disappeared before it could be judged | Full pack, creepie corrected afterwards |
+| Alex's Mobs | Centipede, mimicube, guster and straddler hunt soldiers. Bone serpent, crimson mosquito, warped mosco, void worm, farseer, skreecher, murmur and others have their own targeting code. The rocky roller did not hunt within 10 seconds | Full pack |
+| Dungeon Denizens, Dungeons2 | Orcs, ghouls, skeletons, jellies, gargoyles and most others hunt soldiers. Mimics, animated armor, violet fungus and shrieker do not. The grave zombies and the stone colossus did not hunt within 10 seconds | Full pack |
+| Dungeon Now Loading | Hollow, spawner carrier and garhold hunt soldiers. The bosses, scuttle and ballista golem do not | Full pack |
+| Hybrid Aquatic | Karkinos and karcinogen hunt soldiers. Karcinoma and beakling did not within 10 seconds | Full pack |
+| Thermal | Basalz, blizz and blitz hunt soldiers | Full pack |
+| Ancient Remnants | Not judged | |
+
+In the full pack 192 kinds were tried: 117 hunt soldiers through the added goal, 3 by themselves, 2 neutral ones and 53 with their own targeting code leave him alone, 10 did not hunt within 10 seconds (the creeper by design), 7 disappeared early. Monsters with their own code still fight back when struck. A pack can add them with `also_attack` or the tag `bannerhost:attacks_soldiers`.
 
 ## Kills, bounties, loot and progression
 

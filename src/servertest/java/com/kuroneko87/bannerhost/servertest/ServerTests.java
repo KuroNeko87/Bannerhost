@@ -139,6 +139,11 @@ public final class ServerTests {
         if (e.phase == TickEvent.Phase.START) { Bench.begin(); return; }
         Bench.finish();
         if (mode().equals("scenes") || mode().endsWith("_rehearsal")) for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) r.run();
+        // With hundreds of mods a new place takes a while until things live there. The clock of a test starts after that.
+        if (waiting != null && patience-- > 0) {
+            for (int dx : new int[]{-40, 40}) for (int dz : new int[]{-40, 40}) if (!level.isPositionEntityTicking(waiting.offset(dx, 0, dz))) return;
+            waiting = null;
+        }
         if (!script.tick()) return;
         over = true;
         script.print("RESULT " + script.passes + " passed, " + script.failures + " failed");
@@ -155,6 +160,7 @@ public final class ServerTests {
     // ---- helpers ----
 
     /** A fresh patch of flat ground, far from the others and kept loaded. */
+    static BlockPos waiting; private static int patience;
     static BlockPos nextSite() {
         var all = new ArrayList<Entity>(); level.getAllEntities().forEach(all::add);
         for (var e : all) if (e != null && !(e instanceof ServerPlayer)) e.discard();
@@ -163,7 +169,8 @@ public final class ServerTests {
         int x = 200 * ++site;
         for (int cx = (x >> 4) - 3; cx <= (x >> 4) + 3; cx++) for (int cz = -3; cz <= 3; cz++) level.setChunkForced(cx, cz, true);
         level.getChunkAt(new BlockPos(x, 0, 0));
-        return new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, 0), 0);
+        patience = 1200;
+        return waiting = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, 0), 0);
     }
 
     static ResourceLocation cls(String s) { return new ResourceLocation(s.contains(":") ? s : "bannerhost_tests:" + s); }
@@ -253,7 +260,8 @@ public final class ServerTests {
             int i = 0;
             for (var p : List.of("helmet", "chestplate", "leggings", "boots")) a.setItemSlot(List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET).get(i++), item("minecraft:iron_" + p));
         }).pause(3)
-          .check("iron sword gives a player's 6 attack, nothing added by class", () -> near(a.getAttributeValue(Attributes.ATTACK_DAMAGE), 6, 0.01), () -> a.getAttributeValue(Attributes.ATTACK_DAMAGE))
+          .check("iron sword gives a player's 6 attack, nothing added by class", () -> near(a.getAttributeValue(Attributes.ATTACK_DAMAGE), 6, 0.01) || a.getAttribute(Attributes.ATTACK_DAMAGE).getModifiers().stream().allMatch(x -> Arrays.stream(EquipmentSlot.values()).anyMatch(e -> a.getItemBySlot(e).getAttributeModifiers(e).get(Attributes.ATTACK_DAMAGE).stream().anyMatch(y -> y.getId().equals(x.getId())))),
+                  () -> a.getAttributeValue(Attributes.ATTACK_DAMAGE) + " from " + a.getAttribute(Attributes.ATTACK_DAMAGE).getModifiers())
           .check("attack speed 1.6 like a player", () -> near(a.getAttributeValue(Attributes.ATTACK_SPEED), 1.6, 0.01), () -> a.getAttributeValue(Attributes.ATTACK_SPEED))
           .check("full iron gives 15 armour", () -> a.getArmorValue() == 15, () -> a.getArmorValue())
           .check("class bonus: 25 health", () -> a.getMaxHealth() == 25, () -> a.getMaxHealth());
@@ -338,14 +346,14 @@ public final class ServerTests {
 
     static void classes() {
         script.section("classes").run(() -> { at = nextSite(); write("elite", "{\"schema\":1,\"attributes\":{\"minecraft:generic.max_health\":20}}"); reload(); })
-          .until(200, () -> reload.isDone())
+          .until(2400, () -> reload.isDone()).pause(3)
           .run(() -> a = soldier(at, 0, 0, "t:red", "reloadtest:elite", null, null)).pause(2)
           .check("a datapack class loads", () -> a.getMaxHealth() == 40, () -> a.getMaxHealth())
-          .run(() -> { write("elite", "{\"schema\":1,\"attributes\":{\"minecraft:generic.max_health\":10}}"); reload(); }).until(200, () -> reload.isDone()).pause(3)
+          .run(() -> { write("elite", "{\"schema\":1,\"attributes\":{\"minecraft:generic.max_health\":10}}"); reload(); }).until(2400, () -> reload.isDone()).pause(3).pause(3)
           .check("/reload changes living soldiers", () -> a.getMaxHealth() == 30, () -> a.getMaxHealth())
-          .run(() -> { write("elite", "{\"schema\":1,\"attributes\":{\"minecraft:generic.max_health\":\"lots\"}}"); reload(); }).until(200, () -> reload.isDone()).pause(3)
+          .run(() -> { write("elite", "{\"schema\":1,\"attributes\":{\"minecraft:generic.max_health\":\"lots\"}}"); reload(); }).until(2400, () -> reload.isDone()).pause(3).pause(3)
           .check("a broken file keeps the last good version", () -> a.getMaxHealth() == 30 && a.activeClass().getPath().equals("elite"), () -> a.getMaxHealth() + ", " + ClassRegistry.lastErrors)
-          .run(() -> { write("elite", "{\"schema\":1,\"fallback\":\"reloadtest:other\"}"); write("other", "{\"schema\":1,\"fallback\":\"reloadtest:elite\"}"); reload(); }).until(200, () -> reload.isDone())
+          .run(() -> { write("elite", "{\"schema\":1,\"fallback\":\"reloadtest:other\"}"); write("other", "{\"schema\":1,\"fallback\":\"reloadtest:elite\"}"); reload(); }).until(2400, () -> reload.isDone()).pause(3)
           .check("a fallback loop is refused", () -> ClassRegistry.lastErrors.stream().anyMatch(x -> x.contains("loops")), () -> ClassRegistry.lastErrors)
           .run(() -> { a = soldier(at, 0, 0, "t:red", "needs_missing_mod", null, null); })
           .check("missing mod: acts as fallback, remembers its class", () -> a.activeClass().getPath().equals("man_at_arms") && a.intendedClass().getPath().equals("needs_missing_mod"), () -> a.activeClass() + " for " + a.intendedClass())

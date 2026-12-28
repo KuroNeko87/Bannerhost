@@ -1,6 +1,6 @@
 # Phase 1: playable foundation
 
-**State: built. All automatic tests pass on servers. The final check in a copy of the full modpack is open.**
+**State: closed on 2026-12-28. Built, played by hand and run in an isolated copy of the full modpack. What is missing or unproven is listed under Open.**
 
 ## Gate from Phase 0: passed
 
@@ -51,6 +51,7 @@
 | Outposts and hall placed in several directions, one recruit hired at each | 16 of 16 |
 | Generated in worlds with real terrain | 16 of 16 places in two seeds stand on supported, level ground with a whole board |
 | Everything, with the client test's mod set and the client scenes, rehearsed on a server | 212 of 212 |
+| Everything, standalone, after the full pack run | 164 of 164 |
 | 5,000 random clicks in the equipment screen | Nothing lost or doubled |
 
 These server runs used Forge 47.4.28 and Java 21.
@@ -64,6 +65,30 @@ On the project owner's machine, with Forge 47.4.32, Java 17 and a real client:
 | Client with the full test mod set | 171 of 171 |
 
 The pictures of these client runs showed one fault the checks had missed: the soldier screen always said "Militia". The class name now travels with the screen. This is tested on servers (45 of 45 Phase 1 checks, 17 of 17 client scenes) and not yet seen on a real client.
+
+### The full modpack
+
+An isolated copy of the Adventure Edition, 428 mods, Forge 47.4.32, Java 17, real client. No crash and no Bannerhost error in the logs.
+
+| Run | Result |
+|---|---|
+| Gradle build and server suite | 160 passed, 3 failed |
+| Flat world, all weapons, armour, monsters and scenes | 242 passed, 5 failed |
+| Generated world with the pack's terrain and a real nether | 10 passed, 1 failed |
+
+| Failure | Cause | Now |
+|---|---|---|
+| Recruits missing, 121 of 286 kinds of weapon without a judgement | The test began before the new place was active, so its soldiers did not move yet | Tests wait for the place. Bannerhost itself also puts recruits and travellers only where creatures are active |
+| A recruit "behind the board" | The test stopped watching while he was still walking round it | Test corrected |
+| A class fallback loop "not refused" | Reloading data takes about 22 seconds with this pack, the test waited 10 | Test corrected |
+| An iron sword gives 6.48 attack instead of 6 | Some pack mod adds 8 percent. Which one is not known | The test now names the source |
+| One of 552 ground blocks under a hall has nothing below it | A small gap at the edge of the terrain | Accepted, only looks |
+
+One real fault showed in the report without failing a test: the creepie of Savage and Ravage, a small creeper, hunted soldiers although creepers are off. The tag `bannerhost:creepers` puts such monsters under the creeper setting.
+
+These corrections are tested on servers. The full pack has not been run again with them. It is due at the next milestone.
+
+What the run showed: 1,557 weapons give usable values and 1,498 pieces of armour can be worn and are drawn. All six outposts and halls examined stand with a whole board. A recruit followed his commander into the real nether. 50 idle soldiers add 0.8 ms per tick, 50 against 50 adds 4.8 ms, on top of the pack's own 21.3 ms.
 
 ### How the crash protection works
 
@@ -119,7 +144,7 @@ A monster that hunts players in the ordinary way gets one more target goal when 
 | Zombies, skeletons, illagers, slimes and similar | Attack. Players, villagers and golems they can see come first |
 | Spiders | Attack in the dark only, as with players |
 | Witches | Attack, through the tag `bannerhost:attacks_soldiers` |
-| Creepers | Ignore soldiers unless `creepers_attack_soldiers` is on |
+| Creepers, and modded ones in the tag `bannerhost:creepers` | Ignore soldiers unless `creepers_attack_soldiers` is on |
 | Endermen, zombified piglins, wolves, golems | Leave him alone. Soldiers no longer attack calm endermen or zombified piglins either |
 | Monsters with their own targeting code, modded or not (shulker, phantom, guardian and others) | Left alone. The tag or `also_attack` can add them |
 | Creatures with a brain instead of goals (piglin, hoglin, zoglin, warden) | Unchanged, and cannot be added by tag or setting |
@@ -134,11 +159,10 @@ Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when 
 
 ## Open
 
-- Outposts and muster halls work in a real game. They have not been tested beside the terrain and structure mods of the pack.
 - Playing by hand: the board, its screen, the skins and a promotion have been seen in a real game and work. Still to be judged: orders by horn, the rally point and the feel of a night fight.
 - Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.
-- The full modpack has not been tested yet. A test in an isolated copy is prepared.
-- Of the pack's larger monster mods, Bones Uprising, Savage and Ravage, Ancient Remnants and Alex's Mobs could not be tried here.
+- 121 of the pack's 286 kinds of weapon have not been seen striking in the full pack. Their values are read correctly.
+- In the full pack 53 kinds of monster have their own targeting code and ignore soldiers until struck, 9 more have our goal but did not hunt within 10 seconds, and 7 disappeared before they could be judged. See [COMPATIBILITY.md](COMPATIBILITY.md).
 - The Sellsword's leap and armour-ignoring damage from the original are missing.
 - Without Better Combat, two-handed weapons are not recognised as such.
 - After a crash just after a journey, a player whose own file was not saved wakes up in the old dimension, while his soldiers are in the new one.

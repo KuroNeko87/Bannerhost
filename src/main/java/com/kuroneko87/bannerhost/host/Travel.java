@@ -131,7 +131,7 @@ public final class Travel {
     private static BlockPos ground(ServerLevel l, BlockPos near) {
         for (int up : new int[]{0, 1, -1, 2, -2}) {
             var p = near.above(up);
-            if (!l.isLoaded(p) || !l.getWorldBorder().isWithinBounds(p) || p.getY() <= l.getMinBuildHeight()) continue;
+            if (!l.isPositionEntityTicking(p) || !l.getWorldBorder().isWithinBounds(p) || p.getY() <= l.getMinBuildHeight()) continue;
             if (l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) && l.noCollision(Bannerhost.SOLDIER.get().getAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5)) && calm(l, p)) return p;
         }
         return null;

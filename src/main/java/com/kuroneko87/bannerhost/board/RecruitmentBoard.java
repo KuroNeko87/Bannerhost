@@ -133,7 +133,7 @@ public final class RecruitmentBoard extends BlockEntity {
 
     @Nullable
     private static BlockPos ground(ServerLevel l, BlockPos near, int reach) {
-        if (!l.isLoaded(near) || !l.getWorldBorder().isWithinBounds(near)) return null;
+        if (!l.isPositionEntityTicking(near) || !l.getWorldBorder().isWithinBounds(near)) return null;
         for (int i = 0; i <= reach * 2; i++) {
             var p = near.above(i % 2 == 0 ? -i / 2 : (i + 1) / 2);
             if (l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) && l.getFluidState(p).isEmpty() && l.getFluidState(p.above()).isEmpty()
