@@ -2,6 +2,16 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-27, monsters against soldiers
+
+| Decision | Reason |
+|---|---|
+| Hostile monsters attack soldiers unprovoked. Approved | Guards, armour, shields, healing and morale only matter under real danger |
+| One added goal of lowest rank. Nothing replaced | Players and villagers keep their place, and other mods' targeting stays intact |
+| Creepers have their own setting, off by default | They would blow up guarded buildings |
+| Neutral creatures keep their rules, and soldiers respect them too | A guard who attacks a calm enderman starts fights nobody ordered |
+| Subclassed target goals and brains are left alone. Tags and settings can add the former | Their conditions cannot be copied safely |
+
 ## 2026-12-27, decisions made while building Phase 1
 
 | Decision | Reason |

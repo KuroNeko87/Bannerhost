@@ -32,6 +32,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.monster.MagmaCube;
+import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
@@ -303,6 +305,16 @@ public class Soldier extends PathfinderMob {
     public void swapHandsSilently(ItemStack main, ItemStack off) {
         setItemSlot(EquipmentSlot.MAINHAND, main);
         setItemSlot(EquipmentSlot.OFFHAND, off);
+    }
+
+    /** Slimes hurt only players and iron golems by touch. One that hunts a soldier hurts him the same way. */
+    @Override
+    public void push(Entity e) {
+        super.push(e);
+        if (level().isClientSide || !(e instanceof Slime slime) || slime.getTarget() != this || !slime.isEffectiveAi() || slime.isTiny() && !(slime instanceof MagmaCube)) return;
+        double reach = 0.6 * slime.getSize();
+        if (slime.isAlive() && distanceToSqr(slime) < reach * reach && slime.hasLineOfSight(this))
+            hurt(damageSources().mobAttack(slime), (float) slime.getAttributeValue(Attributes.ATTACK_DAMAGE) + (slime instanceof MagmaCube ? 2 : 0));
     }
 
     @Override public boolean removeWhenFarAway(double d) { return false; }

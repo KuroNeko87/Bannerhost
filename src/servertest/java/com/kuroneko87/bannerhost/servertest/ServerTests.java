@@ -46,6 +46,8 @@ import java.util.*;
 @Mod("bannerhost_tests")
 @Mod.EventBusSubscriber(modid = "bannerhost_tests")
 public final class ServerTests {
+    public ServerTests() { TestMonsters.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus()); }
+
     static MinecraftServer server;
     static ServerLevel level;
     static Script script;
@@ -79,6 +81,8 @@ public final class ServerTests {
             case "scenes" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); ClientScenes.add(script); }
             case "crash_write" -> HostTests.crashWrite(script);
             case "crash_read" -> HostTests.crashRead(script);
+            case "bench_monsters" -> Bench.monsters(script);
+            case "monsters" -> MonsterTests.add(script);
             case "host" -> HostTests.add(script);
             case "bench" -> Bench.add(script);
             case "persist_write" -> persistWrite();
@@ -93,6 +97,7 @@ public final class ServerTests {
     private static void regression() {
         core();
         HostTests.add(script);
+        MonsterTests.add(script);
         if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
         if (CompatManager.has("spell_casting")) SpellTests.add(script);
         EpicTests.add(script);

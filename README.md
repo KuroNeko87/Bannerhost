@@ -22,6 +22,7 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 1. Craft a **Muster Banner** from any banner, paper and an ink sac. Use it on the ground with 2 gold nuggets in your inventory.
 2. Right-click your soldier to give him equipment, orders and, after 100 experience, a promotion.
 3. Craft a **Command Horn**. Use it to call soldiers to follow, sneak and use it to make them guard, or use it on a block to send them there.
+4. Monsters attack soldiers. Creepers do so only if `creepers_attack_soldiers` is on in `serverconfig/bannerhost-server.toml`.
 
 ## Building
 

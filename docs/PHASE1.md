@@ -22,6 +22,7 @@
 | Equipment screen | Real slots, a pack of 9, orders, offers and dismissal |
 | Orders | Follow, guard, go there, through the screen, the command horn or `/bannerhost order` |
 | Target limits | Separate for melee, ranged and magic. Long weapons take half a place, wide targets offer more, corridors fewer |
+| Monsters | Those that hunt players also hunt soldiers, ranked after all their other targets. See below |
 | Roster | One file per world with standing, orders, diplomacy and the purchase journal |
 | Settings | `serverconfig/bannerhost-server.toml` in each world |
 
@@ -31,7 +32,10 @@
 |---|---|
 | Phase 1 checks alone | 44 of 44, three runs |
 | Everything, standalone | 75 checks. 74 passed in the full run; the last one, a timing fault in the test itself, passes since it was corrected |
-| Everything, with the client test's mod set | 127 of 127 |
+| Monster targeting alone | 28 of 28, four runs |
+| Everything, standalone, monster targeting included | 102 of 102, before the last monster check was added |
+| Everything, with the client test's mod set, monster targeting included | 154 of 154, before the last monster check was added |
+| Monsters of Dwarfs' Tyranny 1.0.9 from the pack | 5 of 6 types hunt soldiers. The jeweler does not |
 | With the pack's Dungeon Difficulty and its settings | A golem in the nether doubles its health, a soldier stays at 20 |
 | Crash after a purchase, with nothing, only the player, only the world, or everything saved | 5 of 5 in each case. Gold, recruit, promotion and equipment always agree |
 | 5,000 random clicks in the equipment screen | Nothing lost or doubled |
@@ -57,12 +61,34 @@ Whole server in milliseconds per tick, average, open ground.
 
 In the Phase 1 battles the target limits keep some soldiers out of the fight, so the last two rows are not a pure gain in speed.
 
+## Monsters against soldiers
+
+A monster that hunts players in the ordinary way gets one more target goal when it is loaded. The goal has the lowest rank and reuses the range, sight and conditions of the monster's own player goal. No existing goal is changed or removed.
+
+| Creature | Behaviour toward a soldier who did nothing |
+|---|---|
+| Zombies, skeletons, illagers, slimes and similar | Attack. Players, villagers and golems they can see come first |
+| Spiders | Attack in the dark only, as with players |
+| Witches | Attack, through the tag `bannerhost:attacks_soldiers` |
+| Creepers | Ignore soldiers unless `creepers_attack_soldiers` is on |
+| Endermen, zombified piglins, wolves, golems | Leave him alone. Soldiers no longer attack calm endermen or zombified piglins either |
+| Monsters with their own targeting code, modded or not (shulker, phantom, guardian and others) | Left alone. The tag or `also_attack` can add them |
+| Creatures with a brain instead of goals (piglin, hoglin, zoglin, warden) | Unchanged, and cannot be added by tag or setting |
+
+Settings are in the section `monsters`: `attack_soldiers`, `creepers_attack_soldiers`, `also_attack` and `never_attack`. The lists take entity types and `#tags`. The tag `bannerhost:ignores_soldiers` and `never_attack` win over everything else.
+
+A monster that hunts a soldier turns to a player or villager who comes into view. One that was struck by a soldier fights back as usual.
+
+A monster whose own conditions can only judge players simply does not hunt soldiers.
+
+Cost: 200 zombies take 5.9 ms per tick without the goal and 6.1 ms with it when there are no soldiers, and 8.0 ms in both cases with 100 soldiers out of reach. That is within the noise of the measurement (four runs each, balanced order).
+
 ## Open
 
 - The soldier screen, the new item art and the orders on a real client.
-- `/bannerhost commander`, `give` and `accept` have no automatic test yet.
-- Monsters do not attack soldiers on their own. They fight back when struck.
-- Soldiers without a place at a target wait where they are.
+- Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.
+- Of the pack's modded monsters only Dwarfs' Tyranny has been tried. Bones Uprising, Savage and Ravage, Ancient Remnants and Alex's Mobs have not.
+- Soldiers without a place at a target wait where they are. They do not circle, queue or look for a better position.
 - The Sellsword's leap and armour-ignoring damage from the original are missing.
 - Without Better Combat, two-handed weapons are not recognised as such.
 - Bountiful still credits nearby players for soldiers' kills. This needs a small adapter.

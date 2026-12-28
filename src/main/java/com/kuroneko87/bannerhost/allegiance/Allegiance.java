@@ -8,6 +8,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -70,8 +72,16 @@ public final class Allegiance {
             if (sa.equals(sb)) return Stance.ALLY;
             return DIPLOMACY.getOrDefault(Set.of(sa, sb), Stance.NEUTRAL);
         }
-        if (a instanceof Enemy != b instanceof Enemy) return Stance.ENEMY;
+        if (menace(a, b) != menace(b, a)) return Stance.ENEMY;
         return Stance.NEUTRAL;
+    }
+
+    /** A monster is an enemy at once. A neutral one, such as an enderman, only while it attacks this side. */
+    private static boolean menace(@Nullable Entity e, @Nullable Entity to) {
+        if (!(e instanceof Enemy)) return false;
+        if (!(e instanceof NeutralMob) || !(e instanceof Mob m)) return true;
+        var t = m.getTarget();
+        return t != null && (t == to || side(t) != null && side(t).equals(side(to)));
     }
 
     /** Intentional or accidental harm. Neutral parties cannot be harmed by accident, only allies' orders change that. */

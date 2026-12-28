@@ -61,6 +61,7 @@ public final class HostStore {
         Allegiance.clear();
         com.kuroneko87.bannerhost.combat.Engagement.clear();
         com.kuroneko87.bannerhost.combat.EnemyScan.clear();
+        com.kuroneko87.bannerhost.monster.MonsterTargeting.forget();
     }
 
     private Path previous() { return file.resolveSibling("bannerhost.dat_old"); }
@@ -115,6 +116,8 @@ public final class HostStore {
     public Collection<RosterEntry> roster() { return Collections.unmodifiableCollection(roster.values()); }
     @Nullable public RosterEntry entry(UUID soldier) { return roster.get(soldier); }
     @Nullable public Soldier live(UUID soldier) { return live.get(soldier); }
+    /** Soldiers in loaded chunks of all dimensions. */
+    public Collection<Soldier> loaded() { return live.values(); }
     public List<CompoundTag> held() { return Collections.unmodifiableList(held); }
     public long owned(UUID player) { return roster.values().stream().filter(e -> e.alive() && player.equals(e.standing.owner)).count(); }
 
@@ -215,6 +218,7 @@ public final class HostStore {
     /** A purchase is forgotten only some time after both files were written, because chunks are written in the background. */
     void tick() {
         long now = server.getTickCount();
+        if (now % 100 == 0) com.kuroneko87.bannerhost.monster.MonsterTargeting.forget();
         for (var s : List.copyOf(live.values())) if ((now + s.getId()) % 40 == 0) { var e = roster.get(s.soldierId); if (e != null && e.refresh(s)) dirty = true; }
         for (var i = journal.values().iterator(); i.hasNext(); ) {
             var t = i.next();

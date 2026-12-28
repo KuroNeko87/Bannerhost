@@ -16,8 +16,8 @@ public final class Config {
     public static final ForgeConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT;
     public static final ForgeConfigSpec.EnumValue<Immunity> IMMUNITY;
     public static final ForgeConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF;
-    public static final ForgeConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS;
+    public static final ForgeConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS, MONSTER_ALLOW, MONSTER_DENY;
 
     static {
         var b = new ForgeConfigSpec.Builder();
@@ -35,6 +35,13 @@ public final class Config {
         CROWD_FALLOFF = b.comment("Damage lost for each further soldier on the same target. 0.05 means 5% less each, never below 25%.").defineInRange("crowd_damage_falloff", 0.0, 0, 1);
         REFUSED_MODIFIERS = b.comment("Attribute modifiers whose name starts with one of these are removed from soldiers. Without this, Dungeon Difficulty would strengthen them for good.")
                 .defineListAllowEmpty(List.of("refused_modifiers"), () -> List.of("dungeon_difficulty:"), o -> o instanceof String);
+        b.pop().comment("Whether monsters attack soldiers that did nothing to them.").push("monsters");
+        MONSTERS = b.comment("Monsters that hunt players also hunt soldiers, after everything else they hunt.").define("attack_soldiers", true);
+        CREEPERS = b.comment("Creepers too. Off by default, because they would blow up guarded buildings.").define("creepers_attack_soldiers", false);
+        MONSTER_ALLOW = b.comment("Entity types or #tags that hunt soldiers although they would not by themselves, for example monsters with their own targeting code. Applies to monsters loaded afterwards. Creatures with a brain instead of goals cannot be added. The tag bannerhost:attacks_soldiers does the same.")
+                .defineListAllowEmpty(List.of("also_attack"), List::of, o -> o instanceof String);
+        MONSTER_DENY = b.comment("Entity types or #tags that never hunt soldiers. Stronger than also_attack. The tag bannerhost:ignores_soldiers does the same.")
+                .defineListAllowEmpty(List.of("never_attack"), List::of, o -> o instanceof String);
         b.pop().comment("What an owner gets for a kill made by a soldier. The owner must be online.").push("kill_rewards");
         PLAYER_LOOT = b.comment("Loot that normally needs a player kill.").define("player_only_loot", false);
         OWNER_EXPERIENCE = b.comment("Experience orbs.").define("experience", false);

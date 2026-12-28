@@ -20,13 +20,24 @@ final class Script {
     /** Waits without judging. */
     Script until(int ticks, BooleanSupplier c) { int[] n = {ticks}; steps.add(() -> c.getAsBoolean() || n[0]-- <= 0); return this; }
     Script check(String name, BooleanSupplier c, Supplier<Object> detail) { return run(() -> report(c.getAsBoolean(), name, String.valueOf(detail.get()))); }
-    Script note(Supplier<String> t) { return run(() -> print("NOTE " + section + " | " + t.get())); }
+    Script note(Supplier<String> t) { return run(() -> print("NOTE " + (parent != null ? parent.section : section) + " | " + t.get())); }
+
+    /** Adds steps that run directly after the current one. */
+    void next(java.util.function.Consumer<Script> more) {
+        var rest = new ArrayList<>(steps); var now = rest.isEmpty() ? null : rest.remove(0);
+        var extra = new Script(); more.accept(extra);
+        steps.clear(); if (now != null) steps.add(now);
+        for (var s : extra.steps) steps.add(s);
+        steps.addAll(rest);
+        extra.parent = this;
+    }
+    private Script parent;
 
     void report(boolean ok, String name, String detail) {
         if (ok) passes++; else failures++;
         print((ok ? "PASS " : "FAIL ") + section + " | " + name + (detail.isEmpty() ? "" : " [" + detail + "]"));
     }
-    void print(String l) { results.add(l); System.out.println("[BHTEST] " + l); }
+    void print(String l) { if (parent != null) { parent.print(l); return; } results.add(l); System.out.println("[BHTEST] " + l); }
 
     boolean tick() {
         while (!steps.isEmpty()) {

@@ -35,6 +35,15 @@ What this means:
 - A soldier never pays Epic Knights' penalty for a two-handed weapon beside a shield, because Bannerhost lowers the shield instead.
 - A dedicated module is needed for bow and crossbow strength and for raising and lowering visors. Everything else works through ordinary equipment.
 
+## Modded monsters
+
+Any modded monster with Minecraft's ordinary player goal hunts soldiers without an adapter. Others can be added or excluded by tag or setting, see [PHASE1.md](PHASE1.md).
+
+| Mod | Result | Evidence |
+|---|---|---|
+| Dwarfs' Tyranny 1.0.9 | Villager, king, guard, blacksmith and innkeeper hunt soldiers. The jeweler does not | Tested on a server |
+| Bones Uprising, Savage and Ravage, Ancient Remnants, Alex's Mobs | Not tested | |
+
 ## Kills, bounties, loot and progression
 
 Kill credit in most mods goes to the entity that dealt the blow. A soldier is not a player and not an owned pet, so its kills give the owner nothing by default.
