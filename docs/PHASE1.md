@@ -46,6 +46,7 @@
 | Dimensions, crowded targets and kill bounties with the real Bountiful 6.0.4 | 26 of 26 |
 | Crash after a journey, with nothing, only one of the two dimensions, or everything saved | The soldier exists exactly once in each case |
 | With 78 mods of the pack that could be used here, flat world | 245 of 246. The last one was a fault of the test and is corrected. 1,166 weapons and 1,040 pieces of armour work, 159 of 160 kinds of weapon strike (the other is a toy that does no damage) |
+| The same 78 mods after the full pack run, flat world | 248 of 248 |
 | The same mods, generated world with a real nether | 11 of 11 |
 | Recruitment board, pools and rally point, with all other Phase 1 checks | 67 of 67, three runs |
 | Outposts and hall placed in several directions, one recruit hired at each | 16 of 16 |
