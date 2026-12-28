@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FBF",
+    "NSN",
+    "F F"
+  ],
+  "key": {
+    "F": {
+      "tag": "bannerhost:recruitment_board/frame"
+    },
+    "B": {
+      "tag": "minecraft:banners"
+    },
+    "N": {
+      "tag": "bannerhost:recruitment_board/notices"
+    },
+    "S": {
+      "tag": "bannerhost:recruitment_board/seal"
+    }
+  },
+  "result": {
+    "item": "bannerhost:recruitment_board",
+    "count": 1
+  }
+}

@@ -22,6 +22,7 @@ final class ClientScenes {
     static volatile boolean finished;
     static ServerPlayer viewer;
     static int pictures;
+    static com.kuroneko87.bannerhost.board.RecruitmentBoard board;
 
     interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); String screen(); void press(int button); }
     static volatile Eyes eyes;
@@ -46,7 +47,7 @@ final class ClientScenes {
             @Override public boolean animator() { return false; }
             @Override public String shown() { return "[rehearsal]"; }
             @Override public String unknown() { return "[]"; }
-            @Override public String screen() { return "SoldierScreen (rehearsal: " + viewer.containerMenu.getClass().getSimpleName() + ")" + (viewer.containerMenu instanceof com.kuroneko87.bannerhost.menu.SoldierMenu x ? ", " + x.className().getString() : ""); }
+            @Override public String screen() { return viewer.containerMenu instanceof com.kuroneko87.bannerhost.board.BoardMenu ? "BoardScreen (rehearsal)" : "SoldierScreen (rehearsal: " + viewer.containerMenu.getClass().getSimpleName() + ")" + (viewer.containerMenu instanceof com.kuroneko87.bannerhost.menu.SoldierMenu x ? ", " + x.className().getString() : ""); }
             @Override public void press(int button) { viewer.containerMenu.clickMenuButton(viewer, button); }
         };
     }
@@ -80,9 +81,20 @@ final class ClientScenes {
               s.setItemSlot(EquipmentSlot.HEAD, item(set + "_helmet")); s.setItemSlot(EquipmentSlot.CHEST, item(set + "_chestplate")); s.setItemSlot(EquipmentSlot.LEGS, item(set + "_leggings")); s.setItemSlot(EquipmentSlot.FEET, item(set + "_boots")); } }).pause(30);
         picture(t, "armoured_line");
 
-        t.section("client screen").run(() -> { scene(); viewer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, HostTests.banner(1)); HostTests.useOn(viewer, viewer.getMainHandItem(), at.offset(1, -1, 1)); }).pause(5)
-         .check("a banner recruits a soldier", () -> HostTests.army(viewer).size() == 1, () -> HostTests.army(viewer).size() + " soldiers")
-         .run(() -> { a = HostTests.army(viewer).get(0); a.experience = 100; a.setItemSlot(EquipmentSlot.MAINHAND, item("bannerhost:iron_spear")); a.setItemSlot(EquipmentSlot.CHEST, item("minecraft:iron_chestplate")); a.receive(item("minecraft:bread"));
+        // Four strangers beside a board, then its list, then the one who was hired.
+        t.section("client board").run(() -> { scene(); board = HostTests.board(viewer, at.offset(0, 0, 1), null, 90); })
+         .run(() -> { for (int i = 0; i < 8; i++) { var s = soldier(at, i < 4 ? 0 : -2, 3.2 + i % 4 * 1.1, "t:red", "bannerhost:militia", null, null); s.setNoAi(true); s.setLook(i * 2 + i / 4); s.setYRot(-90); s.setYHeadRot(-90); s.setYBodyRot(-90); } }).pause(30);
+        picture(t, "recruits_and_board");
+        t.run(() -> { scene(); board = HostTests.board(viewer, at, null); viewer.teleportTo(level, at.getX() + 1, at.getY(), at.getZ() + 3.2, 180, 8); }).pause(20); picture(t, "recruitment_board");
+        t.run(() -> { HostTests.want(board, "militia"); viewer.getInventory().clearContent(); viewer.setGameMode(GameType.SURVIVAL); viewer.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 2)); HostTests.click(viewer, at); }).pause(20);
+        picture(t, "board_screen"); ask(t, "the board's screen is open", () -> eyes.screen().contains("BoardScreen"), () -> eyes.screen());
+        t.run(() -> CLIENT.add(() -> eyes.press(0))).pause(25)
+         .check("pressing Hire brings a soldier", () -> HostTests.army(viewer).size() == 1 && HostTests.money(viewer) == 16, () -> HostTests.army(viewer).size() + " soldiers, gold " + HostTests.money(viewer));
+        picture(t, "board_after_hiring");
+        t.run(() -> { viewer.closeContainer(); viewer.getInventory().clearContent(); }).pause(5);
+
+        t.section("client screen")
+         .run(() -> { a = HostTests.army(viewer).get(0); a.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 1.5); a.guardHere(); a.experience = 100; a.setItemSlot(EquipmentSlot.MAINHAND, item("bannerhost:iron_spear")); a.setItemSlot(EquipmentSlot.CHEST, item("minecraft:iron_chestplate")); a.receive(item("minecraft:bread"));
               viewer.teleportTo(level, at.getX() + 5, at.getY() + 0.6, at.getZ() + 1.5, 90, 8); viewer.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 3)); viewer.setGameMode(GameType.SURVIVAL);
               com.kuroneko87.bannerhost.menu.SoldierMenu.open(viewer, a); }).pause(20);
         picture(t, "soldier_screen");

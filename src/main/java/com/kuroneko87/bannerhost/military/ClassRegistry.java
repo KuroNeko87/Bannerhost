@@ -38,6 +38,7 @@ public final class ClassRegistry extends SimpleJsonResourceReloadListener {
         e.addListener(new ClassRegistry());
         e.addListener(JsonRegistry.PROMOTIONS.listener());
         e.addListener(JsonRegistry.RECRUITMENTS.listener());
+        e.addListener(JsonRegistry.POOLS.listener());
         e.addListener(JsonRegistry.LOADOUTS.listener());
     }
 

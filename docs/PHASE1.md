@@ -14,7 +14,9 @@
 
 | Part | What works |
 |---|---|
-| Recruitment | A muster banner recruits one militiaman for 2 gold nuggets. He is named and brings no equipment |
+| Recruitment | A board lists named people with their own face, class, equipment and price. A recruit walks in from out of sight. See [RECRUITMENT.md](RECRUITMENT.md) |
+| Rally point | The muster banner names a place where soldiers and new recruits gather |
+| Looks | 16 original skins, kept for life |
 | Payment | Nuggets, ingots and blocks with change, items and experience levels. Other currencies can add their own type |
 | Classes | Militia, Man at Arms, Spearman, Knight, Sellsword, Pikeman, with equipment rules by tag |
 | Promotion | 100 experience and 3 or 4 nuggets. The soldier stays the same individual |
@@ -37,7 +39,9 @@
 | Everything, with the client test's mod set, monster targeting and the client scenes included, rehearsed on a server | 171 of 171 |
 | Monsters of Dwarfs' Tyranny 1.0.9 from the pack | 5 of 6 types hunt soldiers. The jeweler does not |
 | With the pack's Dungeon Difficulty and its settings | A golem in the nether doubles its health, a soldier stays at 20 |
-| Crash after a purchase, with nothing, only the player, only the world, or everything saved | 5 of 5 in each case. Gold, recruit, promotion and equipment always agree |
+| Crash after a purchase, with nothing, only the player, only the world, or everything saved | 5 of 5 in each case, repeated with the board. Gold, recruit, promotion and equipment always agree |
+| Recruitment board, pools and rally point, with all other Phase 1 checks | 67 of 67, three runs |
+| Everything with the recruitment board, the client test's mod set and the client scenes, rehearsed on a server | 195 of 196. The last one was a fault of the rehearsal; the client scenes pass 18 of 18 since it was corrected |
 | 5,000 random clicks in the equipment screen | Nothing lost or doubled |
 
 These server runs used Forge 47.4.28 and Java 21.
@@ -95,6 +99,8 @@ Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when 
 
 ## Open
 
+- The board, its screen and the new skins have not been seen on a real client yet.
+- Recruitment outposts and muster halls do not exist in the world yet. Until then only the crafted board brings recruits.
 - Followers do not go through portals. While their leader is in another dimension they keep the follow order, stay behind, and have no limit on how far they chase an enemy.
 - Playing by hand has begun, and the first impression is good. Still to be judged: orders by horn, the feel of a night fight, and the item art in the world. The soldier screen has been seen on a real client in pictures only.
 - Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.

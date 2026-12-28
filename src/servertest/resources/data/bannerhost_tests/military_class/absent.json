@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "required_mods": [
+    "not_installed"
+  ],
+  "fallback": "bannerhost:militia"
+}

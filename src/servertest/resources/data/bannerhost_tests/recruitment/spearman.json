@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "class": "bannerhost:spearman",
+  "costs": [
+    {
+      "type": "coins",
+      "price": 5,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

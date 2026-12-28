@@ -5,6 +5,7 @@ import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.allegiance.Stance;
+import com.kuroneko87.bannerhost.board.*;
 import com.kuroneko87.bannerhost.combat.Engagement;
 import com.kuroneko87.bannerhost.economy.*;
 import com.kuroneko87.bannerhost.host.*;
@@ -38,7 +39,21 @@ final class HostTests {
     static final ResourceLocation MILITIA = Bannerhost.id("militia"), MAA = Bannerhost.id("man_at_arms");
 
     static HostStore host() { return HostStore.get(); }
-    static ItemStack banner(int n) { return new ItemStack(Bannerhost.MUSTER_BANNER.get(), n); }
+    static ItemStack boards(int n) { return new ItemStack(Bannerhost.BOARD_ITEM.get(), n); }
+    /** A board as a player places it: he looks north, so its front looks south towards him. */
+    static RecruitmentBoard board(ServerPlayer x, BlockPos where, String tag) { return board(x, where, tag, 180); }
+    static RecruitmentBoard board(ServerPlayer x, BlockPos where, String tag, float look) {
+        var s = boards(1); if (tag != null) try { s.setTag(net.minecraft.nbt.TagParser.parseTag(tag)); } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) { throw new IllegalStateException(e); }
+        x.setYRot(look); useOn(x, s, where.below()); x.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        return level.getBlockEntity(where) instanceof RecruitmentBoard b ? b : null;
+    }
+    static RecruitmentBoard.Candidate first(RecruitmentBoard b, String recruitment) { return b.candidates().stream().filter(c -> c.recruitment().getPath().equals(recruitment)).findFirst().orElse(null); }
+    /** Puts a certain kind of person on the board. */
+    static UUID want(RecruitmentBoard b, String recruitment) {
+        b.candidates(); var t = b.saveWithoutMetadata(); var c = t.getList("Candidates", 10).getCompound(0); c.putString("Recruitment", "bannerhost:" + recruitment); b.load(t);
+        return b.candidates().get(0).id();
+    }
+    static void rewind(RecruitmentBoard b, long ticks) { var t = b.saveWithoutMetadata(); t.putLong("Since", t.getLong("Since") - ticks); b.load(t); }
     static int money(ServerPlayer x) { var i = x.getInventory(); return i.countItem(Items.GOLD_NUGGET) + 9 * i.countItem(Items.GOLD_INGOT) + 81 * i.countItem(Items.GOLD_BLOCK); }
     static ServerPlayer enter(String name, double dx) {
         var x = join(name, at.offset((int) dx, 0, 0));
@@ -54,6 +69,10 @@ final class HostTests {
         if (was != s && !was.isEmpty()) x.getInventory().add(was);
         s.useOn(new UseOnContext(x, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(ground), Direction.UP, ground, false)));
     }
+    static RecruitmentBoard board; static UUID who; static RecruitmentBoard.Candidate known; static net.minecraft.network.chat.Component refused; static String names;
+    static int parts(BlockPos main) { int n = 0; for (var o : BlockPos.betweenClosed(main.offset(-1, 0, -1), main.offset(1, 1, 1))) if (level.getBlockState(o).is(Bannerhost.BOARD.get())) n++; return n; }
+    static void click(ServerPlayer x, BlockPos on) { level.getBlockState(on).use(level, x, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(on), Direction.SOUTH, on, false)); }
+    static List<ItemEntity> dropped() { return level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(10), e -> e.getItem().is(Bannerhost.BOARD_ITEM.get())); }
     static List<Soldier> army(ServerPlayer x) { return level.getEntitiesOfClass(Soldier.class, new AABB(at).inflate(40), s -> x.getUUID().equals(s.standing.owner)); }
     static long total(ServerPlayer x, Item i) {
         long n = x.getInventory().countItem(i) + (x.containerMenu.getCarried().is(i) ? x.containerMenu.getCarried().getCount() : 0);
@@ -86,16 +105,53 @@ final class HostTests {
             t.report(a1 && !a2, "two prices cannot share the same planks", a1 + ", " + a2);
         });
 
-        t.section("recruiting").run(() -> { at = nextSite(); leave(p); p = enter("Recruiter", 3); p.getInventory().add(new ItemStack(Items.GOLD_NUGGET, 1)); useOn(p, banner(3), at.below()); })
-         .check("too little gold, no soldier, nothing taken", () -> army(p).isEmpty() && money(p) == 1 && p.getMainHandItem().getCount() == 3, () -> army(p).size() + " soldiers, gold " + money(p))
-         .run(() -> { p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 1)); useOn(p, p.getMainHandItem(), at.below()); }).pause(3)
-         .check("a recruit costs 2 nuggets and one banner", () -> army(p).size() == 1 && money(p) == 8 && p.getMainHandItem().getCount() == 2, () -> army(p).size() + " soldiers, gold " + money(p) + ", banners " + p.getMainHandItem().getCount())
-         .check("belongs to the player, has a name and no free equipment", () -> { var s = army(p).get(0); return s.hasCustomName() && s.getMainHandItem().isEmpty() && s.intendedClass().equals(MILITIA) && s.order.kind() == Order.Kind.GUARD; }, () -> army(p).get(0).getName().getString() + ", " + army(p).get(0).intendedClass())
-         .check("is in the roster", () -> { var e = host().entry(army(p).get(0).soldierId); return e != null && e.state == RosterEntry.State.ACTIVE && host().owned(p.getUUID()) == 1; }, () -> host().owned(p.getUUID()))
-         .run(() -> { int before = Config.MAX_SOLDIERS.get(); ServerTests.tweak(Config.MAX_SOLDIERS, 1); useOn(p, p.getMainHandItem(), at.offset(2, -1, 2)); ServerTests.tweak(Config.MAX_SOLDIERS, before); })
-         .check("the limit holds", () -> army(p).size() == 1 && money(p) == 8, () -> army(p).size())
-         .run(() -> { level.setBlockAndUpdate(at.offset(4, 1, 4), Blocks.STONE.defaultBlockState()); useOn(p, p.getMainHandItem(), at.offset(4, -1, 4)); })
-         .check("no room, no charge", () -> army(p).size() == 1 && money(p) == 8, () -> army(p).size());
+        t.section("recruitment board").run(() -> { at = nextSite(); leave(p); p = enter("Recruiter", 0); p.getAbilities().invulnerable = true; p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 180, 0); board = board(p, at, null); })
+         .check("stands with all four parts, front to the player", () -> parts(at) == 4 && board != null && board.front() == Direction.SOUTH, () -> parts(at) + " parts")
+         .check("lists four people with different names and faces", () -> { var c = board.candidates(); return c.size() == 4 && c.stream().map(RecruitmentBoard.Candidate::name).distinct().count() == 4 && c.stream().map(RecruitmentBoard.Candidate::look).distinct().count() == 4; }, () -> board.candidates().stream().map(c -> c.name() + "/" + c.look() + "/" + c.recruitment().getPath()).toList())
+         .run(() -> { who = want(board, "militia"); known = board.find(who); click(p, at.above()); })
+         .check("a click on any part opens it", () -> p.containerMenu instanceof BoardMenu m && m.notices.size() == 4 && m.notices.get(0).reason() != null, () -> p.containerMenu.getClass().getSimpleName())
+         .run(() -> press(p, 0)).check("without gold nobody comes", () -> army(p).isEmpty() && board.find(who) != null, () -> army(p).size())
+         .pause(5).run(() -> { p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 1)); click(p, at); for (int i = 0; i < 5; i++) press(p, 0); })
+         .check("a recruit costs 2 nuggets, however often the button is pressed", () -> army(p).size() == 1 && money(p) == 7 && board.find(who) == null && board.candidates().size() == 3, () -> army(p).size() + " soldiers, gold " + money(p) + ", notices " + board.candidates().size())
+         .check("it is the person from the notice", () -> { a = army(p).get(0); return a.getName().getString().equals(known.name()) && a.look() == known.look() && a.intendedClass().equals(MILITIA) && a.getMainHandItem().isEmpty(); }, () -> a.getName().getString() + ", look " + a.look() + ", " + a.intendedClass())
+         .check("who starts out of sight, 9 or more blocks away", () -> { double d = Math.sqrt(a.distanceToSqr(Vec3.atCenterOf(at))); return d > 9 && d < 21; }, () -> a.blockPosition().subtract(at).toShortString())
+         .until(300, () -> a.distanceToSqr(Vec3.atCenterOf(at)) < 30).check("and walks up to the board", () -> a.distanceToSqr(Vec3.atCenterOf(at)) < 30 && a.getZ() > at.getZ(), () -> a.blockPosition().subtract(at).toShortString())
+         .check("is in the roster", () -> { var e = host().entry(a.soldierId); return e != null && e.state == RosterEntry.State.ACTIVE && host().owned(p.getUUID()) == 1; }, () -> host().owned(p.getUUID()))
+         .run(() -> { int before = Config.MAX_SOLDIERS.get(); who = want(board, "militia"); ServerTests.tweak(Config.MAX_SOLDIERS, 1); refused = Market.recruit(p, board, who); ServerTests.tweak(Config.MAX_SOLDIERS, before); })
+         .check("the limit holds", () -> refused != null && army(p).size() == 1 && money(p) == 7, () -> army(p).size())
+         .run(() -> { q = enter("Rival", 2); q.getInventory().add(new ItemStack(Items.GOLD_INGOT, 5)); click(p, at); click(q, at); q.containerMenu.clickMenuButton(q, 0); press(p, 0); })
+         .check("two players cannot hire the same person", () -> army(q).size() == 1 && army(p).size() == 1 && money(p) == 7, () -> army(q).size() + " and " + army(p).size())
+         .run(() -> { leave(q); p.closeContainer(); rewind(board, 1200 * 20); }).check("a new one arrives after the waiting time", () -> board.candidates().size() == 3, () -> board.candidates().size())
+         .run(() -> { rewind(board, 1200 * 20 * 50); names = board.candidates().toString(); rewind(board, 1200 * 20 * 50); }).check("a full board changes with time, never beyond its places", () -> board.candidates().size() == 4 && !board.candidates().toString().equals(names), () -> board.candidates().size())
+         .run(() -> { names = board.candidates().toString(); var saved = board.saveWithFullMetadata(); board = (RecruitmentBoard) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(at, level.getBlockState(at), saved); board.setLevel(level); level.setBlockEntity(board); })
+         .check("the notices survive saving", () -> board.candidates().toString().equals(names), () -> board.candidates().size());
+
+        t.section("recruits with equipment").run(() -> { p.getInventory().clearContent(); p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 10)); who = want(board, "man_at_arms"); refused = Market.recruit(p, board, who); })
+         .check("a man at arms brings sword and shield for 4 ingots", () -> { a = army(p).stream().filter(x -> x.intendedClass().equals(MAA)).findFirst().orElse(null); return refused == null && a != null && a.getMainHandItem().is(Items.IRON_SWORD) && a.getOffhandItem().is(Items.SHIELD) && money(p) == 54; }, () -> refused + ", gold " + money(p))
+         .check("every recruitment and pool is readable", () -> JsonRegistry.POOLS.lastErrors.isEmpty() && JsonRegistry.RECRUITMENTS.lastErrors.isEmpty() && JsonRegistry.POOLS.values().keySet().containsAll(List.of(Bannerhost.id("common"), Bannerhost.id("spearmen"), Bannerhost.id("swordsmen"))) && JsonRegistry.POOLS.values().values().stream().allMatch(x -> x.entries().stream().allMatch(e -> JsonRegistry.RECRUITMENTS.values().containsKey(e.recruitment()))), () -> JsonRegistry.POOLS.lastErrors);
+
+        t.section("special boards").run(() -> { at = nextSite(); leave(p); p = enter("Traveller", 0); p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 180, 0); board = board(p, at, "{BlockStateTag:{found:\"true\"},BlockEntityTag:{Pool:\"bannerhost_tests:outpost\"}}"); })
+         .check("a pool has its own people, places and pace, absent mods are skipped", () -> board.pool().getPath().equals("outpost") && board.candidates().size() == 2 && board.candidates().stream().allMatch(c -> c.recruitment().getPath().equals("spearman")) && board.minutesLeft() == 3, () -> board.pool() + " " + board.candidates() + " " + board.minutesLeft())
+         .run(() -> level.destroyBlock(at.above(), true, p)).pause(2).check("a found board breaks as a whole and gives nothing", () -> parts(at) == 0 && total(p, Bannerhost.BOARD_ITEM.get()) == 0, () -> parts(at) + " parts, " + total(p, Bannerhost.BOARD_ITEM.get()) + " items")
+         .run(() -> { board = board(p, at, null); names = board.candidates().toString(); p.gameMode.destroyBlock(at.offset(1, 1, 0)); }).pause(2)
+         .check("a crafted one comes back once, whichever part is broken", () -> parts(at) == 0 && dropped().size() == 1 && dropped().get(0).getItem().getCount() == 1, () -> parts(at) + " parts, " + dropped().size() + " items")
+         .run(() -> { var item = dropped().get(0).getItem().copy(); dropped().forEach(Entity::discard); useOn(p, item, at.below()); board = (RecruitmentBoard) level.getBlockEntity(at); })
+         .check("with the same notices, so moving it brings no new people", () -> board != null && board.candidates().toString().equals(names), () -> board == null ? "no board" : board.candidates().size())
+         .run(() -> { p.setGameMode(GameType.CREATIVE); p.gameMode.destroyBlock(at.offset(1, 0, 0)); p.setGameMode(GameType.SURVIVAL); p.getInventory().clearContent(); }).pause(2).check("in creative mode nothing drops", () -> parts(at) == 0 && dropped().isEmpty(), () -> parts(at) + " parts, " + dropped().size() + " items")
+         .run(() -> { level.setBlockAndUpdate(at.offset(1, 1, 0), Blocks.STONE.defaultBlockState()); board = board(p, at, null); }).check("needs room for all of it", () -> board == null && parts(at) == 0, () -> parts(at))
+         .check("the recipe takes its materials from tags", () -> { var x = level.getRecipeManager().byKey(Bannerhost.id("recruitment_board")).orElseThrow(); return x.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.GOLD_INGOT))) && x.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.BIRCH_PLANKS))); }, () -> "")
+         .run(() -> { at = nextSite(); p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0); for (int x = -3; x <= 4; x++) for (int z = -1; z <= 5; z++) for (int y = 0; y <= 3; y++) if (x == -3 || x == 4 || z == -1 || z == 5 || y == 3) level.setBlockAndUpdate(at.offset(x, y, z), Blocks.STONE.defaultBlockState());
+              board = board(p, at, null); p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 5)); who = want(board, "militia"); refused = Market.recruit(p, board, who); })
+         .check("in a closed room the recruit starts inside it", () -> refused == null && army(p).size() == 1 && army(p).get(0).distanceToSqr(Vec3.atCenterOf(at)) < 30 && army(p).get(0).getZ() < at.getZ() + 5, () -> refused + " " + army(p).size())
+         .run(() -> { for (int x = -2; x <= 3; x++) for (int z = 1; z <= 4; z++) level.setBlockAndUpdate(at.offset(x, 1, z), Blocks.STONE.defaultBlockState()); who = want(board, "militia"); gen = money(p); refused = Market.recruit(p, board, who); })
+         .check("no room, no charge", () -> refused != null && army(p).size() == 1 && money(p) == gen && board.find(who) != null, () -> army(p).size());
+
+        t.section("rally point").run(() -> { at = nextSite(); leave(p); p = enter("Marshal", 0); p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 180, 0); board = board(p, at, null);
+              a = soldier(at, 6, 6, "x", "bannerhost:militia", null, null); b = soldier(at, 7, 6, "x", "bannerhost:militia", null, null); m = null; for (var s : List.of(a, b)) { s.standing.faction = null; s.standing.owner = p.getUUID(); s.guardHere(); } }).pause(2)
+         .run(() -> { var i = new ItemStack(Bannerhost.MUSTER_BANNER.get()); useOn(p, i, at.offset(-20, -1, 10)); gen = i.getCount(); p.getInventory().add(new ItemStack(Items.GOLD_NUGGET, 2)); who = want(board, "militia"); known = board.find(who); refused = Market.recruit(p, board, who); })
+         .until(500, () -> army(p).size() == 3 && army(p).stream().allMatch(s -> s.distanceToSqr(Vec3.atCenterOf(at.offset(-20, 0, 10))) < 16))
+         .check("soldiers and a new recruit gather at the banner, which is not used up", () -> gen == 1 && refused == null && army(p).size() == 3 && army(p).stream().allMatch(s -> s.distanceToSqr(Vec3.atCenterOf(at.offset(-20, 0, 10))) < 16), () -> army(p).stream().map(s -> s.blockPosition().subtract(at).toShortString()).toList())
+         .run(() -> { host().rally(p.getUUID(), null); }).check("and it can be given up", () -> host().rally(p.getUUID()) == null, () -> "");
 
         t.section("equipment screen").run(() -> { at = nextSite(); leave(p); p = enter("Quartermaster", 2); q = enter("Stranger", -2);
               a = soldier(at, 0, 0, "x", "bannerhost:man_at_arms", null, null); a.standing.faction = null; a.standing.owner = p.getUUID(); a.guardHere();
@@ -214,11 +270,11 @@ final class HostTests {
     static String part() { return System.getProperty("bannerhost.crash", "none"); }
 
     static void crashWrite(Script t) {
-        t.section("crash, saved: " + part()).run(() -> { at = nextSite(); p = enter("Gambler", 3); p.getInventory().add(new ItemStack(Items.GOLD_NUGGET, 20)); p.getInventory().add(new ItemStack(Items.IRON_INGOT, 3)); p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 8)); p.getInventory().add(banner(2));
+        t.section("crash, saved: " + part()).run(() -> { at = nextSite(); p = enter("Gambler", 3); p.getInventory().add(new ItemStack(Items.GOLD_NUGGET, 20)); p.getInventory().add(new ItemStack(Items.IRON_INGOT, 3)); p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 8)); p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 180, 0); board = board(p, at, null);
               a = soldier(at, 6, 0, "x", "bannerhost:militia", null, null); a.soldierId = VETERAN; a.standing.faction = null; a.standing.owner = p.getUUID(); a.experience = 100; a.guardHere(); }).pause(5)
          .run(() -> { server.saveEverything(false, true, true); }).pause(40)
          .run(() -> { // everything is on disk. Now two purchases and a promotion...
-             int slot = p.getInventory().findSlotMatchingItem(banner(1)); var b = p.getInventory().getItem(slot); p.getInventory().setItem(slot, ItemStack.EMPTY); useOn(p, b, at.below());
+             t.report(Market.recruit(p, board, want(board, "militia")) == null, "recruit hired", "");
              t.report(Market.accept(p, a, Market.Kind.LOADOUT, Bannerhost.id("sword_and_shield")) == null, "loadout bought", "");
              t.report(Market.accept(p, a, Market.Kind.PROMOTE, Bannerhost.id("militia_to_man_at_arms")) == null, "promoted", "gold " + money(p));
          }).pause(3).run(() -> { // ...and only a part of it is written before the crash

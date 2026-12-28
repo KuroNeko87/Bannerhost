@@ -5,13 +5,20 @@ import com.kuroneko87.bannerhost.economy.Cost;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
 
-/** Who a banner calls and for what price. A recruit brings no equipment. */
-public record Recruitment(int schema, ResourceLocation type, List<Cost> costs) {
+/** One kind of person who looks for service: class, what he brings, and what he costs with it. */
+public record Recruitment(int schema, ResourceLocation type, List<Cost> costs, List<ResourceLocation> equipment) {
     public static final Codec<Recruitment> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, 1).fieldOf("schema").forGetter(Recruitment::schema),
             ResourceLocation.CODEC.fieldOf("class").forGetter(Recruitment::type),
-            StrictField.of(Cost.CODEC.listOf(), "costs", List.of()).forGetter(Recruitment::costs)).apply(i, Recruitment::new));
+            StrictField.of(Cost.CODEC.listOf(), "costs", List.of()).forGetter(Recruitment::costs),
+            StrictField.of(ResourceLocation.CODEC.listOf(), "equipment", List.of()).forGetter(Recruitment::equipment)).apply(i, Recruitment::new));
+
+    /** Not offered at all without the mods that the class or the equipment needs. */
+    public boolean available() { return ClassRegistry.available(type) && equipment.stream().allMatch(ForgeRegistries.ITEMS::containsKey); }
+    public List<ItemStack> stacks() { return equipment.stream().map(id -> new ItemStack(ForgeRegistries.ITEMS.getValue(id))).toList(); }
 }

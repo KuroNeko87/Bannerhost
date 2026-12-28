@@ -13,7 +13,7 @@ public final class Config {
     public enum Immunity { FOLLOW_WEAPON_MOD, VANILLA, IGNORE }
 
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT;
+    public static final ForgeConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE;
     public static final ForgeConfigSpec.EnumValue<Immunity> IMMUNITY;
     public static final ForgeConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF;
     public static final ForgeConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS;
@@ -24,8 +24,12 @@ public final class Config {
         b.push("army");
         MAX_SOLDIERS = b.comment("Living soldiers one player may own.").defineInRange("max_soldiers_per_player", 100, 0, 10000);
         HORN_RANGE = b.comment("How far the command horn is heard, in blocks.").defineInRange("horn_range", 15, 1, 128);
+        RALLY_RANGE = b.comment("How far away soldiers answer the muster banner, and how far from its rally point a board may be for new recruits to go there.").defineInRange("rally_range", 48, 8, 128);
         LEASH = b.comment("How far a soldier under orders chases an enemy, measured from its post or leader.").defineInRange("chase_distance", 24, 4, 128);
         HEAL_OUT_OF_COMBAT = b.comment("Soldiers recover 1 health every 3 seconds after 20 seconds without combat.").define("heal_out_of_combat", true);
+        b.pop().push("recruitment");
+        BOARD_PLACES = b.comment("How many people look for service at one recruitment board. A recruitment pool in a data pack can say otherwise. Prices, classes and equipment are data too.").defineInRange("places_per_board", 4, 1, 6);
+        RECRUIT_MINUTES = b.comment("Minutes until the next one arrives at a board. When it is full, the one who has waited longest leaves. A pool can say otherwise.").defineInRange("minutes_per_recruit", 20, 1, 10000);
         b.pop().push("combat");
         MELEE_LIMIT = b.comment("Soldiers fighting one target hand to hand. Wide targets allow more, cramped ones fewer. Long weapons count half.").defineInRange("melee_attackers_per_target", 4, 1, 100);
         RANGED_LIMIT = b.comment("Archers shooting at one target.").defineInRange("ranged_attackers_per_target", 8, 1, 100);

@@ -3,6 +3,7 @@ package com.kuroneko87.bannerhost.item;
 
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.host.Order;
+import com.kuroneko87.bannerhost.host.Places;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -46,13 +47,7 @@ public final class CommandHornItem extends Item {
     private static void goTo(ServerPlayer p, BlockPos to) {
         int[] n = {0};
         sound(p, "go", s -> {
-            int i = n[0]++, ring = (int) Math.ceil((Math.sqrt(i + 1) - 1) / 2);
-            if (ring == 0) return Order.guard(p.level().dimension().location().toString(), to);
-            int side = ring * 2, k = i - (side - 1) * (side - 1), leg = k / side, step = k % side - ring + 1;
-            var at = switch (leg) { case 0 -> to.offset(ring, 0, step); case 1 -> to.offset(-step, 0, ring); case 2 -> to.offset(-ring, 0, -step); default -> to.offset(step, 0, -ring); };
-            var level = p.level();
-            for (int y = 2; y >= -3; y--) { var b = at.above(y); if (level.getBlockState(b).getCollisionShape(level, b).isEmpty() && !level.getBlockState(b.below()).getCollisionShape(level, b.below()).isEmpty()) { at = b; break; } }
-            return Order.guard(level.dimension().location().toString(), at);
+            return Order.guard(p.level().dimension().location().toString(), Places.around(p.level(), to, n[0]++));
         });
     }
 

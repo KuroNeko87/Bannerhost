@@ -2,6 +2,18 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-27, recruiting people instead of summoning them
+
+| Decision | Reason |
+|---|---|
+| A recruitment board replaces the muster banner. Approved | A soldier should be hired from the world and not appear from an item |
+| The recruit exists from the moment of payment and starts out of sight | The purchase journal, ownership and soldier limit work unchanged. A delayed arrival would need a second kind of crash repair |
+| Who comes, how often and for what price is data | Outposts, halls and packs can offer different people without code |
+| The crafted board keeps its notices when it is moved | Breaking and placing it again would otherwise bring new people at once |
+| A found board gives no item | It belongs to its place |
+| The recipe names tags, not materials | Packs decide how late the board comes |
+| The muster banner names a rally point | Fits a banner, and recruits have somewhere to go |
+
 ## 2026-12-27, monsters against soldiers, and soldiers without their leader
 
 | Decision | Reason |

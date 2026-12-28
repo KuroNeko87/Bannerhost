@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.client;
 
+import com.kuroneko87.bannerhost.Bannerhost;
+import com.kuroneko87.bannerhost.soldier.Names;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -20,9 +22,11 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemDisplayContext;
 
-/** Placeholder look: Minecraft's own default skin, referenced rather than copied. */
+/** Sixteen skins drawn for Bannerhost. A resource pack can replace them. */
 public final class SoldierRenderer extends HumanoidMobRenderer<Soldier, SoldierRenderer.Model> {
-    private static final ResourceLocation SKIN = new ResourceLocation("textures/entity/player/wide/steve.png");
+    private static final ResourceLocation[] SKINS = new ResourceLocation[Names.LOOKS];
+    static { for (int i = 0; i < SKINS.length; i++) SKINS[i] = Bannerhost.id("textures/entity/soldier/soldier_" + i + ".png"); }
+    public static ResourceLocation skin(int look) { return SKINS[Math.floorMod(look, SKINS.length)]; }
 
     public SoldierRenderer(EntityRendererProvider.Context c) {
         super(c, new Model(c.bakeLayer(ModelLayers.PLAYER)), 0.5F);
@@ -32,7 +36,7 @@ public final class SoldierRenderer extends HumanoidMobRenderer<Soldier, SoldierR
                 new HumanoidArmorModel<>(c.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), c.getModelManager()));
     }
 
-    @Override public ResourceLocation getTextureLocation(Soldier s) { return SKIN; }
+    @Override public ResourceLocation getTextureLocation(Soldier s) { return skin(s.look()); }
 
     private static final class HeldItems extends RenderLayer<Soldier, Model> {
         private final ItemInHandRenderer items;

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "recruitment": "bannerhost:militia",
+      "weight": 2
+    },
+    {
+      "recruitment": "bannerhost:militia_with_sword",
+      "weight": 4
+    },
+    {
+      "recruitment": "bannerhost:man_at_arms",
+      "weight": 2
+    }
+  ]
+}

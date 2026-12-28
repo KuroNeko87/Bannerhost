@@ -3,12 +3,14 @@ package com.kuroneko87.bannerhost.economy;
 
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.Config;
+import com.kuroneko87.bannerhost.board.BoardMenu;
+import com.kuroneko87.bannerhost.board.RecruitmentBoard;
 import com.kuroneko87.bannerhost.host.HostStore;
+import com.kuroneko87.bannerhost.host.Order;
+import com.kuroneko87.bannerhost.host.Places;
 import com.kuroneko87.bannerhost.host.Transaction;
 import com.kuroneko87.bannerhost.military.*;
-import com.kuroneko87.bannerhost.soldier.Names;
 import com.kuroneko87.bannerhost.soldier.Soldier;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -49,27 +51,54 @@ public final class Market {
 
     private static String dimension(Soldier s) { return s.level().dimension().location().toString(); }
 
-    /** The banner in the player's hand is part of the price. */
+    /** Why this player cannot hire this person, or null. The price is checked last. */
     @Nullable
-    public static Component recruit(ServerPlayer p, ResourceLocation id, BlockPos at, Runnable takeBanner) {
-        var offer = JsonRegistry.RECRUITMENTS.values().get(id);
+    private static Component refusal(ServerPlayer p, @Nullable Recruitment offer) {
         var host = HostStore.get();
-        if (offer == null || host == null || !ClassRegistry.exists(offer.type())) return Component.translatable("bannerhost.refused.unknown");
+        if (offer == null || host == null || !offer.available()) return Component.translatable("bannerhost.refused.unknown");
         if (host.owned(p.getUUID()) >= Config.MAX_SOLDIERS.get()) return Component.translatable("bannerhost.refused.limit", Config.MAX_SOLDIERS.get());
-        var level = p.serverLevel();
-        var box = Bannerhost.SOLDIER.get().getAABB(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-        if (!level.noCollision(box) || !level.getWorldBorder().isWithinBounds(at)) return Component.translatable("bannerhost.refused.space");
+        return null;
+    }
+
+    public static List<BoardMenu.Notice> notices(ServerPlayer p, RecruitmentBoard b) {
+        var out = new ArrayList<BoardMenu.Notice>();
+        for (var c : b.candidates()) {
+            var x = JsonRegistry.RECRUITMENTS.values().get(c.recruitment());
+            var why = refusal(p, x);
+            out.add(new BoardMenu.Notice(c.id(), c.name(), c.look(), SoldierClass.name(x.type()), x.stacks(), price(x.costs()), why != null ? why : afford(p, x.costs())));
+        }
+        return out;
+    }
+
+    /** Hires one person from a board. He exists from this moment and comes walking. */
+    @Nullable
+    public static Component recruit(ServerPlayer p, RecruitmentBoard b, UUID candidate) {
+        var c = b.find(candidate);
+        if (c == null) return Component.translatable("bannerhost.refused.gone");
+        var offer = JsonRegistry.RECRUITMENTS.values().get(c.recruitment());
+        var why = refusal(p, offer);
+        if (why == null) why = afford(p, offer.costs());
+        if (why != null) return why;
+        var way = b.way(p);
+        if (way == null) return Component.translatable("bannerhost.refused.space");
+        var level = p.serverLevel(); var at = way.start();
+        // With a rally point nearby he goes there instead of waiting at the board.
+        var rally = HostStore.get().rally(p.getUUID()); double r = Config.RALLY_RANGE.get(); var here = level.dimension().location().toString();
+        var post = rally != null && here.equals(rally.dimension()) && rally.pos().distSqr(b.getBlockPos()) <= r * r ? Places.around(level, rally.pos(), level.random.nextInt(9)) : way.post();
         return buy(p, offer.costs(), tx -> {
-            takeBanner.run();
             var s = Bannerhost.SOLDIER.get().create(level);
-            s.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot() + 180, 0);
+            s.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
             s.standing.owner = p.getUUID();
-            s.setCustomName(Component.literal(Names.pick(level.random)));
+            s.setCustomName(Component.literal(c.name()));
+            s.setLook(c.look());
             s.setIntendedClass(offer.type());
             s.setHealth(s.getMaxHealth());
+            offer.stacks().forEach(s::receive);
+            s.equipFromPack();
             s.purchases.add(tx);
-            s.guardHere();
+            s.command(Order.guard(here, post));
             if (!level.addFreshEntity(s)) return null;
+            b.hired(c);
             return new Transaction(tx, p.getUUID(), s.soldierId, Transaction.Kind.RECRUIT, s.saveWithoutId(new CompoundTag()), dimension(s), s.blockPosition());
         });
     }

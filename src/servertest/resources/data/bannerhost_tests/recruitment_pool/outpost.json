@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "places": 2,
+  "minutes_per_recruit": 3,
+  "entries": [
+    {
+      "recruitment": "bannerhost_tests:spearman"
+    },
+    {
+      "recruitment": "bannerhost_tests:absent",
+      "weight": 500
+    },
+    {
+      "recruitment": "bannerhost_tests:absent_item",
+      "weight": 500
+    }
+  ]
+}

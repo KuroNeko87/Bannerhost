@@ -3,11 +3,20 @@ package com.kuroneko87.bannerhost.soldier;
 
 import net.minecraft.util.RandomSource;
 
-/** Common medieval given names. */
+import java.util.List;
+
+/** Common medieval given names, and the faces that go with them. */
 public final class Names {
     private Names() {}
-    private static final String[] ALL = ("Adam Aldric Alice Alys Amice Anselm Arnold Avice Baldwin Bartholomew Beatrice Benedict Bertram Cecily Clement Constance Drogo Edith Edmund Eleanor Elias Emma Eustace "
-            + "Fulk Geoffrey Gerard Gilbert Godfrey Guy Hamon Hawise Henry Hugh Isabel Isolde Ivo Joan Jocelyn Juliana Lambert Lucia Mabel Margery Martin Matilda Miles Nicholas Odo Osbert Petronilla Philip Ralph "
-            + "Reynold Richard Robert Roger Rohese Sabina Sibyl Simon Stephen Sybil Thomas Walter Warin William Wymond").split(" ");
-    public static String pick(RandomSource r) { return ALL[r.nextInt(ALL.length)]; }
+    /** Skins soldier_0 to soldier_15. Even numbers are men, odd ones women. */
+    public static final int LOOKS = 16;
+
+    private static final List<String> MEN = List.of(("Adam Aldric Anselm Arnold Baldwin Bartholomew Benedict Bertram Clement Drogo Edmund Elias Eustace Fulk Geoffrey Gerard Gilbert Godfrey Guy Hamon Henry Hugh Ivo Jocelyn "
+            + "Lambert Martin Miles Nicholas Odo Osbert Philip Ralph Reynold Richard Robert Roger Simon Stephen Thomas Walter Warin William Wymond").split(" "));
+    private static final List<String> WOMEN = List.of(("Alice Alys Amice Avice Beatrice Cecily Constance Edith Eleanor Emma Hawise Isabel Isolde Joan Juliana Lucia Mabel Margery Matilda Petronilla Rohese Sabina Sibyl Sybil").split(" "));
+
+    public static int look(RandomSource r) { return r.nextInt(LOOKS); }
+    public static String pick(RandomSource r, int look) { var all = look % 2 == 0 ? MEN : WOMEN; return all.get(r.nextInt(all.size())); }
+    /** For a soldier who has a name but no look yet. */
+    public static int lookFor(String name, int seed) { int pair = Math.floorMod(seed, LOOKS / 2) * 2; return WOMEN.contains(name) ? pair + 1 : MEN.contains(name) ? pair : Math.floorMod(seed, LOOKS); }
 }

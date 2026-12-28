@@ -1,0 +1,216 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "front": "bannerhost:block/recruitment_board_front",
+  "frame": "bannerhost:block/recruitment_board_frame",
+  "back": "bannerhost:block/recruitment_board_back",
+  "roof": "bannerhost:block/recruitment_board_roof",
+  "particle": "bannerhost:block/recruitment_board_back"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    6
+   ],
+   "to": [
+    2,
+    16,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      14,
+      0,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      2,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "west": {
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "east": {
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "up": {
+     "uv": [
+      0,
+      6,
+      2,
+      10
+     ],
+     "texture": "#frame"
+    },
+    "down": {
+     "uv": [
+      0,
+      6,
+      2,
+      10
+     ],
+     "texture": "#frame"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    6,
+    7
+   ],
+   "to": [
+    16,
+    16,
+    9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.0,
+      8.0,
+      15.0,
+      13.0
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      2,
+      0,
+      16,
+      10
+     ],
+     "texture": "#back"
+    },
+    "west": {
+     "uv": [
+      7,
+      0,
+      9,
+      10
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      7,
+      0,
+      9,
+      10
+     ],
+     "texture": "#back"
+    },
+    "up": {
+     "uv": [
+      2,
+      7,
+      16,
+      9
+     ],
+     "texture": "#back"
+    },
+    "down": {
+     "uv": [
+      2,
+      7,
+      16,
+      9
+     ],
+     "texture": "#back"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    4,
+    6
+   ],
+   "to": [
+    16,
+    6,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      10,
+      14,
+      12
+     ],
+     "texture": "#frame"
+    },
+    "south": {
+     "uv": [
+      2,
+      10,
+      16,
+      12
+     ],
+     "texture": "#frame"
+    },
+    "west": {
+     "uv": [
+      6,
+      10,
+      10,
+      12
+     ],
+     "texture": "#frame"
+    },
+    "east": {
+     "uv": [
+      6,
+      10,
+      10,
+      12
+     ],
+     "texture": "#frame"
+    },
+    "up": {
+     "uv": [
+      2,
+      6,
+      16,
+      10
+     ],
+     "texture": "#frame"
+    },
+    "down": {
+     "uv": [
+      2,
+      6,
+      16,
+      10
+     ],
+     "texture": "#frame"
+    }
+   }
+  }
+ ]
+}

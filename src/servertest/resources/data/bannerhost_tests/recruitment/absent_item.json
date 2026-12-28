@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "class": "bannerhost:militia",
+  "equipment": [
+    "not_installed:sword"
+  ]
+}

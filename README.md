@@ -14,15 +14,17 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [PHASE0.md](docs/PHASE0.md) | What has been proven, and what has not |
 | [DECISIONS.md](docs/DECISIONS.md) | Decisions and their reasons |
 | [COMPATIBILITY.md](docs/COMPATIBILITY.md) | Epic Knights, bounties, loot and progression |
+| [RECRUITMENT.md](docs/RECRUITMENT.md) | Boards, pools and recipes for pack makers, and the plan for outposts and halls |
 | [PHASE1.md](docs/PHASE1.md) | Scope and progress of the current phase |
 | [THIRD_PARTY.md](docs/THIRD_PARTY.md) | Licenses, checksums and source revisions |
 
 ## Playing
 
-1. Craft a **Muster Banner** from any banner, paper and an ink sac. Use it on the ground with 2 gold nuggets in your inventory.
+1. Craft and place a **Recruitment Board**: planks, any banner, 2 paper and a gold ingot. It lists people who look for service. Hire one, and he or she comes walking to you.
 2. Right-click your soldier to give him equipment, orders and, after 100 experience, a promotion.
 3. Craft a **Command Horn**. Use it to call soldiers to follow, sneak and use it to make them guard, or use it on a block to send them there.
 4. Monsters attack soldiers. Creepers do so only if `creepers_attack_soldiers` is on in `serverconfig/bannerhost-server.toml`.
+5. Use a **Muster Banner** on the ground to name a rally point. Your soldiers nearby gather there, and so do new recruits. Sneak and use it to give the point up.
 
 ## Building
 

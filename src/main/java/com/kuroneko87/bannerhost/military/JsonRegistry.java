@@ -17,6 +17,7 @@ import java.util.*;
 public final class JsonRegistry<T> {
     public static final JsonRegistry<Promotion> PROMOTIONS = new JsonRegistry<>("promotion", Promotion.CODEC);
     public static final JsonRegistry<Recruitment> RECRUITMENTS = new JsonRegistry<>("recruitment", Recruitment.CODEC);
+    public static final JsonRegistry<RecruitmentPool> POOLS = new JsonRegistry<>("recruitment_pool", RecruitmentPool.CODEC);
     public static final JsonRegistry<Loadout> LOADOUTS = new JsonRegistry<>("loadout", Loadout.CODEC);
 
     private final String folder;

@@ -1,0 +1,51 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bannerhost:recruitment_board",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "source": "block_entity",
+              "ops": [
+                {
+                  "source": "Pool",
+                  "target": "BlockEntityTag.Pool",
+                  "op": "replace"
+                },
+                {
+                  "source": "Since",
+                  "target": "BlockEntityTag.Since",
+                  "op": "replace"
+                },
+                {
+                  "source": "Candidates",
+                  "target": "BlockEntityTag.Candidates",
+                  "op": "replace"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "bannerhost:recruitment_board",
+          "properties": {
+            "half": "lower",
+            "right": "false",
+            "found": "false"
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

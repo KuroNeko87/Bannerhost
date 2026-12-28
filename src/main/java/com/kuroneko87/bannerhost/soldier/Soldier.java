@@ -78,6 +78,9 @@ public class Soldier extends PathfinderMob {
     /** What the soldier is casting, for clients. Empty when idle. Only the spell module knows the format. */
     private static final EntityDataAccessor<String> CAST = SynchedEntityData.defineId(Soldier.class, EntityDataSerializers.STRING);
 
+    /** Which skin it wears, -1 until chosen. */
+    private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(Soldier.class, EntityDataSerializers.INT);
+
     private final Map<UUID, Long> provokers = new HashMap<>();
     private int stunnedUntil;
 
@@ -95,7 +98,9 @@ public class Soldier extends PathfinderMob {
                 .add(ForgeMod.ENTITY_REACH.get(), 3);
     }
 
-    @Override protected void defineSynchedData() { super.defineSynchedData(); entityData.define(CAST, ""); }
+    @Override protected void defineSynchedData() { super.defineSynchedData(); entityData.define(CAST, ""); entityData.define(LOOK, -1); }
+    public int look() { return Math.floorMod(entityData.get(LOOK), Names.LOOKS); }
+    public void setLook(int look) { entityData.set(LOOK, look); }
     public String castInfo() { return entityData.get(CAST); }
     public void setCastInfo(String info) { entityData.set(CAST, info); }
 
@@ -157,6 +162,7 @@ public class Soldier extends PathfinderMob {
             var host = HostStore.get();
             if (host != null && !host.admit(this)) { discard(); return; }
             admitted = true;
+            if (entityData.get(LOOK) < 0) setLook(Names.lookFor(getName().getString(), soldierId.hashCode()));
             refuseModifiers();
         }
         super.tick();
@@ -329,6 +335,7 @@ public class Soldier extends PathfinderMob {
         tag.putUUID("SoldierId", soldierId);
         tag.putString("Class", intendedClass.toString());
         tag.putInt("Experience", experience);
+        if (entityData.get(LOOK) >= 0) tag.putInt("Look", entityData.get(LOOK));
         var st = new CompoundTag();
         standing.save(st);
         tag.put("Standing", st);
@@ -367,6 +374,7 @@ public class Soldier extends PathfinderMob {
         if (tag.hasUUID("SoldierId")) soldierId = tag.getUUID("SoldierId");
         if (tag.contains("Class")) intendedClass = new ResourceLocation(tag.getString("Class"));
         experience = tag.getInt("Experience");
+        if (tag.contains("Look")) setLook(tag.getInt("Look"));
         standing.load(tag.getCompound("Standing"));
         pack.fromTag(tag.getList("Pack", Tag.TAG_COMPOUND));
         order = Order.load(tag.getCompound("Order"));

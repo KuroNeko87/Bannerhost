@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "class": "bannerhost:militia",
+  "costs": [
+    {
+      "type": "coins",
+      "price": 9,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ],
+  "equipment": [
+    "bannerhost:iron_spear"
+  ]
+}

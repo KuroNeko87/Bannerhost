@@ -38,6 +38,8 @@ public final class HostStore {
     private final Set<UUID> voided = new HashSet<>();
     /** Second copies of a soldier that is already loaded, kept for an admin. */
     private final List<CompoundTag> held = new ArrayList<>();
+    /** Where each player's soldiers gather. */
+    private final Map<UUID, Order> rally = new HashMap<>();
     private final Map<UUID, Soldier> live = new HashMap<>();
     private boolean dirty;
 
@@ -75,7 +77,7 @@ public final class HostStore {
                 return;
             } catch (IOException | RuntimeException e) {
                 Bannerhost.LOG.error("Cannot read {}", p, e);
-                roster.clear(); journal.clear(); voided.clear(); held.clear();
+                roster.clear(); journal.clear(); voided.clear(); held.clear(); rally.clear();
                 try { Files.copy(p, p.resolveSibling(p.getFileName() + ".damaged"), StandardCopyOption.REPLACE_EXISTING); } catch (IOException ignored) {}
             }
         }
@@ -86,6 +88,7 @@ public final class HostStore {
         for (var x : t.getList("Journal", Tag.TAG_COMPOUND)) { var e = Transaction.load((CompoundTag) x); journal.put(e.id, e); }
         for (var x : t.getList("Voided", Tag.TAG_INT_ARRAY)) voided.add(NbtUtils.loadUUID(x));
         for (var x : t.getList("Held", Tag.TAG_COMPOUND)) held.add((CompoundTag) x);
+        for (var x : t.getList("Rally", Tag.TAG_COMPOUND)) { var r = (CompoundTag) x; var o = Order.load(r.getCompound("Order")); if (o.kind() == Order.Kind.GUARD) rally.put(r.getUUID("Player"), o); }
         Allegiance.load(t.getCompound("Allegiance"));
     }
 
@@ -96,6 +99,7 @@ public final class HostStore {
         var b = new ListTag(); journal.values().forEach(e -> b.add(e.save())); t.put("Journal", b);
         var c = new ListTag(); voided.forEach(u -> c.add(NbtUtils.createUUID(u))); t.put("Voided", c);
         var d = new ListTag(); d.addAll(held); t.put("Held", d);
+        var g = new ListTag(); rally.forEach((u, o) -> { var r = new CompoundTag(); r.putUUID("Player", u); r.put("Order", o.save()); g.add(r); }); t.put("Rally", g);
         t.put("Allegiance", Allegiance.save());
         try {
             Files.createDirectories(file.getParent());
@@ -120,6 +124,9 @@ public final class HostStore {
     public Collection<Soldier> loaded() { return live.values(); }
     public List<CompoundTag> held() { return Collections.unmodifiableList(held); }
     public long owned(UUID player) { return roster.values().stream().filter(e -> e.alive() && player.equals(e.standing.owner)).count(); }
+
+    @Nullable public Order rally(UUID player) { return rally.get(player); }
+    public void rally(UUID player, @Nullable Order o) { if (o == null) rally.remove(player); else rally.put(player, o); dirty = true; }
 
     /** The first tick of a soldier. False means it must not exist here. */
     public boolean admit(Soldier s) {
