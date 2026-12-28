@@ -30,8 +30,8 @@ public final class Travel {
     private static final int PATIENCE = 260;
 
     private static final class Passage {
-        final Soldier soldier; final UUID leader; long next; final long until;
-        Passage(Soldier s, UUID leader, long next, long until) { soldier = s; this.leader = leader; this.next = next; this.until = until; }
+        final Soldier soldier; final UUID leader; long next, until; final long last;
+        Passage(Soldier s, UUID leader, long next, long until) { soldier = s; this.leader = leader; this.next = next; this.until = until; last = until + 2400; }
     }
     /** What a leader is told once all his followers have arrived or stayed. */
     private static final class Party { int came, stayed, open; }
@@ -62,6 +62,12 @@ public final class Travel {
             // Another order, a death or the leader's return ends the matter.
             if (s.isRemoved() || !s.isAlive() || s.order.kind() != Order.Kind.FOLLOW || !x.leader.equals(s.order.leader()) || p != null && p.level() == s.level()) { i.remove(); party.open--; continue; }
             if (now < x.next) continue;
+            // A new dimension may take long to load. The time only counts once the leader's surroundings are alive.
+            if (p != null && now < x.last && !p.serverLevel().isPositionEntityTicking(p.blockPosition())) {
+                x.next = now + 20; x.until = now + PATIENCE;
+                ((ServerLevel) s.level()).getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(s.blockPosition()), 3, s.blockPosition());
+                continue;
+            }
             if (p == null || now > x.until) { i.remove(); party.open--; stay(s, party); continue; }
             x.next = now + 20;
             if (!p.isAlive()) continue;
@@ -122,12 +128,27 @@ public final class Travel {
         return null;
     }
 
+    /** That place if one can stand there, otherwise the nearest one in the same chunk. */
+    @Nullable
+    static BlockPos safe(ServerLevel l, BlockPos p) {
+        l.getChunkAt(p);
+        BlockPos best = null; double least = Double.MAX_VALUE; var c = new ChunkPos(p);
+        for (int x = c.getMinBlockX(); x <= c.getMaxBlockX(); x++) for (int z = c.getMinBlockZ(); z <= c.getMaxBlockZ(); z++) for (int y = Math.max(l.getMinBuildHeight() + 1, p.getY() - 64); y <= p.getY() + 32; y++) {
+            var q = new BlockPos(x, y, z); double d = q.distSqr(p);
+            if (d < least && stands(l, q)) { best = q; least = d; }
+        }
+        return best;
+    }
+    private static boolean stands(ServerLevel l, BlockPos p) {
+        return l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) && l.noCollision(Bannerhost.SOLDIER.get().getSpawnAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5)) && calm(l, p);
+    }
+
     @Nullable
     private static BlockPos ground(ServerLevel l, BlockPos near) {
         for (int up : new int[]{0, 1, -1, 2, -2}) {
             var p = near.above(up);
             if (!l.isPositionEntityTicking(p) || !l.getWorldBorder().isWithinBounds(p) || p.getY() <= l.getMinBuildHeight()) continue;
-            if (l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) && l.noCollision(Bannerhost.SOLDIER.get().getSpawnAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5)) && calm(l, p)) return p;
+            if (stands(l, p)) return p;
         }
         return null;
     }

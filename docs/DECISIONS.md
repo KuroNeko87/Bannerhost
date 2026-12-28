@@ -2,6 +2,15 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-28, Minecraft 1.21.1
+
+| Decision | Reason |
+|---|---|
+| New features only on 1.21.1, bug fixes on both | One place for new work, and the 1.20.1 pack stays usable |
+| 1.21.1 on NeoForge | The mods Bannerhost works with are there |
+| One sound event for each order | Players recognise an order by ear, and each call can be replaced alone |
+| The recovery waits for the area, not for a time | A slow computer must not cost anybody a soldier |
+
 ## 2026-12-28, squads and formations
 
 | Decision | Reason |

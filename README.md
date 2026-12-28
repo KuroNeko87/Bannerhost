@@ -1,6 +1,6 @@
 # Bannerhost
 
-Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge.
+Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.21.1, NeoForge. The branch `main` has the version for 1.20.1, Forge.
 
 **Status: playable foundation finished (Phase 1), squads and formations in testing (Phase 2). Not meant for real worlds yet.**
 
@@ -16,6 +16,8 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [COMPATIBILITY.md](docs/COMPATIBILITY.md) | Epic Knights, bounties, loot and progression |
 | [RECRUITMENT.md](docs/RECRUITMENT.md) | Boards, outposts and halls, and how packs change them |
 | [PHASE1.md](docs/PHASE1.md) | The playable foundation |
+| [PORT_1_21_1.md](docs/PORT_1_21_1.md) | State of the 1.21.1 version |
+| [SOUNDS.md](docs/SOUNDS.md) | Horn calls and rules for replacing them |
 | [PHASE2.md](docs/PHASE2.md) | Squads and formations, current phase |
 | [THIRD_PARTY.md](docs/THIRD_PARTY.md) | Licenses, checksums and source revisions |
 
@@ -29,17 +31,17 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 
 ## Building
 
-Java 17. Third-party jars are not included. Put these in `libs/`, then run `gradlew build`:
+Java 21. Third-party jars are not included. Put these in `libs/`, then run `gradlew build`:
 
 | File | Version |
 |---|---|
-| `spell_engine-forge-1.10.10+1.20.1.jar` | 1.10.10 |
-| `spell_power-forge-1.6.1+1.20.1.jar` | 1.6.1 |
-| `bettercombat-forge-1.9.0+1.20.1.jar` | 1.9.0 |
-| `player-animation-lib-forge-1.0.2-rc1+1.20.jar` | 1.0.2-rc1 |
-| `cloth-config-11.1.165-forge.jar` | 11.1.165 |
+| `spell_engine-neoforge-1.10.9+1.21.1.jar` | 1.10.9 |
+| `spell_power-neoforge-1.6.0+1.21.1.jar` | 1.6.0 |
+| `bettercombat-neoforge-2.4.0+1.21.1.jar` | 2.4.0 |
+| `player-animation-lib-forge-2.0.4+1.21.1.jar` | 2.0.4 |
+| `cloth-config-15.0.166-neoforge.jar` | 15.0.166 |
 
-Verified with Gradle 8.8, Forge 47.4.32 and Java 17.
+`gradlew runServer -PserverTest` runs the regression suite.
 
 ## Credits
 

@@ -106,6 +106,19 @@ final class ClientScenes {
         picture(t, "after_promotion");
         t.pause(5).run(() -> { viewer.closeContainer(); viewer.setGameMode(GameType.CREATIVE); viewer.getInventory().clearContent(); }).pause(10);
 
+        t.section("client squads").run(() -> { scene(); viewer.setGameMode(GameType.CREATIVE); viewer.getAbilities().flying = false; viewer.onUpdateAbilities(); viewer.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0); HostTests.p = viewer; HostTests.army(viewer).forEach(net.minecraft.world.entity.Entity::discard);
+              for (int i = 0; i < 8; i++) SquadTests.of(viewer, i % 4 - 2, -3 - i / 4); for (int i = 0; i < 3; i++) { var s = SquadTests.of(viewer, i, -6); s.setItemSlot(EquipmentSlot.MAINHAND, item("minecraft:bow")); s.setItemSlot(EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY); }
+              viewer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item("bannerhost:command_horn")); }).pause(10)
+         .run(() -> { com.kuroneko87.bannerhost.host.Command.assign(viewer, 1); com.kuroneko87.bannerhost.host.Command.select(viewer, 1); }).pause(120)
+         .run(() -> { com.kuroneko87.bannerhost.host.Command.guard(viewer); viewer.teleportTo(level, at.getX() + 5, at.getY() + 3, at.getZ() + 5, 140, 25); viewer.getAbilities().flying = true; viewer.onUpdateAbilities(); }).pause(40);
+        picture(t, "squad_line_outlined");
+        t.run(() -> CLIENT.add(() -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.kuroneko87.bannerhost.net.Net.OpenCommand()))).pause(20);
+        picture(t, "squad_screen"); ask(t, "the squad screen is open", () -> eyes.screen().contains("CommandScreen"), () -> eyes.screen());
+        t.run(() -> CLIENT.add(() -> eyes.press(com.kuroneko87.bannerhost.menu.CommandMenu.FORMATION + com.kuroneko87.bannerhost.military.Formation.SQUARE.ordinal()))).pause(15)
+         .check("a button of it changes the formation", () -> HostTests.host().squad(viewer.getUUID(), 1).formation == com.kuroneko87.bannerhost.military.Formation.SQUARE, () -> HostTests.host().squad(viewer.getUUID(), 1).formation)
+         .run(() -> viewer.closeContainer()).pause(100);
+        picture(t, "squad_square"); t.run(() -> { com.kuroneko87.bannerhost.host.Command.selectNone(viewer); viewer.getInventory().clearContent(); HostTests.army(viewer).forEach(net.minecraft.world.entity.Entity::discard); }).pause(5);
+
         if (!CompatManager.has("spell_casting")) return;
         String staff = first("wizards:staff_fire", "wizards:staff_arcane", "minecraft:stick"), wand = first("paladins:holy_wand", "paladins:acolyte_wand", "minecraft:stick");
         t.section("client spells").run(() -> { scene(); a = soldier(at, 0, -2, "t:red", "fireballer", staff, null); hold(a); SpellTests.give(a, "spell_power:fire", 10); m = dummy(at, 0, 6); })

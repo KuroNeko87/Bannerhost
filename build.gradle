@@ -28,7 +28,15 @@ neoForge {
             systemProperty 'forge.logging.console.level', 'info'
             loadedMods = [mods.bannerhost]
         }
-        client { client() }
+        client {
+            client()
+            // gradlew runClient -PclientTest=scenes : opens the world "bhtest" in run-clienttest, takes pictures and closes
+            if (project.hasProperty('clientTest')) {
+                gameDirectory = file('run-clienttest')
+                systemProperty 'bannerhost.test', project.findProperty('clientTest') ?: 'client'
+                loadedMods = [mods.bannerhost, mods.bannerhost_tests]
+            }
+        }
         server {
             server()
             programArgument '--nogui'
@@ -37,6 +45,7 @@ neoForge {
             if (project.hasProperty('serverTest')) {
                 gameDirectory = file('run-servertest')
                 systemProperty 'bannerhost.test', project.findProperty('serverTest') ?: 'core'
+                if (project.hasProperty('crash')) systemProperty 'bannerhost.crash', project.findProperty('crash') // what is saved before the simulated crash
                 loadedMods = [mods.bannerhost, mods.bannerhost_tests]
             }
         }

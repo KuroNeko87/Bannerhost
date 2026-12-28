@@ -8,6 +8,8 @@ This is a record of what each project states, not legal advice.
 
 ## Tested versions
 
+These are the versions for 1.20.1. Those for 1.21.1 are in [PORT_1_21_1.md](PORT_1_21_1.md).
+
 License as stated in the tested jar, unless noted.
 
 | Mod | Version | License | How Bannerhost uses it |

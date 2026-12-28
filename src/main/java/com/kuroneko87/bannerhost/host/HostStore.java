@@ -305,7 +305,8 @@ public final class HostStore {
     private final class Recovery {
         private final Transaction t;
         private final Map<ServerLevel, Set<ChunkPos>> chunks = new HashMap<>();
-        private int age;
+        private final List<Map.Entry<ServerLevel, BlockPos>> places = new ArrayList<>();
+        private int age; private boolean placed;
 
         Recovery(Transaction t) {
             this.t = t;
@@ -316,23 +317,39 @@ public final class HostStore {
         }
         private void add(String dimension, BlockPos p) {
             var l = level(dimension);
+            if (l != null) places.add(Map.entry(l, p));
             if (l != null && !l.getForcedChunks().contains(ChunkPos.asLong(p))) chunks.computeIfAbsent(l, k -> new HashSet<>()).add(new ChunkPos(p));
         }
         boolean tick() {
-            boolean found = live.containsKey(t.soldier);
-            if (!found && ++age < 100) return false;
-            var l = level(t.dimension);
-            if (!found && l != null) {
-                var s = Bannerhost.SOLDIER.get().create(l);
-                s.load(t.detail);
-                s.setUUID(UUID.randomUUID());
-                l.addFreshEntity(s);
-                Bannerhost.LOG.info("Restored {} after a crash", s.getName().getString());
+            if (!live.containsKey(t.soldier)) {
+                // Only when both places are fully loaded is it certain that he is missing, and only then can he stay there.
+                if (placed) return false;
+                for (var x : places) if (!x.getKey().areEntitiesLoaded(ChunkPos.asLong(x.getValue())) || !x.getKey().isPositionEntityTicking(x.getValue())) return false;
+                if (++age < 40) return false;
+                place(level(t.dimension));
+                placed = true;
+                return false; // the places stay loaded until he has really arrived
             }
             chunks.forEach((level, set) -> set.forEach(c -> level.setChunkForced(c.x, c.z, false)));
             journal.remove(t.id);
             dirty = true;
             return true;
+        }
+        /** Where he was, unless the ground there was lost in the same crash. Then close by, or at the world's spawn. */
+        private void place(@Nullable ServerLevel l) {
+            var at = l == null ? null : Travel.safe(l, t.pos);
+            var s = Bannerhost.SOLDIER.get().create(at == null ? server.overworld() : l);
+            s.load(t.detail);
+            s.setUUID(UUID.randomUUID());
+            if (at == null) {
+                l = server.overworld(); at = Travel.safe(l, l.getSharedSpawnPos()); if (at == null) at = l.getSharedSpawnPos();
+                s.order = Order.guard(l.dimension().location().toString(), at);
+                l.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
+                chunks.computeIfAbsent(l, k -> new HashSet<>()).add(new ChunkPos(at));
+            }
+            if (!at.equals(s.blockPosition())) s.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, s.getYRot(), 0);
+            l.addFreshEntity(s);
+            Bannerhost.LOG.info("Restored {} after a crash", s.getName().getString());
         }
     }
 

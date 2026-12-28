@@ -24,6 +24,7 @@ import static com.kuroneko87.bannerhost.servertest.PhaseOneTests.*;
 final class SquadTests {
     static final List<Soldier> first = new ArrayList<>(), second = new ArrayList<>(); static double worst; static LivingEntity foe; static Vec3 before; static BlockPos goal;
 
+    static Soldier of(net.minecraft.server.level.ServerPlayer owner, double dx, double dz) { p = owner; return PhaseOneTests.mine(dx, dz, Order.FREE); }
     static Soldier archer(double dx, double dz) { var s = mine(dx, dz, Order.FREE); s.setItemSlot(EquipmentSlot.MAINHAND, item("minecraft:bow")); s.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY); return s; }
     static void look(float yaw) { p.setYRot(yaw); p.setYHeadRot(yaw); p.setXRot(0); }
     static double off(Soldier s) { return s.slot() == null ? 99 : Math.hypot(s.getX() - s.slot().x, s.getZ() - s.slot().z); }

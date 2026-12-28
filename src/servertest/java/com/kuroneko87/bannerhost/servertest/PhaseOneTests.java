@@ -73,12 +73,12 @@ final class PhaseOneTests {
 
     static void crashWrite(Script t) {
         t.section("travel crash, saved: " + part()).run(() -> { at = nextSite(); p = enter("Nomad", 0); floor(5, false); a = mine(0, 3, Order.follow(p.getUUID())); a.soldierId = TRAVELLER; }).pause(20)
-         .run(() -> server.saveEverything(false, true, true)).pause(40).run(() -> go(nether, there)).until(200, () -> !in(nether).isEmpty()).check("he has travelled", () -> in(nether).size() == 1, () -> in(nether).size())
+         .run(() -> server.saveEverything(false, true, true)).pause(40).run(() -> go(nether, there)).until(1500, () -> !in(nether).isEmpty()).check("he has travelled", () -> in(nether).size() == 1, () -> in(nether).size())
          .run(() -> { if (part().equals("world") || part().equals("all")) nether.save(null, true, false); if (part().equals("player") || part().equals("all")) level.save(null, true, false); }).pause(20); // here "world" is the new dimension and "player" the old one
     }
     static void crashRead(Script t) {
-        t.section("after the travel crash, saved: " + part()).run(() -> { at = new BlockPos(200, -60, 0); p = join("Nomad", at); level.getChunk(at); go(level, at); }).pause(160).run(() -> n = in(level).size()).run(() -> { nether = server.getLevel(Level.NETHER); there = new BlockPos(at.getX(), 100, 0); go(nether, there); }).pause(60)
-         .check("he exists exactly once, where he went, with his gear", () -> n == 0 && in(nether).size() == 1 && in(nether).get(0).getMainHandItem().is(Items.IRON_SWORD) && in(nether).get(0).soldierId.equals(TRAVELLER) && in(nether).get(0).experience == 42, () -> n + " in the old dimension, " + in(nether).size() + " in the new one")
+        t.section("after the travel crash, saved: " + part()).run(() -> { at = new BlockPos(200, -60, 0); p = join("Nomad", at); level.getChunk(at); go(level, at); }).pause(160).run(() -> n = in(level).size()).run(() -> { nether = server.getLevel(Level.NETHER); there = new BlockPos(at.getX(), 100, 0); go(nether, there); }).until(1500, () -> !in(nether).isEmpty() && host().openPurchases() == 0).pause(60)
+         .check("he exists exactly once, where he went, with his gear", () -> n == 0 && in(nether).size() == 1 && in(nether).get(0).getMainHandItem().is(Items.IRON_SWORD) && in(nether).get(0).soldierId.equals(TRAVELLER) && in(nether).get(0).experience == 42 && !in(nether).get(0).isOnFire(), () -> n + " in the old dimension, " + in(nether).size() + " in the new one")
          .check("the journal is empty again", () -> host().openPurchases() == 0, () -> host().openPurchases());
     }
 
