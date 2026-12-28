@@ -6,7 +6,7 @@ import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.GameType;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -36,7 +36,7 @@ final class ClientScenes {
     }
     static void picture(Script t, String name) { t.run(() -> { String n = String.format(Locale.ROOT, "%02d_%s.png", ++pictures, name); CLIENT.add(() -> eyes.picture(n)); }); }
     static void picture(String name) { if (eyes == null) return; String n = String.format(Locale.ROOT, "%02d_%s.png", ++pictures, name); CLIENT.add(() -> eyes.picture(n)); }
-    static boolean has(String id) { return ForgeRegistries.ITEMS.containsKey(new net.minecraft.resources.ResourceLocation(id)); }
+    static boolean has(String id) { return BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.parse(id)); }
     static String first(String... ids) { for (var i : ids) if (has(i)) return i; return null; }
 
     /** Plays the scenes on a server without a window, to check the scenes themselves. */

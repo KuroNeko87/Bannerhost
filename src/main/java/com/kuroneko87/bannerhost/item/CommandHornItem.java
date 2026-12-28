@@ -5,8 +5,6 @@ import com.kuroneko87.bannerhost.host.Command;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -14,7 +12,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import javax.annotation.Nullable;
 
 import java.util.List;
 import java.util.function.ToIntFunction;
@@ -51,11 +48,11 @@ public final class CommandHornItem extends Item {
         if (!(horn instanceof CommandHornItem) || p.getCooldowns().isOnCooldown(horn)) return;
         p.getCooldowns().addCooldown(horn, 10);
         int n = order.applyAsInt(p);
-        p.level().playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.PLAYERS, 2, what.equals("guard") ? 0.8F : what.equals("attack") ? 1.4F : 1.1F);
+        (switch (what) { case "guard" -> HornCall.HOLD; case "attack" -> HornCall.CHARGE; case "go" -> HornCall.GO; default -> HornCall.FOLLOW; }).sound(p);
         p.displayClientMessage(n == 0 ? Component.translatable("bannerhost.horn.nobody") : Component.translatable("bannerhost.horn." + what, n), true);
     }
 
-    @Override public void appendHoverText(ItemStack s, @Nullable Level l, List<Component> out, TooltipFlag f) {
+    @Override public void appendHoverText(ItemStack s, TooltipContext c, List<Component> out, TooltipFlag f) {
         for (int i = 1; i <= 5; i++) out.add(Component.translatable("item.bannerhost.command_horn.hint" + i).withStyle(net.minecraft.ChatFormatting.GRAY));
         out.add(Component.translatable("item.bannerhost.command_horn.hint6", Component.keybind("key.bannerhost.command")).withStyle(net.minecraft.ChatFormatting.GRAY));
     }

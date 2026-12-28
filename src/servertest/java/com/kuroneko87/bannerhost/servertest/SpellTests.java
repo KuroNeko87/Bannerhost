@@ -9,10 +9,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.item.*;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.*;
 
@@ -23,7 +24,7 @@ import static com.kuroneko87.bannerhost.servertest.ServerTests.*;
 final class SpellTests {
     static SpellCastAction spell(Soldier s) { return (SpellCastAction) s.controller.actions().stream().filter(x -> x instanceof SpellCastAction).findFirst().orElseThrow(); }
     static void give(LivingEntity e, String attribute, double value) {
-        var i = e.getAttribute(ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation(attribute)));
+        var i = e.getAttribute(BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(attribute)).orElseThrow());
         if (i == null) throw new IllegalStateException("soldiers lack " + attribute);
         i.setBaseValue(value);
     }
@@ -95,15 +96,15 @@ final class SpellTests {
           .run(() -> { at = nextSite(); var supply = new SimpleContainer(9); supply.addItem(new ItemStack(Items.AMETHYST_SHARD, 3)); a = soldier(at, 0, 0, "t:red", "paid_squad", null, null); b = soldier(at, 2, 0, "t:red", "paid_squad", null, null); a.squadSupply = b.squadSupply = supply; hold(a); hold(b); m = dummy(at, 1, 6); })
           .pause(160).check("a squad shares its supply without overspending", () -> spell(a).released + spell(b).released == 3 && ((SimpleContainer) a.squadSupply).isEmpty(), () -> spell(a).released + " + " + spell(b).released + " casts from 3 shards");
 
-        t.section("spell sync").run(() -> { at = nextSite(); player = join("Watcher", at.offset(4, 0, 4)); announce(player, "spell_engine:main"); a = soldier(at, 0, 0, "t:red", "fireballer", null, null); hold(a); give(a, "spell_power:fire", 10); m = dummy(at, 0, 9); })
+        t.section("spell sync").run(() -> { at = nextSite(); player = join("Watcher", at.offset(4, 0, 4)); a = soldier(at, 0, 0, "t:red", "fireballer", null, null); hold(a); give(a, "spell_power:fire", 10); m = dummy(at, 0, 9); })
           .pause(20).run(() -> sent()).until(160, () -> spell(a).released > 0).pause(15).run(() -> seen = sent())
           .check("a watching client receives the projectile", () -> seen.stream().anyMatch(p -> p instanceof ClientboundAddEntityPacket e && BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("spell_engine")
-                  || p instanceof ClientboundCustomPayloadPacket c && c.getIdentifier().toString().equals("fml:play")), () -> seen.stream().map(p -> p.getClass().getSimpleName()).distinct().toList())
+                  || p instanceof ClientboundCustomPayloadPacket c && c.payload().type().id().toString().equals("neoforge:advanced_add_entity")), () -> seen.stream().map(p -> p.getClass().getSimpleName()).distinct().toList())
           .run(() -> { at = nextSite(); player.teleportTo(level, at.getX() + 4, at.getY(), at.getZ() + 4, 0, 0); level.getChunkSource().move(player); a = soldier(at, 0, 0, "t:red", "exploder", null, null); hold(a); give(a, "spell_power:arcane", 10); m = dummy(at, 0, 2.5); })
-          .pause(20).run(() -> sent()).note(() -> "client has the channel: " + net.spell_engine.forge.network.ForgeNetwork.canSendToPlayer(player) + ", trackers " + net.spell_engine.Platform.tracking(a).size())
+          .pause(20).run(() -> sent()).note(() -> "trackers " + net.spell_engine.Platform.tracking(a).size())
           .until(160, () -> spell(a).released > 0).pause(5).run(() -> seen = sent())
           .note(() -> "packets " + seen.stream().map(p -> p.getClass().getSimpleName()).distinct().toList())
-          .check("and the release and impact effects", () -> seen.stream().anyMatch(p -> p instanceof ClientboundCustomPayloadPacket c && c.getIdentifier().getNamespace().equals("spell_engine")), () -> seen.stream().filter(p -> p instanceof ClientboundCustomPayloadPacket).map(p -> ((ClientboundCustomPayloadPacket) p).getIdentifier().toString()).distinct().toList())
+          .check("and the release and impact effects", () -> seen.stream().anyMatch(p -> p instanceof ClientboundCustomPayloadPacket c && c.payload().type().id().getNamespace().equals("spell_engine")), () -> seen.stream().filter(p -> p instanceof ClientboundCustomPayloadPacket).map(p -> ((ClientboundCustomPayloadPacket) p).payload().type().id().toString()).distinct().toList())
           .run(() -> server.getPlayerList().remove(player));
     }
     static List<Object> seen = List.of();

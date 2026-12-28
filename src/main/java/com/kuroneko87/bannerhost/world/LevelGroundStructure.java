@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.world;
 
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
+import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
+import com.mojang.serialization.MapCodec;
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
@@ -28,7 +32,7 @@ import java.util.Optional;
  * are filled. Everything else about it is ordinary structure data.
  */
 public final class LevelGroundStructure extends Structure {
-    public static final Codec<LevelGroundStructure> CODEC = RecordCodecBuilder.create(i -> i.group(settingsCodec(i),
+    public static final MapCodec<LevelGroundStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.pool),
             Codec.intRange(0, 64).fieldOf("max_height_difference").forGetter(s -> s.slope)).apply(i, LevelGroundStructure::new));
     private static final int MARGIN = 3, STEP = 4, DEEPEST = 8;
@@ -41,7 +45,7 @@ public final class LevelGroundStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
         var corner = new BlockPos(c.chunkPos().getMinBlockX(), 0, c.chunkPos().getMinBlockZ());
-        return JigsawPlacement.addPieces(c, pool, Optional.empty(), 1, corner, false, Optional.of(Heightmap.Types.WORLD_SURFACE_WG), 80).flatMap(stub -> {
+        return JigsawPlacement.addPieces(c, pool, Optional.empty(), 1, corner, false, Optional.of(Heightmap.Types.WORLD_SURFACE_WG), 80, PoolAliasLookup.EMPTY, DimensionPadding.ZERO, LiquidSettings.APPLY_WATERLOGGING).flatMap(stub -> {
             var pieces = stub.getPiecesBuilder();
             return pieces.isEmpty() || !level(c, pieces.getBoundingBox()) ? Optional.empty() : Optional.of(new GenerationStub(stub.position(), Either.right(pieces)));
         });

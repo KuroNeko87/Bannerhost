@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.board;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,6 +33,9 @@ public final class RecruitmentBoardBlock extends BaseEntityBlock {
     public static final BooleanProperty FOUND = BooleanProperty.create("found");
     private static final VoxelShape NORTH_SOUTH = box(0, 0, 6, 16, 16, 10), EAST_WEST = box(6, 0, 0, 10, 16, 16);
 
+    private static final MapCodec<RecruitmentBoardBlock> CODEC = simpleCodec(RecruitmentBoardBlock::new);
+    @Override protected MapCodec<RecruitmentBoardBlock> codec() { return CODEC; }
+
     public RecruitmentBoardBlock(Properties p) {
         super(p);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER).setValue(RIGHT, false).setValue(FOUND, false));
@@ -41,7 +44,7 @@ public final class RecruitmentBoardBlock extends BaseEntityBlock {
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, HALF, RIGHT, FOUND); }
     @Override public RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
     @Override public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return s.getValue(FACING).getAxis() == Direction.Axis.Z ? NORTH_SOUTH : EAST_WEST; }
-    @Override public boolean isPathfindable(BlockState s, BlockGetter l, BlockPos p, PathComputationType t) { return false; }
+    @Override protected boolean isPathfindable(BlockState s, PathComputationType t) { return false; }
     // Its front is part of what it is, so a structure may turn it but not mirror it.
     @Override public BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACING, r.rotate(s.getValue(FACING))); }
 
@@ -91,14 +94,14 @@ public final class RecruitmentBoardBlock extends BaseEntityBlock {
 
     /** In creative mode nothing drops, whichever part is broken. */
     @Override
-    public void playerWillDestroy(Level l, BlockPos p, BlockState s, Player who) {
+    public BlockState playerWillDestroy(Level l, BlockPos p, BlockState s, Player who) {
         var m = mainPos(p, s);
         if (!l.isClientSide && who.isCreative() && !m.equals(p) && l.getBlockState(m).is(this)) l.setBlock(m, Blocks.AIR.defaultBlockState(), 35);
-        super.playerWillDestroy(l, p, s, who);
+        return super.playerWillDestroy(l, p, s, who);
     }
 
     @Override
-    public InteractionResult use(BlockState s, Level l, BlockPos p, Player who, InteractionHand hand, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos p, Player who, BlockHitResult hit) {
         if (l.isClientSide) return InteractionResult.SUCCESS;
         if (who instanceof ServerPlayer x && l.getBlockEntity(mainPos(p, s)) instanceof RecruitmentBoard b) BoardMenu.open(x, b);
         return InteractionResult.CONSUME;

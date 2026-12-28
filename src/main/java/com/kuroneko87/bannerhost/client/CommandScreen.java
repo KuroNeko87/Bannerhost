@@ -103,5 +103,5 @@ public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
         g.drawString(font, Component.translatable("bannerhost.command_screen.selection"), LIST + 8, 161, INK, false);
     }
 
-    @Override public void render(GuiGraphics g, int mx, int my, float partial) { renderBackground(g); super.render(g, mx, my, partial); }
+    @Override public void render(GuiGraphics g, int mx, int my, float partial) { super.render(g, mx, my, partial); }
 }

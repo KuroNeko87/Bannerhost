@@ -7,13 +7,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
 /** Opens the prepared world, takes the pictures and closes the game. Only with one of the client modes in -Dbannerhost.test. */
-@Mod.EventBusSubscriber(modid = "bannerhost_tests", value = Dist.CLIENT)
+@net.neoforged.fml.common.EventBusSubscriber(modid = "bannerhost_tests", value = Dist.CLIENT)
 public final class ClientTest {
     private static final boolean ON = (ServerTests.BY_FILE || System.getProperty("bannerhost.test") != null) && ServerTests.CLIENT_MODES.contains(ServerTests.mode());
     /** The launcher opens the world itself. */
@@ -21,15 +20,15 @@ public final class ClientTest {
     private static int title, ending; private static boolean opened; private static Class<?> lastScreen;
 
     @SubscribeEvent
-    public static void tick(TickEvent.ClientTickEvent e) {
-        if (!ON || e.phase != TickEvent.Phase.END) return;
+    public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) {
+        if (!ON) return;
         var mc = Minecraft.getInstance();
         Screen s = mc.screen;
         if (s != null && s.getClass() != lastScreen) { lastScreen = s.getClass(); System.out.println("[BHTEST] SCREEN " + lastScreen.getName() + " '" + s.getTitle().getString() + "'"); }
         if (ClientScenes.eyes == null) ClientScenes.eyes = new RealEyes();
         if (!QUICK && !opened && s instanceof TitleScreen && mc.getOverlay() == null && ++title > 40) {
             opened = true;
-            mc.createWorldOpenFlows().loadLevel(s, "bhtest");
+            mc.createWorldOpenFlows().openWorld("bhtest", () -> {});
             return;
         }
         if (mc.level == null) return;
@@ -38,10 +37,10 @@ public final class ClientTest {
         if (ClientScenes.finished && ++ending > 40) mc.stop();
     }
 
-    @Mod.EventBusSubscriber(modid = "bannerhost_tests", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    @net.neoforged.fml.common.EventBusSubscriber(modid = "bannerhost_tests", value = Dist.CLIENT, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD)
     public static final class Renderers {
-        @SubscribeEvent public static void add(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers e) { e.registerEntityRenderer(TestMonsters.DUMMY.get(), c -> new net.minecraft.client.renderer.entity.HumanoidMobRenderer<TestMonsters.Dummy, net.minecraft.client.model.HumanoidModel<TestMonsters.Dummy>>(c, new net.minecraft.client.model.HumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.ZOMBIE)), 0.5F) {
-            @Override public net.minecraft.resources.ResourceLocation getTextureLocation(TestMonsters.Dummy d) { return new net.minecraft.resources.ResourceLocation("textures/entity/zombie/zombie.png"); }
+        @SubscribeEvent public static void add(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) { e.registerEntityRenderer(TestMonsters.DUMMY.get(), c -> new net.minecraft.client.renderer.entity.HumanoidMobRenderer<TestMonsters.Dummy, net.minecraft.client.model.HumanoidModel<TestMonsters.Dummy>>(c, new net.minecraft.client.model.HumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.ZOMBIE)), 0.5F) {
+            @Override public net.minecraft.resources.ResourceLocation getTextureLocation(TestMonsters.Dummy d) { return net.minecraft.resources.ResourceLocation.parse("textures/entity/zombie/zombie.png"); }
         }); }
     }
 

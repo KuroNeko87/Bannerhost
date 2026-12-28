@@ -62,7 +62,7 @@ public final class Standby {
     private static BlockPos stand(Level l, BlockPos near) {
         for (int up : new int[]{0, 1, -1, 2, -2}) {
             var p = near.above(up);
-            if (l.isLoaded(p) && l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) && l.getFluidState(p).isEmpty() && l.noCollision(Bannerhost.SOLDIER.get().getAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5))) return p;
+            if (l.isLoaded(p) && l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) && l.getFluidState(p).isEmpty() && l.noCollision(Bannerhost.SOLDIER.get().getSpawnAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5))) return p;
         }
         return null;
     }

@@ -7,10 +7,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.*;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.fml.ModList;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,23 +39,23 @@ final class EpicTests {
             var csv = new StringBuilder("item,kind,attack,speed,reach attribute,profile,range,two-handed,own rating,piercing,armour\n");
             for (var mod : MODS) {
                 int weapons = 0, noData = 0, armour = 0, shields = 0, ranged = 0, other = 0; var disagree = new ArrayList<String>(); var missing = new ArrayList<String>();
-                for (var e : ForgeRegistries.ITEMS.getEntries()) {
+                for (var e : BuiltInRegistries.ITEM.entrySet()) {
                     var id = e.getKey().location(); var i = e.getValue();
                     if (!id.getNamespace().equals(mod)) continue;
                     var s = new ItemStack(i); String kind;
                     if (i instanceof ArmorItem ar) { armour++; kind = "armour " + ar.getEquipmentSlot().getName(); }
-                    else if (s.canPerformAction(ToolActions.SHIELD_BLOCK) && i instanceof ShieldItem) { shields++; kind = "shield"; }
+                    else if (s.canPerformAction(ItemAbilities.SHIELD_BLOCK) && i instanceof ShieldItem) { shields++; kind = "shield"; }
                     else if (i instanceof ProjectileWeaponItem) { ranged++; kind = "ranged"; }
                     else if (i instanceof SwordItem || i instanceof DiggerItem) { weapons++; kind = "weapon"; }
                     else { other++; continue; }
-                    a.setItemSlot(EquipmentSlot.MAINHAND, s); var mods = s.getAttributeModifiers(EquipmentSlot.MAINHAND);
+                    a.setItemSlot(EquipmentSlot.MAINHAND, s); var mods = com.kuroneko87.bannerhost.combat.Wielding.modifiers(s, EquipmentSlot.MAINHAND);
                     if (kind.equals("weapon")) a.getAttributes().addTransientAttributeModifiers(mods);
                     var p = WeaponProfiles.of(a.getMainHandItem(), a);
                     if (kind.equals("weapon")) {
                         int own = rating(i, "getTwoHanded");
                         if (bc && p.source().equals("native")) { noData++; missing.add(id.getPath()); }
                         else if (bc && own > 1 != p.twoHanded()) disagree.add(id.getPath() + "(" + own + ")");
-                        csv.append(String.join(",", id.toString(), kind, "" + two(a.getAttributeValue(Attributes.ATTACK_DAMAGE)), "" + two(a.getAttributeValue(Attributes.ATTACK_SPEED)), "" + two(a.getAttributeValue(ForgeMod.ENTITY_REACH.get())),
+                        csv.append(String.join(",", id.toString(), kind, "" + two(a.getAttributeValue(Attributes.ATTACK_DAMAGE)), "" + two(a.getAttributeValue(Attributes.ATTACK_SPEED)), "" + two(a.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE)),
                                 p.source(), "" + two(p.range()), "" + p.twoHanded(), "" + own, "" + rating(i, "getArmorPiercing"), "")).append('\n');
                     } else csv.append(id).append(',').append(kind).append(",,,,,,,,,").append(i instanceof ArmorItem ar ? ar.getDefense() : "").append('\n');
                     a.getAttributes().removeAttributeModifiers(mods); a.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
@@ -69,7 +68,7 @@ final class EpicTests {
 
         t.section("epic knights in use");
         for (var id : List.of("magistuarmory:iron_bastardsword", "magistuarmory:iron_warhammer", "magistuarmory:iron_pike", "magistuarmory:iron_heavywarhammer", "magistuarmory:iron_estoc"))
-            if (ForgeRegistries.ITEMS.containsKey(new net.minecraft.resources.ResourceLocation(id)))
+            if (BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.parse(id)))
             t.run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", id, null); hold(a); m = dummy(at, 0, 2);
                     for (var p : Map.of(EquipmentSlot.CHEST, "minecraft:iron_chestplate", EquipmentSlot.LEGS, "minecraft:iron_leggings").entrySet()) m.setItemSlot(p.getKey(), item(p.getValue())); })
              .pause(80).check(id + " against iron armour", () -> !hits(a, m).isEmpty(), () -> "attack " + two(a.getAttributeValue(Attributes.ATTACK_DAMAGE)) + ", piercing " + rating(a.getMainHandItem().getItem(), "getArmorPiercing") + "%, "
@@ -77,7 +76,7 @@ final class EpicTests {
 
         t.run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", "magistuarmory:iron_heatershield"); hold(a); m = dummy(at, 0, 5.5); })
          .until(100, () -> a.getTarget() != null).pause(10).check("a heater shield is raised", () -> a.isBlocking(), () -> a.getOffhandItem())
-         .run(() -> { var arrow = new Arrow(level, m); arrow.setPos(a.getX(), a.getEyeY() - 0.2, a.getZ() + 3); arrow.shoot(0, 0, -1, 2, 0); level.addFreshEntity(arrow); }).pause(20)
+         .run(() -> { var arrow = new Arrow(level, m, new ItemStack(Items.ARROW), null); arrow.setPos(a.getX(), a.getEyeY() - 0.2, a.getZ() + 3); arrow.shoot(0, 0, -1, 2, 0); level.addFreshEntity(arrow); }).pause(20)
          .check("and stops an arrow", () -> hits(null, a).isEmpty(), () -> "damage " + sum(hits(null, a)) + ", shield wear " + a.getOffhandItem().getDamageValue())
          .run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, null); a.setNoAi(true);
              a.setItemSlot(EquipmentSlot.HEAD, item("magistuarmory:knight_helmet")); a.setItemSlot(EquipmentSlot.CHEST, item("magistuarmory:knight_chestplate")); a.setItemSlot(EquipmentSlot.LEGS, item("magistuarmory:knight_leggings")); a.setItemSlot(EquipmentSlot.FEET, item("magistuarmory:knight_boots")); }).pause(3)

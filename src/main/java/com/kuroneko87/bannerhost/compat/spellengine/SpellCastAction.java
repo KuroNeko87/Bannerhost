@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.spell_engine.api.spell.Spell;
 import net.spell_engine.api.spell.registry.SpellRegistry;
 import net.spell_engine.api.spell.fx.PlayerAnimation;
@@ -198,9 +198,9 @@ public final class SpellCastAction implements CombatAction {
     }
 
     private boolean matches(net.minecraft.world.item.ItemStack stack, String id) {
-        var key = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (id.startsWith("#")) return stack.is(net.minecraft.tags.ItemTags.create(new ResourceLocation(id.substring(1))));
-        return !stack.isEmpty() && key != null && key.equals(new ResourceLocation(id));
+        var key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id.startsWith("#")) return stack.is(net.minecraft.tags.ItemTags.create(ResourceLocation.parse(id.substring(1))));
+        return !stack.isEmpty() && key != null && key.equals(ResourceLocation.parse(id));
     }
 
     private boolean canPay(Soldier s, Spell sp) {
@@ -233,7 +233,7 @@ public final class SpellCastAction implements CombatAction {
         for (var t : taken) for (int i = 0; i < t.getKey().getContainerSize() && !t.getValue().isEmpty(); i++) {
             var in = t.getKey().getItem(i);
             if (in.isEmpty()) { t.getKey().setItem(i, t.getValue().copy()); t.getValue().setCount(0); }
-            else if (net.minecraft.world.item.ItemStack.isSameItemSameTags(in, t.getValue()) && in.getCount() + t.getValue().getCount() <= in.getMaxStackSize()) { in.grow(t.getValue().getCount()); t.getValue().setCount(0); }
+            else if (net.minecraft.world.item.ItemStack.isSameItemSameComponents(in, t.getValue()) && in.getCount() + t.getValue().getCount() <= in.getMaxStackSize()) { in.grow(t.getValue().getCount()); t.getValue().setCount(0); }
         }
         taken.clear();
     }

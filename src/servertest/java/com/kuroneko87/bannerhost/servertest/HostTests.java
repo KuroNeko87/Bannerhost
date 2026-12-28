@@ -43,17 +43,19 @@ final class HostTests {
     /** A board as a player places it: he looks north, so its front looks south towards him. */
     static RecruitmentBoard board(ServerPlayer x, BlockPos where, String tag) { return board(x, where, tag, 180); }
     static RecruitmentBoard board(ServerPlayer x, BlockPos where, String tag, float look) {
-        var s = boards(1); if (tag != null) try { s.setTag(net.minecraft.nbt.TagParser.parseTag(tag)); } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) { throw new IllegalStateException(e); }
+        var s = boards(1); if (tag != null) try { { var all = net.minecraft.nbt.TagParser.parseTag(tag); var t = all.getCompound("BlockEntityTag");
+            if (all.contains("BlockStateTag")) s.set(net.minecraft.core.component.DataComponents.BLOCK_STATE, new net.minecraft.world.item.component.BlockItemStateProperties(Map.of("found", all.getCompound("BlockStateTag").getString("found"))));
+            if (all.contains("BlockEntityTag")) { t.putString("id", "bannerhost:recruitment_board"); s.set(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA, net.minecraft.world.item.component.CustomData.of(t)); } } } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) { throw new IllegalStateException(e); }
         x.setYRot(look); useOn(x, s, where.below()); x.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         return level.getBlockEntity(where) instanceof RecruitmentBoard b ? b : null;
     }
     static RecruitmentBoard.Candidate first(RecruitmentBoard b, String recruitment) { return b.candidates().stream().filter(c -> c.recruitment().getPath().equals(recruitment)).findFirst().orElse(null); }
     /** Puts a certain kind of person on the board. */
     static UUID want(RecruitmentBoard b, String recruitment) {
-        b.candidates(); var t = b.saveWithoutMetadata(); var c = t.getList("Candidates", 10).getCompound(0); c.putString("Recruitment", "bannerhost:" + recruitment); b.load(t);
+        b.candidates(); var t = b.saveWithoutMetadata(level.registryAccess()); var c = t.getList("Candidates", 10).getCompound(0); c.putString("Recruitment", "bannerhost:" + recruitment); b.loadWithComponents(t, level.registryAccess());
         return b.candidates().get(0).id();
     }
-    static void rewind(RecruitmentBoard b, long ticks) { var t = b.saveWithoutMetadata(); t.putLong("Since", t.getLong("Since") - ticks); b.load(t); }
+    static void rewind(RecruitmentBoard b, long ticks) { var t = b.saveWithoutMetadata(level.registryAccess()); t.putLong("Since", t.getLong("Since") - ticks); b.loadWithComponents(t, level.registryAccess()); }
     static int money(ServerPlayer x) { var i = x.getInventory(); return i.countItem(Items.GOLD_NUGGET) + 9 * i.countItem(Items.GOLD_INGOT) + 81 * i.countItem(Items.GOLD_BLOCK); }
     static ServerPlayer enter(String name, double dx) {
         var x = join(name, at.offset((int) dx, 0, 0));
@@ -71,7 +73,7 @@ final class HostTests {
     }
     static RecruitmentBoard board; static UUID who; static RecruitmentBoard.Candidate known; static net.minecraft.network.chat.Component refused; static String names;
     static int parts(BlockPos main) { int n = 0; for (var o : BlockPos.betweenClosed(main.offset(-1, 0, -1), main.offset(1, 1, 1))) if (level.getBlockState(o).is(Bannerhost.BOARD.get())) n++; return n; }
-    static void click(ServerPlayer x, BlockPos on) { level.getBlockState(on).use(level, x, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(on), Direction.SOUTH, on, false)); }
+    static void click(ServerPlayer x, BlockPos on) { level.getBlockState(on).useWithoutItem(level, x, new BlockHitResult(Vec3.atCenterOf(on), Direction.SOUTH, on, false)); }
     static List<ItemEntity> dropped() { return level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(10), e -> e.getItem().is(Bannerhost.BOARD_ITEM.get())); }
     static List<Soldier> army(ServerPlayer x) { return level.getEntitiesOfClass(Soldier.class, new AABB(at).inflate(40), s -> x.getUUID().equals(s.standing.owner)); }
     static long total(ServerPlayer x, Item i) {
@@ -87,7 +89,7 @@ final class HostTests {
     static void add(Script t) {
         t.section("payment").run(() -> {
             at = nextSite(); p = enter("Payer", 3);
-            var coins = new Cost.Coins(12, Map.of(new ResourceLocation("gold_nugget"), 1, new ResourceLocation("gold_ingot"), 9, new ResourceLocation("gold_block"), 81));
+            var coins = new Cost.Coins(12, Map.of(ResourceLocation.parse("gold_nugget"), 1, ResourceLocation.parse("gold_ingot"), 9, ResourceLocation.parse("gold_block"), 81));
             p.getInventory().add(new ItemStack(Items.GOLD_NUGGET, 2)); p.getInventory().add(new ItemStack(Items.GOLD_BLOCK, 1));
             var purse = Purse.of(p); boolean ok = coins.take(purse); purse.commit(p);
             t.report(ok && money(p) == 83 - 12, "pays 12 from a block and 2 nuggets and gets change", money(p) + " left of 83");
@@ -123,7 +125,7 @@ final class HostTests {
          .check("two players cannot hire the same person", () -> army(q).size() == 1 && army(p).size() == 1 && money(p) == 7, () -> army(q).size() + " and " + army(p).size())
          .run(() -> { leave(q); p.closeContainer(); rewind(board, 1200 * 20); }).check("a new one arrives after the waiting time", () -> board.candidates().size() == 3, () -> board.candidates().size())
          .run(() -> { rewind(board, 1200 * 20 * 50); names = board.candidates().toString(); rewind(board, 1200 * 20 * 50); }).check("a full board changes with time, never beyond its places", () -> board.candidates().size() == 4 && !board.candidates().toString().equals(names), () -> board.candidates().size())
-         .run(() -> { names = board.candidates().toString(); var saved = board.saveWithFullMetadata(); board = (RecruitmentBoard) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(at, level.getBlockState(at), saved); board.setLevel(level); level.setBlockEntity(board); })
+         .run(() -> { names = board.candidates().toString(); var saved = board.saveWithFullMetadata(level.registryAccess()); board = (RecruitmentBoard) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(at, level.getBlockState(at), saved, level.registryAccess()); board.setLevel(level); level.setBlockEntity(board); })
          .check("the notices survive saving", () -> board.candidates().toString().equals(names), () -> board.candidates().size());
 
         t.section("recruits with equipment").run(() -> { p.getInventory().clearContent(); p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 10)); who = want(board, "man_at_arms"); refused = Market.recruit(p, board, who); })
@@ -139,7 +141,7 @@ final class HostTests {
          .check("with the same notices, so moving it brings no new people", () -> board != null && board.candidates().toString().equals(names), () -> board == null ? "no board" : board.candidates().size())
          .run(() -> { p.setGameMode(GameType.CREATIVE); p.gameMode.destroyBlock(at.offset(1, 0, 0)); p.setGameMode(GameType.SURVIVAL); p.getInventory().clearContent(); }).pause(2).check("in creative mode nothing drops", () -> parts(at) == 0 && dropped().isEmpty(), () -> parts(at) + " parts, " + dropped().size() + " items")
          .run(() -> { level.setBlockAndUpdate(at.offset(1, 1, 0), Blocks.STONE.defaultBlockState()); board = board(p, at, null); }).check("needs room for all of it", () -> board == null && parts(at) == 0, () -> parts(at))
-         .check("the recipe takes its materials from tags", () -> { var x = level.getRecipeManager().byKey(Bannerhost.id("recruitment_board")).orElseThrow(); return x.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.GOLD_INGOT))) && x.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.BIRCH_PLANKS))); }, () -> "")
+         .check("the recipe takes its materials from tags", () -> { var x = level.getRecipeManager().byKey(Bannerhost.id("recruitment_board")).orElseThrow().value(); return x.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.GOLD_INGOT))) && x.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.BIRCH_PLANKS))); }, () -> "")
          .run(() -> { at = nextSite(); p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0); for (int x = -3; x <= 4; x++) for (int z = -1; z <= 5; z++) for (int y = 0; y <= 3; y++) if (x == -3 || x == 4 || z == -1 || z == 5 || y == 3) level.setBlockAndUpdate(at.offset(x, y, z), Blocks.STONE.defaultBlockState());
               board = board(p, at, null); p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 5)); who = want(board, "militia"); refused = Market.recruit(p, board, who); })
          .check("in a closed room the recruit starts inside it", () -> refused == null && army(p).size() == 1 && army(p).get(0).distanceToSqr(Vec3.atCenterOf(at)) < 30 && army(p).get(0).getZ() < at.getZ() + 5, () -> refused + " " + army(p).size())
@@ -189,8 +191,8 @@ final class HostTests {
 
         // The client has no class of its own to look at, so the name must travel with the screen.
         t.section("screen data").run(() -> { at = nextSite(); leave(p); p = enter("Reader", 2); a = soldier(at, 0, 0, "t:red", "bannerhost:spearman", null, null);
-            var b = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()); SoldierMenu.describe(a, List.of(), b); a.setIntendedClass(MILITIA);
-            t.report(new SoldierMenu(1, p.getInventory(), b).className().equals(com.kuroneko87.bannerhost.military.SoldierClass.name(new net.minecraft.resources.ResourceLocation("bannerhost:spearman"))) && b.readableBytes() == 0, "the screen is told the class", ""); });
+            var b = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess(), net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE); SoldierMenu.describe(a, List.of(), b); a.setIntendedClass(MILITIA);
+            t.report(new SoldierMenu(1, p.getInventory(), b).className().equals(com.kuroneko87.bannerhost.military.SoldierClass.name(net.minecraft.resources.ResourceLocation.parse("bannerhost:spearman"))) && b.readableBytes() == 0, "the screen is told the class", ""); });
         t.section("data command").run(() -> { at = nextSite(); leave(p); p = enter("Tester", 2); a = soldier(at, 0, 0, "x", "bannerhost:militia", "minecraft:iron_sword", null); a.standing.faction = null; a.standing.owner = p.getUUID(); a.receive(item("minecraft:bread")); a.guardHere(); }).pause(3)
          .run(() -> server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "data merge entity @e[type=bannerhost:soldier,limit=1,sort=nearest] {Experience:100}")).pause(3)
          .check("experience can be set for testing, nothing else changes", () -> a.isAlive() && a.experience == 100 && p.getUUID().equals(a.standing.owner) && a.getMainHandItem().is(Items.IRON_SWORD) && a.pack.countItem(Items.BREAD) == 1 && a.order.kind() == Order.Kind.GUARD, () -> a.experience + ", " + a.standing.owner + ", " + a.getMainHandItem() + ", " + a.order);
@@ -243,11 +245,11 @@ final class HostTests {
          .pause(40).run(() -> ServerTests.tweak(Config.OWNER_EXPERIENCE, true)).pause(60).run(() -> { base = Config.OWNER_EXPERIENCE.get() ? 1 : 0; kill(); ServerTests.tweak(Config.OWNER_EXPERIENCE, false); }).check("unless the pack allows it", () -> p.totalExperience > 0, () -> p.totalExperience + " experience, setting was " + base);
 
         t.section("foreign bonuses").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, null);
-              a.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(UUID.randomUUID(), "dungeon_difficulty:dungeon", 5, AttributeModifier.Operation.MULTIPLY_BASE));
-              a.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(UUID.randomUUID(), "othermod:blessing", 4, AttributeModifier.Operation.ADDITION)); }).pause(110)
+              a.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(net.minecraft.resources.ResourceLocation.parse("dungeon_difficulty:dungeon"), 5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+              a.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(net.minecraft.resources.ResourceLocation.parse("othermod:blessing"), 4, AttributeModifier.Operation.ADD_VALUE)); }).pause(110)
          .check("difficulty bonuses are refused, others stay", () -> a.getMaxHealth() == 24, () -> a.getMaxHealth());
 
-        if (net.minecraftforge.fml.ModList.get().isLoaded("dungeon_difficulty")) t.section("real Dungeon Difficulty").run(() -> {
+        if (net.neoforged.fml.ModList.get().isLoaded("dungeon_difficulty")) t.section("real Dungeon Difficulty").run(() -> {
                 var nether = server.getLevel(net.minecraft.world.level.Level.NETHER); nether.setChunkForced(0, 0, true); nether.getChunk(0, 0);
                 for (int x = 5; x < 12; x++) for (int z = 5; z < 12; z++) { nether.setBlockAndUpdate(new BlockPos(x, 99, z), Blocks.STONE.defaultBlockState()); for (int y = 100; y < 104; y++) nether.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState()); }
                 a = Bannerhost.SOLDIER.get().create(nether); a.moveTo(8.5, 100, 8.5); a.setIntendedClass(MILITIA); a.standing.faction = "t:red"; nether.addFreshEntity(a);

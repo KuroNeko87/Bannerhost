@@ -14,11 +14,11 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.core.registries.BuiltInRegistries;
 import javax.annotation.Nullable;
 
 import java.util.HashMap;
@@ -56,7 +56,7 @@ public final class MonsterTargeting {
     private static boolean listed(List<? extends String> list, EntityType<?> t) {
         for (var s : list) {
             if (s.startsWith("#")) { var id = ResourceLocation.tryParse(s.substring(1)); if (id != null && t.is(TagKey.create(Registries.ENTITY_TYPE, id))) return true; }
-            else if (s.equals(String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(t)))) return true;
+            else if (s.equals(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(t)))) return true;
         }
         return false;
     }
@@ -81,7 +81,7 @@ public final class MonsterTargeting {
 
     /** Only the plain goal. A subclass has rules of its own that cannot be copied. The spider's rule is known: it hunts in the dark. */
     private static boolean huntsPlayers(Mob mob, NearestAttackableTargetGoal<?> g) {
-        Class<?> type = SoldierTargetGoal.read(g, "f_26048_", null);
+        Class<?> type = SoldierTargetGoal.read(g, "targetType", null);
         return type != null && Player.class.isAssignableFrom(type) && (g.getClass() == NearestAttackableTargetGoal.class || mob instanceof Spider);
     }
 

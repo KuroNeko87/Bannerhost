@@ -56,7 +56,7 @@ public final class SoldierScreen extends AbstractContainerScreen<SoldierMenu> {
         g.fill(x + 28, y + 17, x + 76, y + 89, 0xFF3A2F20);
         if (menu.soldier == null) return;
         SoldierRenderer.portrait = true;
-        try { InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 52, y + 84, 30, x + 52 - mx, y + 40 - my, menu.soldier); }
+        try { InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 28, y + 17, x + 76, y + 89, 30, 0.0625F, mx, my, menu.soldier); }
         finally { SoldierRenderer.portrait = false; }
     }
 
@@ -72,5 +72,5 @@ public final class SoldierScreen extends AbstractContainerScreen<SoldierMenu> {
         if (!menu.offers.isEmpty()) g.drawString(font, Component.translatable("bannerhost.screen.offers"), 180, 43, ink, false);
     }
 
-    @Override public void render(GuiGraphics g, int mx, int my, float partial) { renderBackground(g); super.render(g, mx, my, partial); renderTooltip(g, mx, my); }
+    @Override public void render(GuiGraphics g, int mx, int my, float partial) { super.render(g, mx, my, partial); renderTooltip(g, mx, my); }
 }

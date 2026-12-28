@@ -1,0 +1,32 @@
+{
+  "horn.rally": {
+    "subtitle": "subtitles.bannerhost.horn.rally",
+    "sounds": [
+      "bannerhost:horn/rally"
+    ]
+  },
+  "horn.follow": {
+    "subtitle": "subtitles.bannerhost.horn.follow",
+    "sounds": [
+      "bannerhost:horn/follow"
+    ]
+  },
+  "horn.hold": {
+    "subtitle": "subtitles.bannerhost.horn.hold",
+    "sounds": [
+      "bannerhost:horn/hold"
+    ]
+  },
+  "horn.go": {
+    "subtitle": "subtitles.bannerhost.horn.go",
+    "sounds": [
+      "bannerhost:horn/go"
+    ]
+  },
+  "horn.charge": {
+    "subtitle": "subtitles.bannerhost.horn.charge",
+    "sounds": [
+      "bannerhost:horn/charge"
+    ]
+  }
+}

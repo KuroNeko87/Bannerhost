@@ -19,8 +19,8 @@
     },
     "offhand": {
       "deny": [
-        "#forge:tools/shields",
-        "#forge:shields",
+        "#c:tools/shield",
+        "#c:shields",
         "minecraft:shield"
       ]
     }

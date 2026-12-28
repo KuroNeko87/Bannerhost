@@ -31,22 +31,20 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
 @Mod("bannerhost_tests")
-@Mod.EventBusSubscriber(modid = "bannerhost_tests")
+@net.neoforged.fml.common.EventBusSubscriber(modid = "bannerhost_tests")
 public final class ServerTests {
-    public ServerTests() { TestMonsters.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus()); }
+    public ServerTests(net.neoforged.bus.api.IEventBus bus) { TestMonsters.register(bus); }
 
     static MinecraftServer server;
     static ServerLevel level;
@@ -59,9 +57,9 @@ public final class ServerTests {
     record Hit(Entity by, LivingEntity to, float amount, long time, String type) {}
     static final List<Hit> HITS = new ArrayList<>();
 
-    @SubscribeEvent public static void onDamage(LivingDamageEvent e) {
-        if (!e.getEntity().level().isClientSide)
-            HITS.add(new Hit(e.getSource().getEntity(), e.getEntity(), e.getAmount(), e.getEntity().level().getGameTime(), e.getSource().getMsgId()));
+    @SubscribeEvent public static void onDamage(LivingDamageEvent.Post e) {
+        if (!e.getEntity().level().isClientSide && e.getNewDamage() > 0)
+            HITS.add(new Hit(e.getSource().getEntity(), e.getEntity(), e.getNewDamage(), e.getEntity().level().getGameTime(), e.getSource().getMsgId()));
     }
 
     @SubscribeEvent public static void started(ServerStartedEvent e) {
@@ -75,7 +73,7 @@ public final class ServerTests {
         server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         script = new Script();
         CompatManager.STATUS.forEach((k, v) -> script.print("MODULE " + k + ": " + v));
-        script.print("ENVIRONMENT Java " + System.getProperty("java.version") + ", Forge " + net.minecraftforge.versions.forge.ForgeVersion.getVersion() + ", " + net.minecraftforge.fml.ModList.get().size() + " mods, " + (server.isDedicatedServer() ? "dedicated server" : "client"));
+        script.print("ENVIRONMENT Java " + System.getProperty("java.version") + ", NeoForge " + net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion.getVersion() + ", " + net.neoforged.fml.ModList.get().size() + " mods, " + (server.isDedicatedServer() ? "dedicated server" : "client"));
         String mode = mode();
         switch (mode) {
             case "client" -> { ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
@@ -108,8 +106,8 @@ public final class ServerTests {
     }
 
     /** Changes a setting in memory only. Writing the file would let Forge's file watcher read it half written and restore the defaults. */
-    static <T> void tweak(net.minecraftforge.common.ForgeConfigSpec.ConfigValue<T> v, T to) {
-        try { var f = net.minecraftforge.common.ForgeConfigSpec.ConfigValue.class.getDeclaredField("cachedValue"); f.setAccessible(true); f.set(v, to); }
+    static <T> void tweak(net.neoforged.neoforge.common.ModConfigSpec.ConfigValue<T> v, T to) {
+        try { var f = net.neoforged.neoforge.common.ModConfigSpec.ConfigValue.class.getDeclaredField("cachedValue"); f.setAccessible(true); f.set(v, to); }
         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
@@ -137,9 +135,9 @@ public final class ServerTests {
         EpicTests.add(script);
     }
 
-    @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e) {
+    @SubscribeEvent public static void begin(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) { if (script != null && !over) Bench.begin(); }
+    @SubscribeEvent public static void tick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
         if (script == null || over) return;
-        if (e.phase == TickEvent.Phase.START) { Bench.begin(); return; }
         Bench.finish();
         if (mode().equals("scenes") || mode().endsWith("_rehearsal")) for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) r.run();
         // With hundreds of mods a new place takes a while until things live there. The clock of a test starts after that.
@@ -176,8 +174,8 @@ public final class ServerTests {
         return waiting = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, 0), 0);
     }
 
-    static ResourceLocation cls(String s) { return new ResourceLocation(s.contains(":") ? s : "bannerhost_tests:" + s); }
-    static ItemStack item(String id) { return id == null ? ItemStack.EMPTY : new ItemStack(Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(new ResourceLocation(id)))); }
+    static ResourceLocation cls(String s) { return ResourceLocation.parse(s.contains(":") ? s : "bannerhost_tests:" + s); }
+    static ItemStack item(String id) { return id == null ? ItemStack.EMPTY : new ItemStack(Objects.requireNonNull(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)))); }
 
     static Soldier soldier(BlockPos at, double dx, double dz, String faction, String type, String main, String off) {
         var s = Bannerhost.SOLDIER.get().create(level);
@@ -212,24 +210,17 @@ public final class ServerTests {
 
     static EmbeddedChannel channel;
     static ServerPlayer join(String name, BlockPos at) {
-        var p = new ServerPlayer(server, level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name), false);
+        var p = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
         var c = new Connection(PacketFlow.SERVERBOUND);
         channel = new EmbeddedChannel(c);
-        channel.attr(Connection.ATTRIBUTE_PROTOCOL).set(ConnectionProtocol.PLAY);
-        server.getPlayerList().placeNewPlayer(c, p);
+        // This client knows every mod's packets, like a real one with the same mods.
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(c);
+        server.getPlayerList().placeNewPlayer(c, p, cookie);
         p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
         p.teleportTo(level, at.getX(), at.getY(), at.getZ(), 0, 0);
         level.getChunkSource().move(p); // real clients cause this by moving
         return p;
-    }
-    /** Tells the server that this client has a mod's channel, as a real modded client does when it joins. */
-    static void announce(ServerPlayer p, String... names) {
-        try {
-            var list = net.minecraftforge.network.NetworkHooks.getChannelList(p.connection.connection);
-            var f = list.getClass().getDeclaredField("remoteLocations");
-            f.setAccessible(true);
-            f.set(list, Set.copyOf(Arrays.stream(names).map(ResourceLocation::new).toList()));
-        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
     /** Packets sent to the fake client, bundles opened. */
     static List<Object> sent() {
@@ -263,7 +254,7 @@ public final class ServerTests {
             int i = 0;
             for (var p : List.of("helmet", "chestplate", "leggings", "boots")) a.setItemSlot(List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET).get(i++), item("minecraft:iron_" + p));
         }).pause(3)
-          .check("iron sword gives a player's 6 attack, nothing added by class", () -> near(a.getAttributeValue(Attributes.ATTACK_DAMAGE), 6, 0.01) || a.getAttribute(Attributes.ATTACK_DAMAGE).getModifiers().stream().allMatch(x -> Arrays.stream(EquipmentSlot.values()).anyMatch(e -> a.getItemBySlot(e).getAttributeModifiers(e).get(Attributes.ATTACK_DAMAGE).stream().anyMatch(y -> y.getId().equals(x.getId())))),
+          .check("iron sword gives a player's 6 attack, nothing added by class", () -> near(a.getAttributeValue(Attributes.ATTACK_DAMAGE), 6, 0.01) || a.getAttribute(Attributes.ATTACK_DAMAGE).getModifiers().stream().allMatch(x -> Arrays.stream(EquipmentSlot.values()).anyMatch(e -> com.kuroneko87.bannerhost.combat.Wielding.modifiers(a.getItemBySlot(e), e).get(Attributes.ATTACK_DAMAGE).stream().anyMatch(y -> y.id().equals(x.id())))),
                   () -> a.getAttributeValue(Attributes.ATTACK_DAMAGE) + " from " + a.getAttribute(Attributes.ATTACK_DAMAGE).getModifiers())
           .check("attack speed 1.6 like a player", () -> near(a.getAttributeValue(Attributes.ATTACK_SPEED), 1.6, 0.01), () -> a.getAttributeValue(Attributes.ATTACK_SPEED))
           .check("full iron gives 15 armour", () -> a.getArmorValue() == 15, () -> a.getArmorValue())
@@ -278,7 +269,7 @@ public final class ServerTests {
           .check("weapon wears out", () -> a.getMainHandItem().getDamageValue() == hits(a, m).size(), () -> a.getMainHandItem().getDamageValue() + " durability for " + hits(a, m).size() + " hits")
           .check("swing rate follows attack speed", () -> { var h = hits(a, m); return near((h.get(h.size() - 1).time() - h.get(0).time()) / (double) (h.size() - 1), 20 / 1.6, 1.6); },
                   () -> { var h = hits(a, m); return (h.get(h.size() - 1).time() - h.get(0).time()) / (double) (h.size() - 1) + " ticks apart, player 12.5"; })
-          .run(() -> { HITS.clear(); a.getMainHandItem().enchant(Enchantments.SHARPNESS, 5); })
+          .run(() -> { HITS.clear(); a.getMainHandItem().enchant(level.registryAccess().holderOrThrow(Enchantments.SHARPNESS), 5); })
           .pause(60).check("Sharpness V adds 3", () -> near(hits(a, m).get(0).amount(), 9, 0.6) || CompatManager.has("weapon_profiles"), () -> hits(a, m).get(0).amount());
 
         script.section("standalone spear").run(() -> {
@@ -294,7 +285,7 @@ public final class ServerTests {
             a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, "minecraft:shield"); hold(a);
             m = dummy(at, 0, 5);
         }).until(100, () -> a.getTarget() != null).pause(10).check("raised between attacks", () -> a.isBlocking(), () -> "blocking " + a.isBlocking())
-          .run(() -> { var arrow = new Arrow(level, m); arrow.setPos(a.getX(), a.getEyeY() - 0.2, a.getZ() + 3); arrow.shoot(0, 0, -1, 2, 0); level.addFreshEntity(arrow); })
+          .run(() -> { var arrow = new Arrow(level, m, new ItemStack(Items.ARROW), null); arrow.setPos(a.getX(), a.getEyeY() - 0.2, a.getZ() + 3); arrow.shoot(0, 0, -1, 2, 0); level.addFreshEntity(arrow); })
           .pause(20).check("stops an arrow", () -> hits(null, a).isEmpty(), () -> "damage " + sum(hits(null, a)));
 
         script.section("allegiance").run(() -> {
@@ -318,7 +309,7 @@ public final class ServerTests {
           .check("an owner cannot hurt his own soldier", () -> hits(player, a).isEmpty(), () -> hits(player, a).size())
           .run(() -> { player.getInventory(); server.getPlayerList().remove(player);
               at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, null); b = soldier(at, 0, 3, "t:red", "bannerhost:militia", null, null); m = dummy(at, 0, 6); hold(a); hold(b);
-              var arrow = new Arrow(level, a); arrow.setPos(a.getX(), a.getEyeY() - 0.4, a.getZ() + 1); arrow.shoot(0, 0.02, 1, 2.5F, 0); level.addFreshEntity(arrow); })
+              var arrow = new Arrow(level, a, new ItemStack(Items.ARROW), null); arrow.setPos(a.getX(), a.getEyeY() - 0.4, a.getZ() + 1); arrow.shoot(0, 0.02, 1, 2.5F, 0); level.addFreshEntity(arrow); })
           .pause(20).check("an arrow passes an ally and hits the enemy behind", () -> hits(a, b).isEmpty() && hits(a, m).stream().anyMatch(h -> h.type().equals("arrow")), () -> hits(a, b).size() + " on ally, " + hits(a, m).size() + " on enemy")
           .run(() -> { at = nextSite(); m = dummy(at, 0, 4); m.setNoAi(false); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); a.setTarget(null); a.hurt(level.damageSources().mobAttack(m), 1); })
           .check("retaliates against a monster at once", () -> a.getTarget() == m, () -> a.getTarget());

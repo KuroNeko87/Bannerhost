@@ -127,5 +127,10 @@
   "bannerhost.formation.square": "Square",
   "bannerhost.formation.square.tip": "Fighters all around, archers and casters inside",
   "bannerhost.formation.loose": "Loose",
-  "bannerhost.formation.loose.tip": "A line with wide gaps, against explosions and arrows"
+  "bannerhost.formation.loose.tip": "A line with wide gaps, against explosions and arrows",
+  "subtitles.bannerhost.horn.rally": "Horn: rally",
+  "subtitles.bannerhost.horn.follow": "Horn: follow",
+  "subtitles.bannerhost.horn.hold": "Horn: hold position",
+  "subtitles.bannerhost.horn.go": "Horn: advance",
+  "subtitles.bannerhost.horn.charge": "Horn: charge"
 }

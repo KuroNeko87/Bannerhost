@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.host;
 
+import net.minecraft.world.phys.shapes.CollisionContext;
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.combat.Engagement;
 import com.kuroneko87.bannerhost.combat.WeaponProfiles;
@@ -134,10 +135,10 @@ final class Ranks {
         int reach = 1 + (int) Math.min(4, (Math.abs(spot.right()) + spot.back()) / 2);
         for (int i = 0; i <= reach * 2; i++) {
             var p = near.above(i % 2 == 0 ? -i / 2 : (i + 1) / 2);
-            if (!l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) || !l.getFluidState(p).isEmpty() || !l.noCollision(Bannerhost.SOLDIER.get().getAABB(x, p.getY(), z))) continue;
+            if (!l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) || !l.getFluidState(p).isEmpty() || !l.noCollision(Bannerhost.SOLDIER.get().getSpawnAABB(x, p.getY(), z))) continue;
             var at = new Vec3(x, p.getY(), z);
             var from = base.add(0, 1.6, 0); var to = at.add(0, 1.6, 0);
-            if (from.distanceToSqr(to) > 0.01 && l.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null)).getType() != HitResult.Type.MISS) return null;
+            if (from.distanceToSqr(to) > 0.01 && l.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() != HitResult.Type.MISS) return null;
             return at;
         }
         return null;

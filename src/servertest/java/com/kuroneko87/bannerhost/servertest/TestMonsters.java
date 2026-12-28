@@ -7,26 +7,26 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Stand-ins for monsters from other mods. Never sent to clients. */
 final class TestMonsters {
     private TestMonsters() {}
-    private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, "bannerhost_tests");
-    static final RegistryObject<EntityType<Plain>> PLAIN = TYPES.register("plain", () -> EntityType.Builder.of(Plain::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("plain"));
-    static final RegistryObject<EntityType<Special>> SPECIAL = TYPES.register("special", () -> EntityType.Builder.of(Special::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("special"));
-    static final RegistryObject<EntityType<Picky>> PICKY = TYPES.register("picky", () -> EntityType.Builder.of(Picky::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("picky"));
+    private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, "bannerhost_tests");
+    static final DeferredHolder<EntityType<?>, EntityType<Plain>> PLAIN = TYPES.register("plain", () -> EntityType.Builder.of(Plain::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("plain"));
+    static final DeferredHolder<EntityType<?>, EntityType<Special>> SPECIAL = TYPES.register("special", () -> EntityType.Builder.of(Special::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("special"));
+    static final DeferredHolder<EntityType<?>, EntityType<Picky>> PICKY = TYPES.register("picky", () -> EntityType.Builder.of(Picky::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("picky"));
 
     /** Hunts like Plain, but a tag says it blows itself up. */
-    static final RegistryObject<EntityType<Plain>> HISSER = TYPES.register("hisser", () -> EntityType.Builder.of(Plain::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("hisser"));
+    static final DeferredHolder<EntityType<?>, EntityType<Plain>> HISSER = TYPES.register("hisser", () -> EntityType.Builder.of(Plain::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(0).build("hisser"));
 
     /** A hostile creature of our own. Some mods replace everything that is a pillager when it appears. */
     static class Dummy extends Monster { Dummy(EntityType<? extends Dummy> t, Level l) { super(t, l); } }
-    static final RegistryObject<EntityType<Dummy>> DUMMY = TYPES.register("dummy", () -> EntityType.Builder.of(Dummy::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).canSpawnFarFromPlayer().build("dummy"));
+    static final DeferredHolder<EntityType<?>, EntityType<Dummy>> DUMMY = TYPES.register("dummy", () -> EntityType.Builder.of(Dummy::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).canSpawnFarFromPlayer().build("dummy"));
 
     /** The creature itself, or whatever another mod put in its place. */
     static Mob really(Mob m) {

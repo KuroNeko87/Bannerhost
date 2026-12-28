@@ -9,9 +9,9 @@ public final class TestedVersions {
     private TestedVersions() {}
 
     private static final Map<String, List<String>> TESTED = Map.of(
-            "spell_engine", List.of("1.10.10+1.20.1"),
-            "bettercombat", List.of("1.9.0+1.20.1"),
-            "bountiful", List.of("6.0.4+1.20.1"));
+            "spell_engine", List.of("1.10.9"),
+            "bettercombat", List.of("2.4.0+1.21.1"),
+            "bountiful", List.of("8.0.0-beta.2"));
 
     /** The installed version, or the one a test pretends to have. */
     public static String effective(String mod, String installed) { return System.getProperty("bannerhost.pretend." + mod, installed); }

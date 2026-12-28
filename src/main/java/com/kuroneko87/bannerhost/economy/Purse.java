@@ -46,7 +46,7 @@ public final class Purse {
         stack = stack.copy();
         for (var s : items) {
             if (stack.isEmpty()) return;
-            if (!s.isEmpty() && ItemStack.isSameItemSameTags(s, stack)) { int n = Math.min(stack.getCount(), s.getMaxStackSize() - s.getCount()); if (n > 0) { s.grow(n); stack.shrink(n); } }
+            if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, stack)) { int n = Math.min(stack.getCount(), s.getMaxStackSize() - s.getCount()); if (n > 0) { s.grow(n); stack.shrink(n); } }
         }
         for (int i = 0; i < 36 && !stack.isEmpty(); i++) if (items.get(i).isEmpty()) items.set(i, stack.split(stack.getMaxStackSize()));
         if (!stack.isEmpty()) surplus.add(stack);

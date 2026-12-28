@@ -73,6 +73,13 @@ final class SquadTests {
          .run(() -> { leave(p); }).pause(10).check("when the captain leaves the squad stands guard in formation", () -> first.stream().limit(9).allMatch(s -> s.order.kind() == Order.Kind.GUARD && s.order.equals(squad(1).order) && s.slot() != null), () -> first.get(0).order)
          .until(200, () -> lined(first.subList(0, 9))).check("all of it", () -> lined(first.subList(0, 9)), () -> offs(first.subList(0, 9)));
 
+        t.section("horn calls").run(() -> { at = nextSite(); p = enter("Herald", 0); go(level, at); look(0); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item("bannerhost:command_horn")); });
+        for (var c : com.kuroneko87.bannerhost.item.HornCall.values()) t.pause(12).run(() -> { sent(); switch (c) {
+                case FOLLOW -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "follow", x -> 1); case HOLD -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "guard", x -> 1); case CHARGE -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "attack", x -> 1);
+                case GO -> com.kuroneko87.bannerhost.item.CommandHornItem.goTo(p, at); case RALLY -> useOn(p, item("bannerhost:muster_banner"), at.below()); } heard = sent(); })
+            .check(c.name().toLowerCase(Locale.ROOT) + " has its own call", () -> calls().equals(List.of(c.sound.getId().toString())), SquadTests::calls);
+        t.run(() -> leave(p));
+
         t.section("holding the line").run(() -> { at = nextSite(); p = enter("Marshal", 0); go(level, at); look(0); first.clear(); for (int i = 0; i < 5; i++) first.add(mine(i - 2, -3, Order.FREE)); first.add(archer(0, -5)); }).pause(5)
          .run(() -> { Command.assign(p, 1); Command.hold(p, true); Command.go(p, at); }).until(200, () -> lined(first)).run(() -> { step(20, -10); foe = big(0, 10); }).pause(100)
          .check("swords stay in line while an enemy stands at a distance", () -> lined(first.subList(0, 5)) && first.subList(0, 5).stream().allMatch(s -> s.getTarget() == null), () -> offs(first))
@@ -103,6 +110,9 @@ final class SquadTests {
 
     static double min(List<Soldier> all) { return all.stream().mapToDouble(s -> p.getZ() - s.getZ()).min().orElse(0); }
     static double max(List<Soldier> all) { return all.stream().mapToDouble(s -> p.getZ() - s.getZ()).max().orElse(0); }
+
+    static List<Object> heard = List.of();
+    static List<String> calls() { return heard.stream().filter(x -> x instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket).map(x -> ((net.minecraft.network.protocol.game.ClientboundSoundPacket) x).getSound().value().getLocation().toString()).filter(x -> x.startsWith("bannerhost:")).toList(); }
 
     static String bad() {
         for (var f : Formation.values()) if (f != Formation.NONE) for (int a = 0; a <= 40; a++) for (int b = 0; b <= 20; b++) {

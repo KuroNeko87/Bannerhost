@@ -6,7 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 
@@ -19,6 +19,6 @@ public record Loadout(int schema, List<ResourceLocation> classes, List<ResourceL
             Cost.CODEC.listOf().fieldOf("costs").forGetter(Loadout::costs)).apply(i, Loadout::new));
 
     /** A set with an item from an absent mod is not offered at all, rather than sold incomplete. */
-    public boolean available() { return !costs.isEmpty() && items.stream().allMatch(ForgeRegistries.ITEMS::containsKey); }
-    public List<ItemStack> stacks() { return items.stream().map(id -> new ItemStack(ForgeRegistries.ITEMS.getValue(id))).toList(); }
+    public boolean available() { return !costs.isEmpty() && items.stream().allMatch(BuiltInRegistries.ITEM::containsKey); }
+    public List<ItemStack> stacks() { return items.stream().map(id -> new ItemStack(BuiltInRegistries.ITEM.get(id))).toList(); }
 }

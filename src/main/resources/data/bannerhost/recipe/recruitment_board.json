@@ -20,7 +20,7 @@
     }
   },
   "result": {
-    "item": "bannerhost:recruitment_board",
+    "id": "bannerhost:recruitment_board",
     "count": 1
   }
 }

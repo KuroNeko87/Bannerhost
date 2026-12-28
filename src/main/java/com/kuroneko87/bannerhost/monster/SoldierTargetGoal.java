@@ -10,7 +10,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Spider;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import javax.annotation.Nullable;
 
 import java.util.EnumSet;
@@ -28,17 +28,17 @@ public final class SoldierTargetGoal extends TargetGoal {
     private boolean broken;
 
     SoldierTargetGoal(Mob mob, @Nullable NearestAttackableTargetGoal<?> own) {
-        super(mob, own == null || read(own, "f_26136_", true), own != null && read(own, "f_26131_", false));
-        TargetingConditions same = own == null ? null : read(own, "f_26051_", null);
+        super(mob, own == null || read(own, "mustSee", true), own != null && read(own, "mustReach", false));
+        TargetingConditions same = own == null ? null : read(own, "targetConditions", null);
         conditions = same != null ? same : TargetingConditions.forCombat().range(getFollowDistance());
-        interval = own == null ? reducedTickDelay(10) : read(own, "f_26049_", reducedTickDelay(10));
+        interval = own == null ? reducedTickDelay(10) : read(own, "randomInterval", reducedTickDelay(10));
         setFlags(EnumSet.of(Flag.TARGET));
     }
 
     /** Reads a field of the monster's own goal by its SRG name. Failing that, the ordinary value is good enough. */
     static <T> T read(NearestAttackableTargetGoal<?> g, String field, @Nullable T otherwise) {
         try {
-            var owner = field.equals("f_26136_") || field.equals("f_26131_") ? TargetGoal.class : NearestAttackableTargetGoal.class;
+            var owner = field.equals("mustSee") || field.equals("mustReach") ? TargetGoal.class : NearestAttackableTargetGoal.class;
             var f = ObfuscationReflectionHelper.findField(owner, field);
             @SuppressWarnings("unchecked") T v = (T) f.get(g);
             return v;

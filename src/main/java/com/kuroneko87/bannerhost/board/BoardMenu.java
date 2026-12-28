@@ -6,7 +6,8 @@ import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.economy.Market;
 import com.kuroneko87.bannerhost.host.HostStore;
 import com.kuroneko87.bannerhost.military.RecruitmentPool;
-import net.minecraft.network.FriendlyByteBuf;
+import com.kuroneko87.bannerhost.net.Write;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -16,10 +17,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkHooks;
 import javax.annotation.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,15 +38,15 @@ public final class BoardMenu extends AbstractContainerMenu {
         var host = HostStore.get();
         if (host == null) return;
         var notices = Market.notices(p, b); int minutes = b.minutesLeft(), soldiers = (int) host.owned(p.getUUID()), limit = Config.MAX_SOLDIERS.get();
-        NetworkHooks.openScreen(p, new SimpleMenuProvider((id, inv, who) -> { var m = new BoardMenu(id, b, notices, minutes, soldiers, limit); m.ready = ready; return m; }, RecruitmentPool.title(b.pool())), x -> {
-            x.writeCollection(notices, (y, n) -> { y.writeUUID(n.id); y.writeUtf(n.name); y.writeVarInt(n.look); y.writeComponent(n.type); y.writeCollection(n.equipment, FriendlyByteBuf::writeItem); y.writeComponent(n.price); y.writeNullable(n.reason, FriendlyByteBuf::writeComponent); });
+        p.openMenu(new SimpleMenuProvider((id, inv, who) -> { var m = new BoardMenu(id, b, notices, minutes, soldiers, limit); m.ready = ready; return m; }, RecruitmentPool.title(b.pool())), x -> {
+            Write.list(x, notices, (y, n) -> { y.writeUUID(n.id); y.writeUtf(n.name); y.writeVarInt(n.look); Write.text(y, n.type); Write.list(y, n.equipment, Write::item); Write.text(y, n.price); Write.maybe(y, n.reason); });
             x.writeVarInt(minutes); x.writeVarInt(soldiers); x.writeVarInt(limit);
         });
     }
 
     /** Client side. */
-    public BoardMenu(int id, Inventory inv, FriendlyByteBuf b) {
-        this(id, null, b.readCollection(ArrayList::new, x -> new Notice(x.readUUID(), x.readUtf(), x.readVarInt(), x.readComponent(), x.readCollection(ArrayList::new, FriendlyByteBuf::readItem), x.readComponent(), x.readNullable(FriendlyByteBuf::readComponent))), b.readVarInt(), b.readVarInt(), b.readVarInt());
+    public BoardMenu(int id, Inventory inv, RegistryFriendlyByteBuf b) {
+        this(id, null, Write.list(b, x -> new Notice(x.readUUID(), x.readUtf(), x.readVarInt(), Write.text(x), Write.list(x, Write::item), Write.text(x), Write.maybe(x))), b.readVarInt(), b.readVarInt(), b.readVarInt());
     }
     private BoardMenu(int id, @Nullable RecruitmentBoard board, List<Notice> notices, int minutes, int soldiers, int limit) {
         super(Bannerhost.BOARD_MENU.get(), id);

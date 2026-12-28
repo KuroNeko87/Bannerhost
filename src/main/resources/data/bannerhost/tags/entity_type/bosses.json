@@ -5,7 +5,7 @@
     "minecraft:wither",
     "minecraft:warden",
     {
-      "id": "#forge:bosses",
+      "id": "#c:bosses",
       "required": false
     }
   ]

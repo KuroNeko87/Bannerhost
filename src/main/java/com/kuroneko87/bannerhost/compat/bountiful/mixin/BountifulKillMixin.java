@@ -2,7 +2,7 @@
 package com.kuroneko87.bannerhost.compat.bountiful.mixin;
 
 import com.kuroneko87.bannerhost.compat.bountiful.BountyCredit;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

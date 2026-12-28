@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.soldier;
 
+import com.kuroneko87.bannerhost.combat.Wielding;
+import com.kuroneko87.bannerhost.Bannerhost;
+import net.minecraft.server.level.ServerLevel;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.allegiance.Stance;
 import com.kuroneko87.bannerhost.allegiance.Standing;
@@ -40,8 +43,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import javax.annotation.Nullable;
 
 import java.util.*;
@@ -51,7 +53,7 @@ import java.util.*;
  * Deliberately not an OwnableEntity: other mods would then judge it as somebody's pet.
  */
 public class Soldier extends PathfinderMob {
-    private static final UUID CLASS_BONUS = UUID.fromString("b8f5d6a2-52a4-4f6f-8b2f-1a6f1b7a9c33");
+    private static final ResourceLocation CLASS_BONUS = Bannerhost.id("class_bonus");
 
     public UUID soldierId = UUID.randomUUID();
     /** While the soldier is loaded this is the roster's own object. */
@@ -90,17 +92,16 @@ public class Soldier extends PathfinderMob {
         super(type, level);
         for (var slot : EquipmentSlot.values()) setDropChance(slot, 2.0F); // always dropped, never damaged on drop
         setPersistenceRequired();
-        setMaxUpStep(1.0F);
     }
 
     /** Same bases as a player, so weapon and armour numbers mean the same thing on both. */
     public static AttributeSupplier.Builder attributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.ATTACK_DAMAGE, 1).add(Attributes.ATTACK_SPEED, 4).add(Attributes.FOLLOW_RANGE, 24)
-                .add(ForgeMod.ENTITY_REACH.get(), 3);
+                .add(Attributes.ENTITY_INTERACTION_RANGE, 3).add(Attributes.STEP_HEIGHT, 1);
     }
 
-    @Override protected void defineSynchedData() { super.defineSynchedData(); entityData.define(CAST, ""); entityData.define(LOOK, -1); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(CAST, ""); b.define(LOOK, -1); }
     public int look() { return Math.floorMod(entityData.get(LOOK), Names.LOOKS); }
     public void setLook(int look) { entityData.set(LOOK, look); }
     public String castInfo() { return entityData.get(CAST); }
@@ -128,14 +129,13 @@ public class Soldier extends PathfinderMob {
         activeClass = ClassRegistry.resolve(intendedClass);
         SoldierClass c = ClassRegistry.get(activeClass);
         float share = getHealth() / getMaxHealth();
-        for (var a : ForgeRegistries.ATTRIBUTES) {
+        for (var a : BuiltInRegistries.ATTRIBUTE.holders().toList()) {
             var i = getAttribute(a);
             if (i != null) i.removeModifier(CLASS_BONUS);
         }
         c.attributes().forEach((id, bonus) -> {
-            var a = ForgeRegistries.ATTRIBUTES.getValue(id);
-            var i = a == null ? null : getAttribute(a);
-            if (i != null) i.addTransientModifier(new AttributeModifier(CLASS_BONUS, "Class", bonus, AttributeModifier.Operation.ADDITION));
+            var i = BuiltInRegistries.ATTRIBUTE.getHolder(id).map(this::getAttribute).orElse(null);
+            if (i != null) i.addTransientModifier(new AttributeModifier(CLASS_BONUS, bonus, AttributeModifier.Operation.ADD_VALUE));
         });
         setHealth(getMaxHealth() * share);
         var list = new ArrayList<CombatAction>();
@@ -257,7 +257,7 @@ public class Soldier extends PathfinderMob {
     public long leaderSeen;
 
     /** Nobody walks into another dimension by accident. Followers are taken there by Travel. */
-    @Override public boolean canChangeDimensions() { return false; }
+    @Override public boolean canChangeDimensions(Level from, Level to) { return false; }
 
     /** A post in another dimension cannot be walked to, so the soldier stays where it is. */
     private boolean here() { return order.dimension() == null || order.dimension().equals(level().dimension().location().toString()); }
@@ -314,7 +314,7 @@ public class Soldier extends PathfinderMob {
             var x = pack.getItem(i);
             if (x.isEmpty()) continue;
             var slot = getEquipmentSlotForItem(x);
-            boolean weapon = !x.getAttributeModifiers(EquipmentSlot.MAINHAND).isEmpty();
+            boolean weapon = Wielding.isWeapon(x);
             // A second weapon goes into the other hand only for classes that have a rule for that hand.
             if (slot == EquipmentSlot.MAINHAND && weapon && !getMainHandItem().isEmpty() && c.equipment().containsKey("offhand")) slot = EquipmentSlot.OFFHAND;
             if (slot == EquipmentSlot.MAINHAND && !weapon && !(x.getItem() instanceof BowItem) || !getItemBySlot(slot).isEmpty() || !c.allows(slot, x)) continue;
@@ -339,17 +339,17 @@ public class Soldier extends PathfinderMob {
         var refused = Config.REFUSED_MODIFIERS.get();
         if (refused.isEmpty()) return;
         float share = getHealth() / getMaxHealth(); boolean any = false;
-        for (var a : ForgeRegistries.ATTRIBUTES) {
+        for (var a : BuiltInRegistries.ATTRIBUTE.holders().toList()) {
             var i = getAttribute(a);
             if (i == null) continue;
-            for (var m : List.copyOf(i.getModifiers())) if (refused.stream().anyMatch(m.getName()::startsWith)) { i.removeModifier(m); any = true; }
+            for (var m : List.copyOf(i.getModifiers())) if (refused.stream().anyMatch(m.id().toString()::startsWith)) { i.removeModifier(m); any = true; }
         }
         if (any) setHealth(getMaxHealth() * share);
     }
 
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean player) {
-        super.dropCustomDeathLoot(source, looting, player);
+    protected void dropCustomDeathLoot(ServerLevel l, DamageSource source, boolean player) {
+        super.dropCustomDeathLoot(l, source, player);
         for (var i : pack.removeAllItems()) spawnAtLocation(i);
     }
 
@@ -420,7 +420,7 @@ public class Soldier extends PathfinderMob {
         var st = new CompoundTag();
         standing.save(st);
         tag.put("Standing", st);
-        tag.put("Pack", pack.createTag());
+        tag.put("Pack", pack.createTag(registryAccess()));
         tag.put("Order", order.save());
         var bought = new ListTag();
         purchases.stream().skip(Math.max(0, purchases.size() - 16)).forEach(u -> bought.add(NbtUtils.createUUID(u)));
@@ -445,7 +445,7 @@ public class Soldier extends PathfinderMob {
             boolean any = false;
             for (int i = 0; i < list.size(); i++) {
                 var item = list.getCompound(i);
-                boolean unknown = item.contains("id") && !ForgeRegistries.ITEMS.containsKey(ResourceLocation.tryParse(item.getString("id")));
+                boolean unknown = item.contains("id") && !BuiltInRegistries.ITEM.containsKey(ResourceLocation.tryParse(item.getString("id")));
                 keep.add(unknown ? item.copy() : new CompoundTag());
                 any |= unknown;
             }
@@ -453,18 +453,18 @@ public class Soldier extends PathfinderMob {
         }
         super.readAdditionalSaveData(tag);
         if (tag.hasUUID("SoldierId")) soldierId = tag.getUUID("SoldierId");
-        if (tag.contains("Class")) intendedClass = new ResourceLocation(tag.getString("Class"));
+        if (tag.contains("Class")) intendedClass = ResourceLocation.parse(tag.getString("Class"));
         experience = tag.getInt("Experience");
         if (tag.contains("Look")) setLook(tag.getInt("Look"));
         standing.load(tag.getCompound("Standing"));
-        pack.fromTag(tag.getList("Pack", Tag.TAG_COMPOUND));
+        pack.fromTag(tag.getList("Pack", Tag.TAG_COMPOUND), registryAccess());
         order = Order.load(tag.getCompound("Order"));
         purchases.clear();
         for (var x : tag.getList("Purchases", Tag.TAG_INT_ARRAY)) purchases.add(NbtUtils.loadUUID(x));
         lost.clear();
         for (var x : tag.getList("LostGear", Tag.TAG_COMPOUND)) {
             var id = ResourceLocation.tryParse(((CompoundTag) x).getString("id"));
-            if (id != null && ForgeRegistries.ITEMS.containsKey(id)) pack.addItem(ItemStack.of((CompoundTag) x)); else lost.add((CompoundTag) x);
+            if (id != null && BuiltInRegistries.ITEM.containsKey(id)) pack.addItem(ItemStack.parseOptional(registryAccess(), (CompoundTag) x)); else lost.add((CompoundTag) x);
         }
         classGeneration = -1;
     }

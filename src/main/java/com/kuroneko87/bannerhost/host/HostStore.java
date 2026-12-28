@@ -75,7 +75,7 @@ public final class HostStore {
         for (var p : List.of(file, previous())) {
             if (!Files.exists(p)) continue;
             try {
-                load(NbtIo.readCompressed(p.toFile()));
+                load(NbtIo.readCompressed(p, net.minecraft.nbt.NbtAccounter.unlimitedHeap()));
                 if (p != file) Bannerhost.LOG.error("The host file was unreadable. The previous one is in use.");
                 return;
             } catch (IOException | RuntimeException e) {
@@ -109,7 +109,7 @@ public final class HostStore {
         try {
             Files.createDirectories(file.getParent());
             var next = file.resolveSibling("bannerhost.dat_new");
-            NbtIo.writeCompressed(t, next.toFile());
+            NbtIo.writeCompressed(t, next);
             if (Files.exists(file)) Files.copy(file, previous(), StandardCopyOption.REPLACE_EXISTING);
             try { Files.move(next, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
             catch (AtomicMoveNotSupportedException e) { Files.move(next, file, StandardCopyOption.REPLACE_EXISTING); }
@@ -192,10 +192,10 @@ public final class HostStore {
         if (t.kind == Transaction.Kind.RECRUIT || has == t.paid) return;
         Bannerhost.LOG.info("Repairing {} of {} after a crash, paid: {}", t.kind, s.getName().getString(), t.paid);
         if (t.kind == Transaction.Kind.PROMOTE) {
-            s.setIntendedClass(new ResourceLocation(t.detail.getString(t.paid ? "To" : "From")));
+            s.setIntendedClass(ResourceLocation.parse(t.detail.getString(t.paid ? "To" : "From")));
             s.experience = t.paid ? 0 : t.detail.getInt("Experience");
         } else for (var x : t.detail.getList("Items", Tag.TAG_COMPOUND)) {
-            var item = net.minecraft.world.item.ItemStack.of((CompoundTag) x);
+            var item = net.minecraft.world.item.ItemStack.parseOptional(server.registryAccess(), (CompoundTag) x);
             if (t.paid) s.receive(item); else s.surrender(item);
         }
         if (t.paid) s.purchases.add(t.id); else s.purchases.remove(t.id);
@@ -295,9 +295,9 @@ public final class HostStore {
         var host = server.getSingleplayerProfile();
         if (host != null && player.equals(host.getId())) tag = server.getWorldData().getLoadedPlayerTag();
         var f = server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player + ".dat");
-        if (tag == null && Files.exists(f)) try { tag = NbtIo.readCompressed(f.toFile()); } catch (IOException e) { Bannerhost.LOG.error("Cannot read {}", f, e); }
+        if (tag == null && Files.exists(f)) try { tag = NbtIo.readCompressed(f, net.minecraft.nbt.NbtAccounter.unlimitedHeap()); } catch (IOException e) { Bannerhost.LOG.error("Cannot read {}", f, e); }
         if (tag == null) return false;
-        for (var x : tag.getCompound("ForgeData").getCompound(Player.PERSISTED_NBT_TAG).getList(MARKS, Tag.TAG_INT_ARRAY)) if (NbtUtils.loadUUID(x).equals(purchase)) return true;
+        for (var x : tag.getCompound("NeoForgeData").getCompound(Player.PERSISTED_NBT_TAG).getList(MARKS, Tag.TAG_INT_ARRAY)) if (NbtUtils.loadUUID(x).equals(purchase)) return true;
         return false;
     }
 

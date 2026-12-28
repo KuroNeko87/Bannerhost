@@ -16,7 +16,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Constructor;
 import java.util.*;
@@ -65,8 +65,8 @@ final class PhaseOneTests {
          .check("without a safe place they stay behind, nobody is lost", () -> in(nether).isEmpty() && in(level).size() == 7 && in(level).stream().allMatch(s -> s.order.kind() == Order.Kind.GUARD), () -> in(nether).size() + " there, " + in(level).size() + " here")
          .run(() -> { go(level, at); floor(5, false); in(level).forEach(s -> s.command(Order.follow(p.getUUID()))); }).pause(60).run(() -> go(nether, there)).pause(8).run(() -> go(level, at)).pause(80)
          .check("a leader who turns back at once finds everyone", () -> in(level).size() == 7 && in(nether).isEmpty(), () -> in(level).size() + " here")
-         .run(() -> { a = in(level).get(0); a.guardHere(); at = nextSite(); level.setBlockAndUpdate(at, Blocks.OBSIDIAN.defaultBlockState()); a.handleInsidePortal(a.blockPosition()); }).pause(5)
-         .check("a guard cannot stray through a portal", () -> !a.canChangeDimensions() && a.level() == level, () -> a.level().dimension().location())
+         .run(() -> { a = in(level).get(0); a.guardHere(); at = nextSite(); level.setBlockAndUpdate(at, Blocks.OBSIDIAN.defaultBlockState()); a.setAsInsidePortal((net.minecraft.world.level.block.Portal) Blocks.NETHER_PORTAL, a.blockPosition()); }).pause(5)
+         .check("a guard cannot stray through a portal", () -> !a.canChangeDimensions(level, nether) && a.level() == level, () -> a.level().dimension().location())
          .run(() -> { in(level).forEach(Entity::discard); leave(p); });
     }
 
@@ -119,7 +119,7 @@ final class PhaseOneTests {
             for (var k : type.getDeclaredConstructors()) if (k.getParameterCount() > 0 && k.getParameterTypes()[0] == String.class && Arrays.stream(k.getParameterTypes()).noneMatch(q -> q.getName().contains("Marker"))) c = k;
             c.setAccessible(true); var args = new Object[c.getParameterCount()]; int strings = 0, ids = 0, ints = 0;
             for (int i = 0; i < args.length; i++) { var q = c.getParameterTypes()[i];
-                if (q == String.class) args[i] = new String[]{"zombies", "minecraft:zombie", null}[strings++]; else if (q == ResourceLocation.class) args[i] = ids++ == 0 ? new ResourceLocation("entity") : null;
+                if (q == String.class) args[i] = new String[]{"zombies", "minecraft:zombie", null}[strings++]; else if (q == ResourceLocation.class) args[i] = ids++ == 0 ? ResourceLocation.parse("entity") : null;
                 else if (q == int.class) args[i] = ints++ == 0 ? 10 : 0; else if (q == boolean.class) args[i] = false; else if (q.isEnum()) args[i] = q.getEnumConstants()[0];
                 else if (q.getSimpleName().equals("JsonObject")) args[i] = q.getConstructor(Map.class).newInstance(new HashMap<>()); }
             var data = Class.forName(B + "BountyData").getConstructor().newInstance();
@@ -130,7 +130,7 @@ final class PhaseOneTests {
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
     static int progress() {
-        try { for (var s : p.getInventory().items) if (!s.isEmpty() && net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem()).toString().equals("bountiful:bounty")) { var d = companion().getClass().getMethod("get", ItemStack.class).invoke(companion(), s); var e = ((List<?>) d.getClass().getMethod("getObjectives").invoke(d)).get(0); return (int) e.getClass().getMethod("getCurrent").invoke(e); } }
+        try { for (var s : p.getInventory().items) if (!s.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals("bountiful:bounty")) { var d = companion().getClass().getMethod("get", ItemStack.class).invoke(companion(), s); var e = ((List<?>) d.getClass().getMethod("getObjectives").invoke(d)).get(0); return (int) e.getClass().getMethod("getCurrent").invoke(e); } }
         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
         return -1;
     }

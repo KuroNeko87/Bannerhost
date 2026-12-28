@@ -16,8 +16,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.fml.ModList;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.*;
 
@@ -45,7 +45,7 @@ final class PackTests {
     static void monsters(Script t) {
         t.section("every monster").run(() -> { VERDICT.clear(); tried = 0; }).run(() -> {
             var types = new ArrayList<EntityType<?>>();
-            for (var e : ForgeRegistries.ENTITY_TYPES.getEntries()) {
+            for (var e : BuiltInRegistries.ENTITY_TYPE.entrySet()) {
                 if (OURS.contains(e.getKey().location().getNamespace())) continue;
                 try { var x = e.getValue().create(level); if (x instanceof Enemy && x instanceof Mob) types.add(e.getValue()); } catch (Throwable z) { VERDICT.computeIfAbsent("cannot be created here", k -> new ArrayList<>()).add(e.getKey().location().toString()); }
             }
@@ -56,7 +56,7 @@ final class PackTests {
                         double dx = (k % 3 - 1) * 32, dz = k / 3 * 32 - 16;
                         var man = soldier(at, dx, dz, "t:red", "bannerhost:militia", null, null); man.setNoAi(true); man.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); man.setHealth(1000);
                         try { var b = ((EntityType<? extends Mob>) some.get(k)).create(level); b.moveTo(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 6.5 + dz, 180, 0);
-                              b.finalizeSpawn(level, level.getCurrentDifficultyAt(b.blockPosition()), MobSpawnType.COMMAND, null, null); b.setPersistenceRequired(); level.addFreshEntity(b); PAIRS.add(new Pair(some.get(k), man, TestMonsters.really(b))); }
+                              b.finalizeSpawn(level, level.getCurrentDifficultyAt(b.blockPosition()), MobSpawnType.COMMAND, null); b.setPersistenceRequired(); level.addFreshEntity(b); PAIRS.add(new Pair(some.get(k), man, TestMonsters.really(b))); }
                         catch (Throwable z) { VERDICT.computeIfAbsent("cannot be spawned here", q -> new ArrayList<>()).add(EntityType.getKey(some.get(k)).toString()); }
                     } }).until(200, () -> PAIRS.stream().allMatch(x -> x.beast.getTarget() == x.man || x.beast.isRemoved()))
                     .run(() -> { for (var x : PAIRS) { tried++; boolean hunts = x.beast.getTarget() == x.man || !hits(x.beast, x.man).isEmpty();
@@ -74,7 +74,7 @@ final class PackTests {
         t.section("every weapon and armour").run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", null, null); a.setNoAi(true); WEAPONS.clear(); SUITS.clear(); }).pause(3).run(() -> {
             var bad = new ArrayList<String>(); var sources = new TreeMap<String, Integer>(); int armour = 0; var suits = new HashMap<String, EnumMap<EquipmentSlot, Item>>();
             double bare = a.getAttributeValue(Attributes.ATTACK_DAMAGE);
-            for (var e : ForgeRegistries.ITEMS.getEntries()) {
+            for (var e : BuiltInRegistries.ITEM.entrySet()) {
                 var id = e.getKey().location(); var i = e.getValue();
                 try {
                     var s = new ItemStack(i);
@@ -83,7 +83,7 @@ final class PackTests {
                         suits.computeIfAbsent(id.getNamespace() + ":" + System.identityHashCode(r.getMaterial()) + r.getClass().getName(), k -> new EnumMap<>(EquipmentSlot.class)).putIfAbsent(r.getEquipmentSlot(), i);
                         continue;
                     }
-                    var mods = s.getAttributeModifiers(EquipmentSlot.MAINHAND);
+                    var mods = com.kuroneko87.bannerhost.combat.Wielding.modifiers(s, EquipmentSlot.MAINHAND);
                     if (!mods.containsKey(Attributes.ATTACK_DAMAGE) && !(i instanceof ProjectileWeaponItem)) continue;
                     WEAPONS.add(i); a.setItemSlot(EquipmentSlot.MAINHAND, s);
                     var p = WeaponProfiles.of(a.getMainHandItem(), a); sources.merge(p.source(), 1, Integer::sum);
@@ -95,10 +95,10 @@ final class PackTests {
             t.report(bad.isEmpty(), "every weapon gives a usable profile and every armour can be put on", WEAPONS.size() + " weapons " + sources + ", " + armour + " pieces of armour from " + SUITS.keySet() + (bad.isEmpty() ? "" : ", problems " + bad.subList(0, Math.min(12, bad.size()))));
         }).pause(3).check("nothing stays behind when it is taken off", () -> a.getAttributeValue(Attributes.ATTACK_DAMAGE) == 1 && a.getArmorValue() == 0, () -> a.getAttributeValue(Attributes.ATTACK_DAMAGE) + " attack, " + a.getArmorValue() + " armour");
         t.section("weapons in use").run(() -> { // one of each kind strikes
-            var kinds = new LinkedHashMap<String, Item>(); for (var i : WEAPONS) if (!(i instanceof ProjectileWeaponItem)) kinds.putIfAbsent(ForgeRegistries.ITEMS.getKey(i).getNamespace() + " " + i.getClass().getSimpleName() + " " + WeaponProfiles.of(new ItemStack(i), a).range(), i);
+            var kinds = new LinkedHashMap<String, Item>(); for (var i : WEAPONS) if (!(i instanceof ProjectileWeaponItem)) kinds.putIfAbsent(BuiltInRegistries.ITEM.getKey(i).getNamespace() + " " + i.getClass().getSimpleName() + " " + WeaponProfiles.of(new ItemStack(i), a).range(), i);
             var list = new ArrayList<>(kinds.values()); var idle = new ArrayList<String>(); int[] struck = {0};
             for (int k = 0; k < list.size(); k += 20) { var some = list.subList(k, Math.min(list.size(), k + 20));
-                script.next(s -> s.run(() -> { at = nextSite(); MEN.clear(); for (int q = 0; q < some.size(); q++) { double dx = (q % 5 - 2) * 12, dz = (q / 5 - 2) * 12; var x = soldier(at, dx, dz, "t:red" + q, "bannerhost:militia", ForgeRegistries.ITEMS.getKey(some.get(q)).toString(), null); hold(x); var y = dummy(at, dx, dz + 1.8); MEN.put(x, y); } })
+                script.next(s -> s.run(() -> { at = nextSite(); MEN.clear(); for (int q = 0; q < some.size(); q++) { double dx = (q % 5 - 2) * 12, dz = (q / 5 - 2) * 12; var x = soldier(at, dx, dz, "t:red" + q, "bannerhost:militia", BuiltInRegistries.ITEM.getKey(some.get(q)).toString(), null); hold(x); var y = dummy(at, dx, dz + 1.8); MEN.put(x, y); } })
                     .until(160, () -> MEN.entrySet().stream().allMatch(e -> !hits(e.getKey(), e.getValue()).isEmpty())).run(() -> MEN.forEach((x, y) -> { if (hits(x, y).isEmpty()) idle.add(x.getMainHandItem().getItem() + (x.getTarget() == y ? " aims" : x.getTarget() == null ? " sees nothing" : " aims elsewhere") + " health " + x.getHealth() + " removed " + x.isRemoved() + " enemy " + y.isAlive() + " age " + x.tickCount); else struck[0]++; }))); }
             script.next(s -> s.pause(0)); LATE.clear(); LATE.add(() -> t.report(idle.size() <= list.size() / 50, "one of every kind of weapon strikes", struck[0] + " of " + list.size() + (idle.isEmpty() ? "" : ", not " + idle)));
         }).pause(1);

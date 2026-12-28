@@ -12,6 +12,7 @@
     }
   ],
   "result": {
-    "item": "bannerhost:muster_banner"
+    "id": "bannerhost:muster_banner",
+    "count": 1
   }
 }

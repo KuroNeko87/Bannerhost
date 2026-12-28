@@ -6,7 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 
@@ -19,6 +19,6 @@ public record Recruitment(int schema, ResourceLocation type, List<Cost> costs, L
             StrictField.of(ResourceLocation.CODEC.listOf(), "equipment", List.of()).forGetter(Recruitment::equipment)).apply(i, Recruitment::new));
 
     /** Not offered at all without the mods that the class or the equipment needs. */
-    public boolean available() { return ClassRegistry.available(type) && equipment.stream().allMatch(ForgeRegistries.ITEMS::containsKey); }
-    public List<ItemStack> stacks() { return equipment.stream().map(id -> new ItemStack(ForgeRegistries.ITEMS.getValue(id))).toList(); }
+    public boolean available() { return ClassRegistry.available(type) && equipment.stream().allMatch(BuiltInRegistries.ITEM::containsKey); }
+    public List<ItemStack> stacks() { return equipment.stream().map(id -> new ItemStack(BuiltInRegistries.ITEM.get(id))).toList(); }
 }

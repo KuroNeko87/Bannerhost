@@ -9,7 +9,8 @@ import com.kuroneko87.bannerhost.host.RosterEntry;
 import com.kuroneko87.bannerhost.military.ClassRegistry;
 import com.kuroneko87.bannerhost.military.SoldierClass;
 import com.kuroneko87.bannerhost.soldier.Soldier;
-import net.minecraft.network.FriendlyByteBuf;
+import com.kuroneko87.bannerhost.net.Write;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkHooks;
 import javax.annotation.Nullable;
 
 import java.util.ArrayList;
@@ -46,22 +46,22 @@ public final class SoldierMenu extends AbstractContainerMenu {
         if (s.viewer != null && s.viewer != p && s.viewer.containerMenu instanceof SoldierMenu m && m.soldier == s) { p.displayClientMessage(Component.translatable("bannerhost.refused.busy"), true); return; }
         var offers = Market.offers(p, s);
         s.viewer = p;
-        NetworkHooks.openScreen(p, new SimpleMenuProvider((id, inv, who) -> new SoldierMenu(id, inv, s, offers), s.getName()), b -> describe(s, offers, b));
+        p.openMenu(new SimpleMenuProvider((id, inv, who) -> new SoldierMenu(id, inv, s, offers), s.getName()), b -> describe(s, offers, b));
     }
 
     /** What the client cannot know by itself. That includes the class. */
-    public static void describe(Soldier s, List<Market.Offer> offers, FriendlyByteBuf b) {
+    public static void describe(Soldier s, List<Market.Offer> offers, RegistryFriendlyByteBuf b) {
         b.writeVarInt(s.getId());
-        b.writeCollection(offers, (x, o) -> { x.writeEnum(o.kind()); x.writeResourceLocation(o.id()); x.writeComponent(o.title()); x.writeComponent(o.price()); x.writeNullable(o.reason(), FriendlyByteBuf::writeComponent); });
-        b.writeComponent(SoldierClass.name(s.intendedClass()));
+        Write.list(b, offers, (x, o) -> { x.writeEnum(o.kind()); x.writeResourceLocation(o.id()); Write.text(x, o.title()); Write.text(x, o.price()); Write.maybe(x, o.reason()); });
+        Write.text(b, SoldierClass.name(s.intendedClass()));
     }
 
     /** Client side. */
-    public SoldierMenu(int id, Inventory inv, FriendlyByteBuf b) {
+    public SoldierMenu(int id, Inventory inv, RegistryFriendlyByteBuf b) {
         this(id, inv, inv.player.level().getEntity(b.readVarInt()) instanceof Soldier s ? s : null,
-                b.readCollection(ArrayList::new, x -> new Market.Offer(x.readEnum(Market.Kind.class), x.readResourceLocation(), x.readComponent(), x.readComponent(), x.readNullable(FriendlyByteBuf::readComponent))),
+                Write.list(b, x -> new Market.Offer(x.readEnum(Market.Kind.class), x.readResourceLocation(), Write.text(x), Write.text(x), Write.maybe(x))),
                 new SimpleContainer(OWN), new SimpleContainerData(7));
-        className = b.readComponent();
+        className = Write.text(b);
     }
     private SoldierMenu(int id, Inventory inv, Soldier s, List<Market.Offer> offers) { this(id, inv, s, offers, new Carried(s), new Numbers(s)); ((Numbers) data).menu = this; className = SoldierClass.name(s.intendedClass()); }
 
@@ -125,7 +125,7 @@ public final class SoldierMenu extends AbstractContainerMenu {
         var stack = slot.getItem(); var before = stack.copy();
         if (index < OWN) { if (!moveItemStackTo(stack, OWN, slots.size(), true)) return ItemStack.EMPTY; }
         else {
-            var fits = Mob.getEquipmentSlotForItem(stack);
+            var fits = soldier == null ? EquipmentSlot.MAINHAND : soldier.getEquipmentSlotForItem(stack);
             boolean moved = false;
             for (int i = 0; i < GEAR.length && !moved; i++) if (GEAR[i] == fits && !slots.get(i).hasItem() && slots.get(i).mayPlace(stack)) moved = moveItemStackTo(stack, i, i + 1, false);
             if (!moved && !moveItemStackTo(stack, GEAR.length, OWN, false)) return ItemStack.EMPTY;

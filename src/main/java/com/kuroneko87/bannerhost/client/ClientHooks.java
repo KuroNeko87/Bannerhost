@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.client;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.compat.CompatManager;
 import com.kuroneko87.bannerhost.net.Net;
@@ -11,21 +13,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.settings.IKeyConflictContext;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.IKeyConflictContext;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
 import javax.annotation.Nullable;
 
 import java.util.function.Supplier;
 
 /** Client only. The vanilla arm swing remains the fallback whenever no animator is present. */
-@Mod.EventBusSubscriber(modid = Bannerhost.ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Bannerhost.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class ClientHooks {
     private ClientHooks() {}
 
@@ -69,20 +71,20 @@ public final class ClientHooks {
     static final KeyMapping COMMAND = new KeyMapping("key.bannerhost.command", HORN, InputConstants.Type.KEYSYM, InputConstants.KEY_G, "itemGroup.bannerhost");
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e) { e.register(COMMAND); }
 
-    @Mod.EventBusSubscriber(modid = Bannerhost.ID, value = Dist.CLIENT)
+    @net.neoforged.fml.common.EventBusSubscriber(modid = Bannerhost.ID, value = Dist.CLIENT)
     public static final class InGame {
         private InGame() {}
-        @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e) { if (e.phase == TickEvent.Phase.END) while (COMMAND.consumeClick()) if (HORN.isActive()) Net.CHANNEL.sendToServer(new Net.OpenCommand()); }
+        @SubscribeEvent public static void tick(ClientTickEvent.Post e) { while (COMMAND.consumeClick()) if (HORN.isActive()) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.OpenCommand()); }
         @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut e) { MARKED.clear(); }
     }
 
     @SubscribeEvent
-    public static void setup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) { e.enqueueWork(() -> {
-        net.minecraft.client.gui.screens.MenuScreens.register(Bannerhost.SOLDIER_MENU.get(), SoldierScreen::new);
-        net.minecraft.client.gui.screens.MenuScreens.register(Bannerhost.COMMAND_MENU.get(), CommandScreen::new);
+    public static void screens(RegisterMenuScreensEvent e) {
+        e.register(Bannerhost.SOLDIER_MENU.get(), SoldierScreen::new);
+        e.register(Bannerhost.COMMAND_MENU.get(), CommandScreen::new);
+        e.register(Bannerhost.BOARD_MENU.get(), BoardScreen::new);
         Soldier.marked = s -> MARKED.contains(s.getId());
-        net.minecraft.client.gui.screens.MenuScreens.register(Bannerhost.BOARD_MENU.get(), BoardScreen::new);
-    }); }
+    }
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) { e.registerEntityRenderer(Bannerhost.SOLDIER.get(), SoldierRenderer::new); }

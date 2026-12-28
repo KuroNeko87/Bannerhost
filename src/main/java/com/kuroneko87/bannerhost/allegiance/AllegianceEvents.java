@@ -14,28 +14,27 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import javax.annotation.Nullable;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.event.entity.ProjectileImpactEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
 /** Safety net behind the individual combat paths, so a mod we never heard of still cannot cause friendly fire. */
-@Mod.EventBusSubscriber(modid = Bannerhost.ID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = Bannerhost.ID)
 public final class AllegianceEvents {
     private AllegianceEvents() {}
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onAttack(LivingAttackEvent e) {
+    public static void onAttack(LivingIncomingDamageEvent e) {
         var attacker = e.getSource().getEntity();
         if (attacker == null || e.getEntity().level().isClientSide || !Allegiance.concerns(attacker, e.getEntity())) return;
         // A player may always strike a neutral soldier on purpose. The soldier then remembers it.
@@ -44,7 +43,7 @@ public final class AllegianceEvents {
     }
 
     @SubscribeEvent
-    public static void onHurt(LivingHurtEvent e) {
+    public static void onHurt(LivingIncomingDamageEvent e) {
         if (e.getEntity().level().isClientSide) return;
         if (e.getEntity() instanceof Soldier s) {
             if (e.getSource().is(DamageTypeTags.IS_PROJECTILE)) e.setAmount(e.getAmount() * ClassRegistry.get(s.activeClass()).projectileDamage());
@@ -61,8 +60,8 @@ public final class AllegianceEvents {
 
     /** Damage that really landed on an enemy is what soldiers learn from. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onDamage(LivingDamageEvent e) {
-        if (e.getAmount() > 0 && Allegiance.principal(e.getSource().getEntity()) instanceof Soldier s && Allegiance.stance(s, e.getEntity()) == Stance.ENEMY)
+    public static void onDamage(LivingDamageEvent.Post e) {
+        if (e.getNewDamage() > 0 && Allegiance.principal(e.getSource().getEntity()) instanceof Soldier s && Allegiance.stance(s, e.getEntity()) == Stance.ENEMY)
             s.gainExperience(ClassRegistry.get(s.activeClass()).experiencePerHit());
     }
 
@@ -78,7 +77,7 @@ public final class AllegianceEvents {
         var p = owner(e.getSource());
         if (p == null || e.getEntity() instanceof Player) return;
         if (Config.PLAYER_LOOT.get()) e.getEntity().setLastHurtByPlayer(p);
-        if (Config.OWNER_EXPERIENCE.get() && e.getEntity() instanceof Mob m) p.giveExperiencePoints(m.getExperienceReward());
+        if (Config.OWNER_EXPERIENCE.get() && e.getEntity() instanceof Mob m) p.giveExperiencePoints(m.getExperienceReward(p.serverLevel(), p));
         if (Config.KILL_CREDIT.get()) { CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(p, e.getEntity(), e.getSource()); p.awardStat(Stats.ENTITY_KILLED.get(e.getEntity().getType())); }
     }
 
@@ -90,8 +89,8 @@ public final class AllegianceEvents {
 
     @SubscribeEvent
     public static void onTarget(LivingChangeTargetEvent e) {
-        if (e.getNewTarget() != null && Allegiance.concerns(e.getEntity(), e.getNewTarget())
-                && Allegiance.stance(e.getEntity(), e.getNewTarget()) == Stance.ALLY) e.setCanceled(true);
+        if (e.getNewAboutToBeSetTarget() != null && Allegiance.concerns(e.getEntity(), e.getNewAboutToBeSetTarget())
+                && Allegiance.stance(e.getEntity(), e.getNewAboutToBeSetTarget()) == Stance.ALLY) e.setCanceled(true);
     }
 
     /** Arrows and spell projectiles fly past allies instead of stopping in them. */

@@ -7,6 +7,10 @@ import com.kuroneko87.bannerhost.military.RecruitmentPool;
 import com.kuroneko87.bannerhost.soldier.Names;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -137,7 +141,7 @@ public final class RecruitmentBoard extends BlockEntity {
         for (int i = 0; i <= reach * 2; i++) {
             var p = near.above(i % 2 == 0 ? -i / 2 : (i + 1) / 2);
             if (l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) && l.getFluidState(p).isEmpty() && l.getFluidState(p.above()).isEmpty()
-                    && l.noCollision(Bannerhost.SOLDIER.get().getAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5))) return p;
+                    && l.noCollision(Bannerhost.SOLDIER.get().getSpawnAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5))) return p;
         }
         return null;
     }
@@ -145,8 +149,8 @@ public final class RecruitmentBoard extends BlockEntity {
     // ---- saving ----
 
     @Override
-    protected void saveAdditional(CompoundTag t) {
-        super.saveAdditional(t);
+    protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) {
+        super.saveAdditional(t, r);
         if (!pool.equals(RecruitmentPool.DEFAULT)) t.putString("Pool", pool.toString());
         if (since == NEVER) return; // never read: an untouched board leaves no trace in its item
         t.putLong("Since", since);
@@ -155,9 +159,20 @@ public final class RecruitmentBoard extends BlockEntity {
         t.put("Candidates", list);
     }
 
+    /** A board that is taken home keeps its people. An untouched one stays an ordinary item. */
     @Override
-    public void load(CompoundTag t) {
-        super.load(t);
+    protected void collectImplicitComponents(DataComponentMap.Builder b) {
+        super.collectImplicitComponents(b);
+        var t = new CompoundTag();
+        saveAdditional(t, level == null ? HolderLookup.Provider.create(java.util.stream.Stream.of()) : level.registryAccess());
+        if (t.isEmpty()) return;
+        addEntityType(t, getType());
+        b.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(t));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) {
+        super.loadAdditional(t, r);
         since = t.contains("Since") ? t.getLong("Since") : NEVER;
         var wanted = t.contains("Pool") ? ResourceLocation.tryParse(t.getString("Pool")) : null;
         pool = wanted == null || wanted.getPath().isEmpty() ? RecruitmentPool.DEFAULT : wanted;

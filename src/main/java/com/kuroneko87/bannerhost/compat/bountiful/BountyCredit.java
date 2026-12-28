@@ -5,7 +5,7 @@ import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 /** Which deaths Bountiful does not hear about. */
 public final class BountyCredit {

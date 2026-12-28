@@ -10,7 +10,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Slime;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.*;
 
@@ -89,7 +89,7 @@ final class MonsterTests {
 
         // Real modded monsters, when their mods are installed. Every hostile type is tried once.
         t.section("real modded monsters").run(() -> {
-            for (var e : ForgeRegistries.ENTITY_TYPES.getEntries()) {
+            for (var e : BuiltInRegistries.ENTITY_TYPE.entrySet()) {
                 var ns = e.getKey().location().getNamespace();
                 if (Set.of("minecraft", "bannerhost", "bannerhost_tests", "forge", "spell_engine").contains(ns)) continue;
                 Entity m; try { m = e.getValue().create(level); } catch (RuntimeException z) { continue; }

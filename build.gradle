@@ -1,11 +1,12 @@
 plugins {
-    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.152'
 }
 
 version = mod_version
 group = mod_group_id
 base { archivesName = "bannerhost-${minecraft_version}" }
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
     servertest {
@@ -14,52 +15,43 @@ sourceSets {
     }
 }
 
-minecraft {
-    mappings channel: 'official', version: minecraft_version
-    copyIdeResources = true
+neoForge {
+    version = neoforge_version
+    addModdingDependenciesTo sourceSets.servertest
+    mods {
+        bannerhost { sourceSet sourceSets.main }
+        bannerhost_tests { sourceSet sourceSets.servertest }
+    }
     runs {
         configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.console.level', 'info'
-            args '-mixin.config=bannerhost.spell_engine.mixins.json', '-mixin.config=bannerhost.bountiful.mixins.json'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            mods { bannerhost { source sourceSets.main } }
+            gameDirectory = file('run')
+            systemProperty 'forge.logging.console.level', 'info'
+            loadedMods = [mods.bannerhost]
         }
-        client {}
+        client { client() }
         server {
-            args '--nogui'
+            server()
+            programArgument '--nogui'
             // gradlew runServer -PserverTest : runs the regression suite and stops by itself
             if (project.hasProperty('serverTest')) {
-                workingDirectory project.file('run-servertest')
-                property 'bannerhost.test', project.findProperty('serverTest') ?: 'core'
-                mods { bannerhost_tests { source sourceSets.servertest } }
+                gameDirectory = file('run-servertest')
+                systemProperty 'bannerhost.test', project.findProperty('serverTest') ?: 'core'
+                loadedMods = [mods.bannerhost, mods.bannerhost_tests]
             }
         }
     }
 }
 
-repositories {
-    mavenCentral()
-    flatDir { dir 'libs' }
-}
+repositories { mavenCentral() }
+
+// Optional at run time. Only the compat packages may use them. Exact versions: docs/THIRD_PARTY.md
+def optional = ['spell_engine-neoforge-1.10.9+1.21.1', 'spell_power-neoforge-1.6.0+1.21.1', 'bettercombat-neoforge-2.4.0+1.21.1',
+                'player-animation-lib-forge-2.0.4+1.21.1', 'cloth-config-15.0.166-neoforge'].collect { "libs/${it}.jar" }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    // Optional at run time. Only the compat packages may use them.
-    compileOnly fg.deobf('blank:spell_engine-forge:1.10.10+1.20.1')
-    compileOnly fg.deobf('blank:spell_power-forge:1.6.1+1.20.1')
-    compileOnly fg.deobf('blank:bettercombat-forge:1.9.0+1.20.1')
-    compileOnly fg.deobf('blank:player-animation-lib-forge:1.0.2-rc1+1.20')
-    compileOnly fg.deobf("blank:cloth-config:${cloth_version}-forge")
+    compileOnly files(optional)
     // -PwithMods puts the same jars into the development game. The standalone suite must run without them.
-    if (project.hasProperty('withMods')) {
-        runtimeOnly fg.deobf('blank:spell_engine-forge:1.10.10+1.20.1')
-        runtimeOnly fg.deobf('blank:spell_power-forge:1.6.1+1.20.1')
-        runtimeOnly fg.deobf('blank:bettercombat-forge:1.9.0+1.20.1')
-        runtimeOnly fg.deobf('blank:player-animation-lib-forge:1.0.2-rc1+1.20')
-        runtimeOnly fg.deobf("blank:cloth-config:${cloth_version}-forge")
-    }
+    if (project.hasProperty('withMods')) runtimeOnly files(optional)
 }
 
 tasks.withType(AbstractArchiveTask).configureEach {
@@ -69,8 +61,12 @@ tasks.withType(AbstractArchiveTask).configureEach {
 
 tasks.named('jar', Jar).configure {
     from 'LICENSE', 'NOTICE'
-    manifest { attributes('MixinConfigs': 'bannerhost.spell_engine.mixins.json,bannerhost.bountiful.mixins.json', 'Implementation-Version': project.version) }
-    finalizedBy 'reobfJar'
+    manifest { attributes('Implementation-Version': project.version) }
+}
+// The regression suite as a mod of its own, for test instances only
+tasks.register('testJar', Jar) {
+    archiveClassifier = 'tests'
+    from sourceSets.servertest.output
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

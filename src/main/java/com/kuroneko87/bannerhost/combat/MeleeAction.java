@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.combat;
 
+import com.kuroneko87.bannerhost.Bannerhost;
+import net.minecraft.resources.ResourceLocation;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.net.Net;
@@ -22,7 +24,7 @@ import java.util.UUID;
 
 /** Wind-up, hit, recovery. Everything is decided on the server; clients only receive "play this swing". */
 public final class MeleeAction implements CombatAction {
-    private static final UUID SWING = UUID.fromString("6d2f9e0a-3a0b-4b58-8a53-0b0e5d8f7a01");
+    private static final ResourceLocation SWING = Bannerhost.id("swing");
 
     /** The last swing, kept for tests and debugging. */
     public record Report(String source, String animation, int interval, int windup, boolean offhand, List<LivingEntity> hit) {}
@@ -98,15 +100,15 @@ public final class MeleeAction implements CombatAction {
         double spread = single ? 1 : 1 - 0.5 / 4 * Math.min(4, Math.max(0, targets.size() - 1));
         withHand(s, () -> {
             var attack = s.getAttribute(Attributes.ATTACK_DAMAGE);
-            attack.addTransientModifier(new AttributeModifier(SWING, "Swing", swing.damage() * spread - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            attack.addTransientModifier(new AttributeModifier(SWING, swing.damage() * spread - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             try {
                 for (var e : targets) {
                     boolean ignore = switch (Config.IMMUNITY.get()) { case FOLLOW_WEAPON_MOD -> profile.ignoreInvulnerability(); case VANILLA -> false; case IGNORE -> true; };
                     if (ignore) e.invulnerableTime = 0;
                     ItemStack weapon = s.getMainHandItem();
-                    // doHurtTarget covers damage enchantments, knockback and fire aspect.
+                    // doHurtTarget covers everything enchantments do.
                     // hurtEnemy adds what mobs normally skip: durability and weapon traits.
-                    if (s.doHurtTarget(e) && !weapon.isEmpty()) weapon.getItem().hurtEnemy(weapon, e, s);
+                    if (s.doHurtTarget(e) && !weapon.isEmpty() && weapon.getItem().hurtEnemy(weapon, e, s)) weapon.getItem().postHurtEnemy(weapon, e, s);
                 }
             } finally { attack.removeModifier(SWING); }
             return null;
@@ -120,13 +122,13 @@ public final class MeleeAction implements CombatAction {
         ItemStack main = s.getMainHandItem(), off = s.getOffhandItem();
         var slot = net.minecraft.world.entity.EquipmentSlot.MAINHAND;
         var map = s.getAttributes();
-        map.removeAttributeModifiers(main.getAttributeModifiers(slot));
-        map.addTransientAttributeModifiers(off.getAttributeModifiers(slot));
+        map.removeAttributeModifiers(Wielding.modifiers(main, slot));
+        map.addTransientAttributeModifiers(Wielding.modifiers(off, slot));
         s.swapHandsSilently(off, main);
         try { return body.get(); }
         finally {
-            map.removeAttributeModifiers(off.getAttributeModifiers(slot));
-            map.addTransientAttributeModifiers(main.getAttributeModifiers(slot));
+            map.removeAttributeModifiers(Wielding.modifiers(off, slot));
+            map.addTransientAttributeModifiers(Wielding.modifiers(main, slot));
             // The off-hand weapon may have broken during the swing.
             s.swapHandsSilently(main, s.getMainHandItem());
         }

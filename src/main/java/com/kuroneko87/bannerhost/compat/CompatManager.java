@@ -2,7 +2,7 @@
 package com.kuroneko87.bannerhost.compat;
 
 import com.kuroneko87.bannerhost.Bannerhost;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 import javax.annotation.Nullable;
 
 import java.util.*;

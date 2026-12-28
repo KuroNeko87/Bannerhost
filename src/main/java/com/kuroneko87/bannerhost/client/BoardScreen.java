@@ -73,7 +73,6 @@ public final class BoardScreen extends AbstractContainerScreen<BoardMenu> {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
-        renderBackground(g);
         super.render(g, mx, my, partial);
         for (int i = 0; i < menu.notices.size(); i++) {
             int a = leftPos + x(i), b = topPos + y(i);

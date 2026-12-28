@@ -17,7 +17,7 @@
     }
   },
   "result": {
-    "item": "bannerhost:command_horn",
+    "id": "bannerhost:command_horn",
     "count": 1
   }
 }

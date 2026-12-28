@@ -10,10 +10,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
 import javax.annotation.Nullable;
 
 import java.util.*;
@@ -22,7 +22,7 @@ import java.util.*;
  * Loads classes and swaps them in as one step. A broken file keeps its previous good version. If the result
  * would be unusable, the whole previous set stays.
  */
-@Mod.EventBusSubscriber(modid = Bannerhost.ID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = Bannerhost.ID)
 public final class ClassRegistry extends SimpleJsonResourceReloadListener {
     public static final ResourceLocation DEFAULT = Bannerhost.id("militia");
     private static final SoldierClass BUILT_IN = new SoldierClass(1, List.of(), List.of(), Optional.empty(), Map.of(), List.of(), "free", 1, Map.of(), 3, 1F);

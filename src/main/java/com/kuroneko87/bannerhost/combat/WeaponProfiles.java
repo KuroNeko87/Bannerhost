@@ -3,7 +3,7 @@ package com.kuroneko87.bannerhost.combat;
 
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.ForgeMod;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import javax.annotation.Nullable;
 
 import java.util.List;
@@ -25,6 +25,6 @@ public final class WeaponProfiles {
             var p = source.find(stack);
             if (p != null) return p;
         }
-        return new WeaponProfile("native", soldier.getAttributeValue(ForgeMod.ENTITY_REACH.get()), false, null, NATIVE, false, 5);
+        return new WeaponProfile("native", soldier.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE), false, null, NATIVE, false, 5);
     }
 }

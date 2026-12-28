@@ -13,7 +13,6 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkHooks;
 import javax.annotation.Nullable;
 
 /** All squads of one player at a glance. The client presses numbered buttons, the server decides what they mean. */
@@ -29,7 +28,7 @@ public final class CommandMenu extends AbstractContainerMenu {
 
     public static void open(ServerPlayer p) {
         if (!Command.holdsHorn(p) || !p.isAlive() || p.isSpectator() || HostStore.get() == null || p.containerMenu instanceof CommandMenu) return;
-        NetworkHooks.openScreen(p, new SimpleMenuProvider((id, inv, who) -> new CommandMenu(id, new Numbers(p), p), Component.translatable("bannerhost.command_screen")));
+        p.openMenu(new SimpleMenuProvider((id, inv, who) -> new CommandMenu(id, new Numbers(p), p), Component.translatable("bannerhost.command_screen")));
     }
 
     /** Client side. */

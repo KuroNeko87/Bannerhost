@@ -3,6 +3,7 @@ package com.kuroneko87.bannerhost.economy;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -11,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.*;
 
@@ -22,14 +23,14 @@ public interface Cost {
     boolean take(Purse purse);
     Component describe();
 
-    Map<String, Codec<? extends Cost>> TYPES = new HashMap<>(Map.of("items", Items.CODEC, "coins", Coins.CODEC, "levels", Levels.CODEC));
+    Map<String, MapCodec<? extends Cost>> TYPES = new HashMap<>(Map.of("items", Items.CODEC, "coins", Coins.CODEC, "levels", Levels.CODEC));
 
     Codec<Cost> CODEC = Codec.STRING.partialDispatch("type", c -> DataResult.success(c.type()),
             t -> TYPES.containsKey(t) ? DataResult.success(TYPES.get(t)) : DataResult.error(() -> "unknown cost type '" + t + "'"));
 
     /** Any mix of matching items. "#" starts a tag. */
     record Items(String item, int count) implements Cost {
-        static final Codec<Items> CODEC = RecordCodecBuilder.create(i -> i.group(
+        static final MapCodec<Items> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.STRING.fieldOf("item").forGetter(Items::item), Codec.intRange(1, 6400).fieldOf("count").forGetter(Items::count)).apply(i, Items::new));
         @Override public String type() { return "items"; }
         @Override public boolean take(Purse p) { return p.take(s -> ItemMatch.test(item, s), count); }
@@ -38,14 +39,14 @@ public interface Cost {
 
     /** Coins of different value. Pays with the smallest first and gives change. */
     record Coins(int price, Map<ResourceLocation, Integer> values) implements Cost {
-        static final Codec<Coins> CODEC = RecordCodecBuilder.create(i -> i.group(
+        static final MapCodec<Coins> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.intRange(1, 1_000_000).fieldOf("price").forGetter(Coins::price),
                 Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(1, 1_000_000)).fieldOf("values").forGetter(Coins::values)).apply(i, Coins::new));
         @Override public String type() { return "coins"; }
 
         private List<Map.Entry<Item, Integer>> known() {
-            return values.entrySet().stream().filter(e -> ForgeRegistries.ITEMS.containsKey(e.getKey()))
-                    .map(e -> Map.entry(ForgeRegistries.ITEMS.getValue(e.getKey()), e.getValue())).sorted(Map.Entry.comparingByValue()).toList();
+            return values.entrySet().stream().filter(e -> BuiltInRegistries.ITEM.containsKey(e.getKey()))
+                    .map(e -> Map.entry(BuiltInRegistries.ITEM.get(e.getKey()), e.getValue())).sorted(Map.Entry.comparingByValue()).toList();
         }
 
         @Override
@@ -84,7 +85,7 @@ public interface Cost {
     }
 
     record Levels(int levels) implements Cost {
-        static final Codec<Levels> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.intRange(1, 1000).fieldOf("levels").forGetter(Levels::levels)).apply(i, Levels::new));
+        static final MapCodec<Levels> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(Codec.intRange(1, 1000).fieldOf("levels").forGetter(Levels::levels)).apply(i, Levels::new));
         @Override public String type() { return "levels"; }
         @Override public boolean take(Purse p) { if (p.levels < levels) return false; p.levels -= levels; return true; }
         @Override public Component describe() { return Component.translatable("bannerhost.cost.levels", levels); }
@@ -96,14 +97,14 @@ public interface Cost {
         public static boolean test(String what, ItemStack s) {
             if (s.isEmpty()) return false;
             if (what.startsWith("#")) { var id = ResourceLocation.tryParse(what.substring(1)); return id != null && s.is(TagKey.create(Registries.ITEM, id)); }
-            var key = ForgeRegistries.ITEMS.getKey(s.getItem());
+            var key = BuiltInRegistries.ITEM.getKey(s.getItem());
             return key != null && key.toString().equals(what);
         }
         public static Component name(String what) {
             var id = ResourceLocation.tryParse(what.startsWith("#") ? what.substring(1) : what);
             if (id == null) return Component.literal(what);
             if (what.startsWith("#")) return Component.translatableWithFallback("tag.item." + id.getNamespace() + "." + id.getPath().replace('/', '.'), id.getPath().replace('_', ' ').replace('/', ' '));
-            var item = ForgeRegistries.ITEMS.getValue(id);
+            var item = BuiltInRegistries.ITEM.get(id);
             return item == null ? Component.literal(what) : item.getDescription();
         }
     }

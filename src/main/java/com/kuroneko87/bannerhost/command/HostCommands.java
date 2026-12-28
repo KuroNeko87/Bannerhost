@@ -15,9 +15,9 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -25,7 +25,7 @@ import java.util.function.BiConsumer;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
-@Mod.EventBusSubscriber(modid = Bannerhost.ID)
+@net.neoforged.fml.common.EventBusSubscriber(modid = Bannerhost.ID)
 public final class HostCommands {
     private HostCommands() {}
 
@@ -59,7 +59,7 @@ public final class HostCommands {
     private static int list(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var all = mine(c.getSource().getPlayerOrException());
         say(c, "count", all.size());
-        for (var e : all.subList(0, Math.min(20, all.size()))) say(c, "entry", e.name, SoldierClass.name(new ResourceLocation(e.type)), Math.round(e.health), Math.round(e.maxHealth), e.experience,
+        for (var e : all.subList(0, Math.min(20, all.size()))) say(c, "entry", e.name, SoldierClass.name(ResourceLocation.parse(e.type)), Math.round(e.health), Math.round(e.maxHealth), e.experience,
                 Component.translatable("bannerhost.state." + e.state.name().toLowerCase(Locale.ROOT)), e.pos.toShortString());
         return all.size();
     }

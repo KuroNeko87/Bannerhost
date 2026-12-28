@@ -154,7 +154,7 @@ public final class Market {
         var x = JsonRegistry.LOADOUTS.values().get(id);
         return buy(p, x.costs(), tx -> {
             var d = new CompoundTag(); var list = new ListTag();
-            for (var i : x.stacks()) { list.add(i.save(new CompoundTag())); s.receive(i); }
+            for (var i : x.stacks()) { list.add(i.save(s.registryAccess())); s.receive(i); }
             s.equipFromPack();
             d.put("Items", list);
             s.purchases.add(tx);

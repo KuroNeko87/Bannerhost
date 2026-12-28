@@ -14,14 +14,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.ITeleporter;
 import javax.annotation.Nullable;
 
 import java.util.*;
-import java.util.function.Function;
 
 /**
  * Followers go with their leader into another dimension, however he got there. Whoever was close to him when he
@@ -100,10 +98,7 @@ public final class Travel {
         s.controller.stop(true);
         var from = s.level().dimension().location().toString();
         // Minecraft builds the soldier anew on the other side from his complete saved data and removes the old one in the same call.
-        var e = s.changeDimension(to, new ITeleporter() {
-            @Override public PortalInfo getPortalInfo(Entity x, ServerLevel l, Function<ServerLevel, PortalInfo> usual) { return new PortalInfo(Vec3.atBottomCenterOf(at), Vec3.ZERO, yaw, 0); }
-            @Override public boolean isVanilla() { return false; }
-        });
+        var e = s.changeDimension(new DimensionTransition(to, Vec3.atBottomCenterOf(at), Vec3.ZERO, yaw, 0, DimensionTransition.DO_NOTHING));
         if (!(e instanceof Soldier there)) return false; // another mod forbade it
         there.setPortalCooldown(200);
         there.leaderSeen = to.getServer().getTickCount(); there.leaderPos = there.position();
@@ -132,7 +127,7 @@ public final class Travel {
         for (int up : new int[]{0, 1, -1, 2, -2}) {
             var p = near.above(up);
             if (!l.isPositionEntityTicking(p) || !l.getWorldBorder().isWithinBounds(p) || p.getY() <= l.getMinBuildHeight()) continue;
-            if (l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) && l.noCollision(Bannerhost.SOLDIER.get().getAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5)) && calm(l, p)) return p;
+            if (l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) && l.noCollision(Bannerhost.SOLDIER.get().getSpawnAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5)) && calm(l, p)) return p;
         }
         return null;
     }

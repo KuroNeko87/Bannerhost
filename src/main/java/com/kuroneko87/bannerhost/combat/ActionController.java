@@ -4,7 +4,7 @@ package com.kuroneko87.bannerhost.combat;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbilities;
 import javax.annotation.Nullable;
 
 import java.util.ArrayList;
@@ -75,7 +75,7 @@ public final class ActionController {
 
     private void raiseShield() {
         var off = soldier.getOffhandItem();
-        if (soldier.isUsingItem() || !off.canPerformAction(ToolActions.SHIELD_BLOCK)) return;
+        if (soldier.isUsingItem() || !off.canPerformAction(ItemAbilities.SHIELD_BLOCK)) return;
         if (WeaponProfiles.of(soldier.getMainHandItem(), soldier).twoHanded()) return;
         soldier.startUsingItem(InteractionHand.OFF_HAND);
     }

@@ -4,6 +4,7 @@ package com.kuroneko87.bannerhost.combat;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -32,12 +33,13 @@ public final class BowAction implements CombatAction {
         MeleeAction.face(s, enemy);
         if (++age < 20) return true;
         ItemStack bow = s.getMainHandItem();
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(s, new ItemStack(Items.ARROW), 1);
-        if (bow.getItem() instanceof BowItem b) arrow = b.customArrow(arrow);
+        var ammo = new ItemStack(Items.ARROW);
+        AbstractArrow arrow = ProjectileUtil.getMobArrow(s, ammo, 1, bow);
+        if (bow.getItem() instanceof BowItem b) arrow = b.customArrow(arrow, ammo, bow);
         double dx = enemy.getX() - s.getX(), dz = enemy.getZ() - s.getZ(), dy = enemy.getY(0.33) - arrow.getY();
         arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2, dz, 1.6F, 2);
         s.level().addFreshEntity(arrow);
-        bow.hurtAndBreak(1, s, x -> x.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+        bow.hurtAndBreak(1, s, EquipmentSlot.MAINHAND);
         return false;
     }
 
