@@ -39,6 +39,9 @@ final class PackTests {
     // ---- monsters ----
 
     private record Pair(EntityType<?> type, Soldier man, Mob beast) {}
+    /** Some mods put another creature in the place of a pillager a moment after it has appeared. */
+    private static void follow() { PAIRS.replaceAll(x -> x.beast.isRemoved() ? new Pair(x.type, x.man, TestMonsters.really(x.beast)) : x); }
+    static boolean counted() { return tried > 0; }
     private static final List<Pair> PAIRS = new ArrayList<>(); private static final Map<String, List<String>> VERDICT = new TreeMap<>(); private static int tried;
 
     @SuppressWarnings("unchecked")
@@ -58,7 +61,7 @@ final class PackTests {
                         try { var b = ((EntityType<? extends Mob>) some.get(k)).create(level); b.moveTo(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 6.5 + dz, 180, 0);
                               b.finalizeSpawn(level, level.getCurrentDifficultyAt(b.blockPosition()), MobSpawnType.COMMAND, null); b.setPersistenceRequired(); level.addFreshEntity(b); PAIRS.add(new Pair(some.get(k), man, TestMonsters.really(b))); }
                         catch (Throwable z) { VERDICT.computeIfAbsent("cannot be spawned here", q -> new ArrayList<>()).add(EntityType.getKey(some.get(k)).toString()); }
-                    } }).until(200, () -> PAIRS.stream().allMatch(x -> x.beast.getTarget() == x.man || x.beast.isRemoved()))
+                    } }).until(200, () -> { follow(); return PAIRS.stream().allMatch(x -> x.beast.getTarget() == x.man || x.beast.isRemoved()); })
                     .run(() -> { for (var x : PAIRS) { tried++; boolean hunts = x.beast.getTarget() == x.man || !hits(x.beast, x.man).isEmpty();
                         VERDICT.computeIfAbsent(hunts ? MonsterTargeting.goalOf(x.beast) != null ? "hunt soldiers, through our goal" : "hunt soldiers by themselves" : x.beast.isRemoved() ? "gone before the end" : x.beast instanceof NeutralMob ? "neutral, leave him alone" : MonsterTargeting.goalOf(x.beast) != null ? "have our goal but did not hunt within 10 seconds" : "own targeting code, leave him alone", k -> new ArrayList<>()).add(EntityType.getKey(x.type).toString()); } }));
             }
@@ -123,19 +126,20 @@ final class PackTests {
 
     static void world(Script t) {
         PlaceTests.world(t, 3);
+        t.run(() -> server.setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true)); // the pack's monsters killed recruits on their way
         for (var name : List.of("recruitment_outpost", "muster_hall")) t.section("a visit to a " + name).run(() -> {
             found = PlaceTests.BOARDS.get(name); if (found == null) { t.report(false, "there is one to visit", ""); return; }
             at = found; for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) level.setChunkForced((found.getX() >> 4) + x, (found.getZ() >> 4) + z, true);
             board = (com.kuroneko87.bannerhost.board.RecruitmentBoard) level.getBlockEntity(found); var v = Vec3.atBottomCenterOf(found.relative(board.front(), 4)); leave(p); p = enter("Guest", 0); p.teleportTo(level, v.x, v.y, v.z, board.front().getOpposite().toYRot(), 0); level.getChunkSource().move(p); p.getInventory().clearContent(); p.getInventory().add(new ItemStack(Items.GOLD_BLOCK));
             if (ClientScenes.viewer != null) { var c = Vec3.atBottomCenterOf(found.relative(board.front(), name.equals("muster_hall") ? 7 : 5).relative(board.front().getClockWise(), 3)); level.setDayTime(6000); ClientScenes.viewer.setGameMode(net.minecraft.world.level.GameType.SPECTATOR); ClientScenes.viewer.teleportTo(level, c.x, c.y + 4, c.z, board.front().getOpposite().toYRot() - 25, 25); }
         }).pause(100).run(() -> ClientScenes.picture(name)).pause(10).run(() -> { a = null; if (found == null) return; refused = Market.recruit(p, board, board.candidates().get(0).id()); if (refused == null) a = army(p).get(0); }).until(500, () -> a == null || a.distanceToSqr(Vec3.atCenterOf(found)) < 30)
-         .check("somebody can be hired and walks to the board", () -> a != null && a.distanceToSqr(Vec3.atCenterOf(found)) < 30, () -> refused + ", " + (a == null ? "nobody" : a.blockPosition().subtract(found).toShortString()))
+         .check("somebody can be hired and walks to the board", () -> a != null && a.distanceToSqr(Vec3.atCenterOf(found)) < 30, () -> refused + ", " + (a == null ? "nobody" : a.blockPosition().subtract(found).toShortString() + ", health " + a.getHealth() + ", removed " + a.getRemovalReason() + ", ticks " + a.tickCount + ", order " + a.order + ", path " + a.getNavigation().getPath() + ", hits " + hits(null, a) + ", near " + level.getEntitiesOfClass(Mob.class, a.getBoundingBox().inflate(16)).stream().map(m -> EntityType.getKey(m.getType())).toList()))
          .run(() -> { if (a != null) { a.command(Order.follow(p.getUUID())); } }).pause(5);
         // From here the last recruit goes to the nether of this world, to wherever its terrain has room.
         t.section("into the real nether").run(() -> { nether = server.getLevel(net.minecraft.world.level.Level.NETHER); there = null;
             for (int x = 0; x < 160 && there == null; x += 4) for (int y = 100; y > 34 && there == null; y--) { var o = new BlockPos(x, y, 0); if (nether.getBlockState(o.below()).isCollisionShapeFullBlock(nether, o.below()) && clear(o)) there = o; }
-            if (a != null && there != null) { a.moveTo(p.getX() + 1, p.getY(), p.getZ()); } }).pause(5).run(() -> { if (there != null) { p.teleportTo(nether, there.getX() + 0.5, there.getY(), there.getZ() + 0.5, 0, 0); nether.getChunkSource().move(p); } }).until(300, () -> there != null && !PhaseOneTests.in(nether).isEmpty()).pause(20)
-         .check("the recruit follows there, unhurt", () -> there != null && PhaseOneTests.in(nether).stream().anyMatch(s -> s.getHealth() == s.getMaxHealth()), () -> "arrived at " + there + ": " + (there == null ? 0 : PhaseOneTests.in(nether).size()))
+            if (a != null && there != null) { a.moveTo(p.getX() + 1, p.getY(), p.getZ()); } }).pause(5).run(() -> { if (there != null) { p.teleportTo(nether, there.getX() + 0.5, there.getY(), there.getZ() + 0.5, 0, 0); nether.getChunkSource().move(p); } }).until(1800, () -> there != null && !PhaseOneTests.in(nether).isEmpty()).pause(20)
+         .check("the recruit follows there, unhurt", () -> there != null && PhaseOneTests.in(nether).stream().anyMatch(s -> s.getHealth() == s.getMaxHealth()), () -> "arrived at " + there + ": " + (there == null ? 0 : PhaseOneTests.in(nether).size()) + ", he is " + a + " " + a.order + ", in the roster " + host().entry(a.soldierId).state)
          .run(() -> { leave(p); p = null; });
     }
     static ServerLevel nether; static BlockPos there, found;

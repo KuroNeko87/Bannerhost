@@ -96,7 +96,7 @@ public final class ServerTests {
             case "phase1" -> PhaseOneTests.add(script);
             case "travel_write" -> PhaseOneTests.crashWrite(script);
             case "travel_read" -> PhaseOneTests.crashRead(script);
-            case "monsters" -> MonsterTests.add(script);
+            case "monsters" -> { ClientScenes.rehearse(); MonsterTests.add(script); } // with a player far away, as in a real game
             case "host" -> HostTests.add(script);
             case "bench_squads" -> Bench.squads(script);
             case "bench" -> Bench.add(script);
@@ -172,6 +172,8 @@ public final class ServerTests {
         Allegiance.clear();
         int x = 200 * ++site;
         for (int cx = (x >> 4) - 3; cx <= (x >> 4) + 3; cx++) for (int cz = -3; cz <= 3; cz++) level.setChunkForced(cx, cz, true);
+        int old = 200 * (site - 3); // the places before are not needed any more
+        if (old > 0) for (int cx = (old >> 4) - 3; cx <= (old >> 4) + 3; cx++) for (int cz = -3; cz <= 3; cz++) level.setChunkForced(cx, cz, false);
         level.getChunkAt(new BlockPos(x, 0, 0));
         patience = 1200;
         return waiting = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, 0), 0);

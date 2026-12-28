@@ -96,6 +96,7 @@ public final class Bannerhost {
         STRUCTURES.register(bus);
         HornCall.Sounds.register(bus);
         mod.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        mod.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(SOLDIER.get(), Soldier.attributes().build()));
         bus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(CompatManager::load));
         bus.addListener(Net::register);

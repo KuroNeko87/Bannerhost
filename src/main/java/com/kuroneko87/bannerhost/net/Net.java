@@ -3,6 +3,7 @@ package com.kuroneko87.bannerhost.net;
 
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.client.ClientHooks;
+import com.kuroneko87.bannerhost.item.HornCall;
 import com.kuroneko87.bannerhost.menu.CommandMenu;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.network.FriendlyByteBuf;
@@ -17,7 +18,7 @@ import java.util.List;
 /** The only thing a client can send is that it wants the command screen. Its buttons are ordinary menu buttons. */
 public final class Net {
     private Net() {}
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
 
     /** SWING is stretched to a length, CAST lasts while the soldier casts, RELEASE plays once. */
     public enum Kind { SWING, CAST, RELEASE }
@@ -37,6 +38,14 @@ public final class Net {
         @Override public Type<Marked> type() { return TYPE; }
     }
 
+    /** One horn call. The client decides about the loudness, the server about the distance. */
+    public record Horn(HornCall call, double x, double y, double z, float pitch, float distance) implements CustomPacketPayload {
+        static final Type<Horn> TYPE = new Type<>(Bannerhost.id("horn"));
+        static final StreamCodec<FriendlyByteBuf, Horn> CODEC = StreamCodec.ofMember(Horn::write, b -> new Horn(b.readEnum(HornCall.class), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat()));
+        private void write(FriendlyByteBuf b) { b.writeEnum(call); b.writeDouble(x); b.writeDouble(y); b.writeDouble(z); b.writeFloat(pitch); b.writeFloat(distance); }
+        @Override public Type<Horn> type() { return TYPE; }
+    }
+
     public record OpenCommand() implements CustomPacketPayload {
         static final Type<OpenCommand> TYPE = new Type<>(Bannerhost.id("open_command"));
         static final StreamCodec<FriendlyByteBuf, OpenCommand> CODEC = StreamCodec.unit(new OpenCommand());
@@ -48,6 +57,7 @@ public final class Net {
         var r = e.registrar(VERSION);
         r.playToClient(Animate.TYPE, Animate.CODEC, (m, c) -> ClientHooks.animate(m));
         r.playToClient(Marked.TYPE, Marked.CODEC, (m, c) -> ClientHooks.marked(m.ids));
+        r.playToClient(Horn.TYPE, Horn.CODEC, (m, c) -> ClientHooks.horn(m));
         r.playToServer(OpenCommand.TYPE, OpenCommand.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) CommandMenu.open(p); });
     }
 

@@ -60,6 +60,8 @@ public final class ClientHooks {
         if (level != null && animator() != null && level.getEntity(m.entity()) instanceof Soldier s) animator().start(s, m);
     }
 
+    public static void horn(Net.Horn h) { Minecraft.getInstance().getSoundManager().play(new HornSound(h)); }
+
     private static final java.util.Set<Integer> MARKED = new java.util.HashSet<>();
     public static void marked(int[] ids) { MARKED.clear(); for (int i : ids) MARKED.add(i); }
 
@@ -76,6 +78,12 @@ public final class ClientHooks {
         private InGame() {}
         @SubscribeEvent public static void tick(ClientTickEvent.Post e) { while (COMMAND.consumeClick()) if (HORN.isActive()) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.OpenCommand()); }
         @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut e) { MARKED.clear(); }
+    }
+
+    /** Bannerhost's settings can be changed from the list of mods. */
+    @SubscribeEvent
+    public static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) {
+        ModList.get().getModContainerById(Bannerhost.ID).ifPresent(m -> m.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, net.neoforged.neoforge.client.gui.ConfigurationScreen::new));
     }
 
     @SubscribeEvent

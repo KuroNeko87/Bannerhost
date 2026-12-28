@@ -31,7 +31,9 @@ final class TestMonsters {
     /** The creature itself, or whatever another mod put in its place. */
     static Mob really(Mob m) {
         if (!m.isRemoved() && m.level().getEntity(m.getId()) == m) return m;
-        return m.level().getEntitiesOfClass(Mob.class, m.getBoundingBox().inflate(0.5), x -> x != m && !(x instanceof com.kuroneko87.bannerhost.soldier.Soldier)).stream().findFirst().orElse(m);
+        var other = m.level().getEntitiesOfClass(Mob.class, m.getBoundingBox().inflate(0.5), x -> x != m && !(x instanceof com.kuroneko87.bannerhost.soldier.Soldier)).stream().findFirst().orElse(m);
+        other.setPersistenceRequired(); // or it would vanish, far from any player
+        return other;
     }
 
     static void register(IEventBus bus) {

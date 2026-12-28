@@ -13,7 +13,7 @@ public final class Config {
     public enum Immunity { FOLLOW_WEAPON_MOD, VANILLA, IGNORE }
 
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE;
+    public static final ModConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, HORN_AUDIBLE, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE;
     public static final ModConfigSpec.EnumValue<Immunity> IMMUNITY;
     public static final ModConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF;
     public static final ModConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS, TRAVEL, BOUNTY_CREDIT;
@@ -23,7 +23,8 @@ public final class Config {
         var b = new ModConfigSpec.Builder();
         b.push("army");
         MAX_SOLDIERS = b.comment("Living soldiers one player may own.").defineInRange("max_soldiers_per_player", 100, 0, 10000);
-        HORN_RANGE = b.comment("How far the command horn is heard, in blocks.").defineInRange("horn_range", 15, 1, 128);
+        HORN_RANGE = b.comment("How close a soldier must be to obey the command horn, in blocks.").defineInRange("horn_range", 15, 1, 128);
+        HORN_AUDIBLE = b.comment("How far players hear a horn call, in blocks. Only the sound: horn_range decides which soldiers obey.").defineInRange("horn_audible_distance", 64, 8, 256);
         RALLY_RANGE = b.comment("How far away soldiers answer the muster banner, and how far from its rally point a board may be for new recruits to go there.").defineInRange("rally_range", 48, 8, 128);
         LEASH = b.comment("How far a soldier under orders chases an enemy, measured from its post or leader.").defineInRange("chase_distance", 24, 4, 128);
         HEAL_OUT_OF_COMBAT = b.comment("Soldiers recover 1 health every 3 seconds after 20 seconds without combat.").define("heal_out_of_combat", true);

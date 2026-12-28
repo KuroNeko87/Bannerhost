@@ -51,6 +51,11 @@ public final class ClientTest {
         @Override public String shown() { return AnimatorEyes.shown(); }
         @Override public String screen() { var s = Minecraft.getInstance().screen; return s == null ? "none" : s.getClass().getName() + (s instanceof com.kuroneko87.bannerhost.client.SoldierScreen x ? ", " + x.getMenu().className().getString() : ""); }
         @Override public void press(int button) { var mc = Minecraft.getInstance(); if (mc.player != null && mc.gameMode != null) mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, button); }
+        @Override public void openSquads() { net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.kuroneko87.bannerhost.net.Net.OpenCommand()); }
+        @Override public String horn(com.kuroneko87.bannerhost.item.HornCall c) {
+            var mc = Minecraft.getInstance(); var h = new com.kuroneko87.bannerhost.client.HornSound(new com.kuroneko87.bannerhost.net.Net.Horn(c, 0, 0, 0, 1, 48)); h.resolve(mc.getSoundManager());
+            return h.getSound().getPath() + (mc.getResourceManager().getResource(h.getSound().getPath()).isPresent() ? "" : " missing") + " " + h.getSound().getAttenuationDistance();
+        }
         @Override public String unknown() { return AnimatorEyes.unknown(); }
     }
     /** Separate classes, so a game without the optional mods never loads them. */

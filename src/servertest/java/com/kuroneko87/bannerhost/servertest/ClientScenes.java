@@ -24,7 +24,7 @@ final class ClientScenes {
     static int pictures;
     static com.kuroneko87.bannerhost.board.RecruitmentBoard board;
 
-    interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); String screen(); void press(int button); }
+    interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); String screen(); void press(int button); String horn(com.kuroneko87.bannerhost.item.HornCall c); void openSquads(); }
     static volatile Eyes eyes;
 
     private static final class Answer { volatile Boolean ok; volatile String text = "no answer from the client"; }
@@ -48,7 +48,9 @@ final class ClientScenes {
             @Override public boolean animator() { return false; }
             @Override public String shown() { return "[rehearsal]"; }
             @Override public String unknown() { return "[]"; }
-            @Override public String screen() { return viewer.containerMenu instanceof com.kuroneko87.bannerhost.board.BoardMenu ? "BoardScreen (rehearsal)" : "SoldierScreen (rehearsal: " + viewer.containerMenu.getClass().getSimpleName() + ")" + (viewer.containerMenu instanceof com.kuroneko87.bannerhost.menu.SoldierMenu x ? ", " + x.className().getString() : ""); }
+            @Override public String screen() { return viewer.containerMenu instanceof com.kuroneko87.bannerhost.board.BoardMenu ? "BoardScreen (rehearsal)" : viewer.containerMenu instanceof com.kuroneko87.bannerhost.menu.CommandMenu ? "CommandScreen (rehearsal)" : "SoldierScreen (rehearsal: " + viewer.containerMenu.getClass().getSimpleName() + ")" + (viewer.containerMenu instanceof com.kuroneko87.bannerhost.menu.SoldierMenu x ? ", " + x.className().getString() : ""); }
+            @Override public void openSquads() { com.kuroneko87.bannerhost.menu.CommandMenu.open(viewer); }
+            @Override public String horn(com.kuroneko87.bannerhost.item.HornCall c) { return "rehearsal 48"; }
             @Override public void press(int button) { viewer.containerMenu.clickMenuButton(viewer, button); }
         };
     }
@@ -106,13 +108,14 @@ final class ClientScenes {
         picture(t, "after_promotion");
         t.pause(5).run(() -> { viewer.closeContainer(); viewer.setGameMode(GameType.CREATIVE); viewer.getInventory().clearContent(); }).pause(10);
 
+        for (var c : com.kuroneko87.bannerhost.item.HornCall.values()) ask(t, "the call " + c.name().toLowerCase(Locale.ROOT) + " has a file and fades over the set distance", () -> eyes.horn(c).endsWith(" 48"), () -> eyes.horn(c));
         t.section("client squads").run(() -> { scene(); viewer.setGameMode(GameType.CREATIVE); viewer.getAbilities().flying = false; viewer.onUpdateAbilities(); viewer.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0); HostTests.p = viewer; HostTests.army(viewer).forEach(net.minecraft.world.entity.Entity::discard);
               for (int i = 0; i < 8; i++) SquadTests.of(viewer, i % 4 - 2, -3 - i / 4); for (int i = 0; i < 3; i++) { var s = SquadTests.of(viewer, i, -6); s.setItemSlot(EquipmentSlot.MAINHAND, item("minecraft:bow")); s.setItemSlot(EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY); }
               viewer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item("bannerhost:command_horn")); }).pause(10)
          .run(() -> { com.kuroneko87.bannerhost.host.Command.assign(viewer, 1); com.kuroneko87.bannerhost.host.Command.select(viewer, 1); }).pause(120)
          .run(() -> { com.kuroneko87.bannerhost.host.Command.guard(viewer); viewer.teleportTo(level, at.getX() + 5, at.getY() + 3, at.getZ() + 5, 140, 25); viewer.getAbilities().flying = true; viewer.onUpdateAbilities(); }).pause(40);
         picture(t, "squad_line_outlined");
-        t.run(() -> CLIENT.add(() -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.kuroneko87.bannerhost.net.Net.OpenCommand()))).pause(20);
+        t.run(() -> CLIENT.add(() -> eyes.openSquads())).pause(20);
         picture(t, "squad_screen"); ask(t, "the squad screen is open", () -> eyes.screen().contains("CommandScreen"), () -> eyes.screen());
         t.run(() -> CLIENT.add(() -> eyes.press(com.kuroneko87.bannerhost.menu.CommandMenu.FORMATION + com.kuroneko87.bannerhost.military.Formation.SQUARE.ordinal()))).pause(15)
          .check("a button of it changes the formation", () -> HostTests.host().squad(viewer.getUUID(), 1).formation == com.kuroneko87.bannerhost.military.Formation.SQUARE, () -> HostTests.host().squad(viewer.getUUID(), 1).formation)

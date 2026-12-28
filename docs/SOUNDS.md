@@ -14,7 +14,17 @@ Every order has a horn call of its own, so it can be told by ear. Each call is o
 | Reinforcements | Deep, sustained blast | No such event yet | | Planned |
 | Victory | Triumphant melodic call | No such event yet | | Planned |
 
-Not every planned call has to be used in the end.
+Not every planned call has to be used in the end. A planned call is added together with the order or event that it belongs to.
+
+## When and how far
+
+- One call for each order that is accepted, however many soldiers obey it. An order that nobody takes makes no sound.
+- **Volume** is each player's own choice: `sound.horn_volume` in the client settings, from 0 to 1. The game's own volume for players counts as well.
+- **Distance** is a server setting: `army.horn_audible_distance`, 64 blocks unless changed, from 8 to 256. The call grows fainter up to that distance. It is separate from `army.horn_range`, which decides which soldiers obey.
+
+## Replacing a call
+
+A resource pack brings its own `assets/bannerhost/sounds.json` with only the event it wants to change, or simply a file at the same place, for example `assets/bannerhost/sounds/horn/charge.ogg`. The other calls stay as they are.
 
 The files are original and computed from scratch for Bannerhost, under the same license as the mod. They are stand-ins until recordings replace them.
 

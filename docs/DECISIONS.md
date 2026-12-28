@@ -2,6 +2,15 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-28, 1.21.1 becomes the main version
+
+- Minecraft 1.21.1 with NeoForge is the primary platform. 1.20.1 with Forge gets corrections only.
+- The short and long pattern for "go there" is approved. Every call stays replaceable alone.
+- A horn call sounds once for each accepted order, however many soldiers obey. Volume and distance are settings, see [SOUNDS.md](SOUNDS.md).
+- Calls for retreat, regroup, reinforcements and victory wait for the orders and events they belong to.
+- Better Combat's license on 1.21.1 was checked. The options are in [LICENSING.md](LICENSING.md). Not decided yet.
+- Next milestone after the test with the full modpack: squads, group selection, formations and tactical coordination.
+
 ## 2026-12-28, Minecraft 1.21.1
 
 | Decision | Reason |

@@ -2,11 +2,13 @@
 package com.kuroneko87.bannerhost.item;
 
 import com.kuroneko87.bannerhost.Bannerhost;
+import com.kuroneko87.bannerhost.Config;
+import com.kuroneko87.bannerhost.net.Net;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -30,10 +32,9 @@ public enum HornCall {
 
     public final DeferredHolder<SoundEvent, SoundEvent> sound;
 
-    /** Heard 64 blocks away, further than the soldiers who obey, so other players notice it as well. */
     HornCall() {
         var name = "horn." + name().toLowerCase(Locale.ROOT);
-        sound = Sounds.ALL.register(name, () -> SoundEvent.createFixedRangeEvent(Bannerhost.id(name), 64));
+        sound = Sounds.ALL.register(name, () -> SoundEvent.createVariableRangeEvent(Bannerhost.id(name)));
     }
     /** Its own class, because an enum's constants are made before its other fields. */
     public static final class Sounds {
@@ -42,6 +43,13 @@ public enum HornCall {
         public static void register(IEventBus bus) { HornCall.values(); ALL.register(bus); }
     }
 
-    /** The small change of pitch keeps repeated calls from sounding like a machine. */
-    public void sound(ServerPlayer p) { p.level().playSound(null, p.blockPosition(), sound.get(), SoundSource.PLAYERS, 1, 0.98F + p.getRandom().nextFloat() * 0.04F); }
+    /**
+     * Once for one order, however many obey. Everybody within the server's distance hears it, as loud as he likes.
+     * The small change of pitch keeps repeated calls from sounding like a machine.
+     */
+    public void sound(ServerPlayer p) {
+        float distance = Config.HORN_AUDIBLE.get();
+        var call = new Net.Horn(this, p.getX(), p.getEyeY(), p.getZ(), 0.98F + p.getRandom().nextFloat() * 0.04F, distance);
+        PacketDistributor.sendToPlayersNear(p.serverLevel(), null, p.getX(), p.getEyeY(), p.getZ(), distance, call);
+    }
 }

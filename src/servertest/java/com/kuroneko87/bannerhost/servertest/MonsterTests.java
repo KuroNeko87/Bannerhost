@@ -38,8 +38,8 @@ final class MonsterTests {
     }
 
     static void hunts(Script t, EntityType<? extends Mob> type, boolean harms) {
-        t.run(() -> x = face(type)).until(600, () -> x.getTarget() == a && (!harms || harmed()))
-         .check(EntityType.getKey(type) + " attacks a soldier", () -> x.getTarget() == a && (!harms || harmed()), () -> (x.getTarget() == a ? "targets him" : "target " + x.getTarget()) + ", " + hits(x, a).size() + " hits, effects " + a.getActiveEffects().stream().map(i -> i.getDescriptionId()).toList());
+        t.run(() -> x = face(type)).until(600, () -> (x = TestMonsters.really(x)).getTarget() == a && (!harms || harmed()))
+         .check(EntityType.getKey(type) + " attacks a soldier", () -> x.getTarget() == a && (!harms || harmed()), () -> (x.getTarget() == a ? "targets him" : x + " at " + Math.sqrt(x.distanceToSqr(a)) + ", removed " + x.isRemoved() + ", ai " + !x.isNoAi() + ", goals " + x.targetSelector.getAvailableGoals().stream().map(g -> g.getPriority() + " " + g.getGoal().getClass().getSimpleName()).toList() + ", target " + x.getTarget()) + ", " + hits(x, a).size() + " hits, effects " + a.getActiveEffects().stream().map(i -> i.getDescriptionId()).toList());
     }
     /** Struck, or splashed: a witch often opens with slowness or poison. */
     static boolean harmed() { return !hits(x, a).isEmpty() || !a.getActiveEffects().isEmpty(); }
@@ -89,6 +89,7 @@ final class MonsterTests {
 
         // Real modded monsters, when their mods are installed. Every hostile type is tried once.
         t.section("real modded monsters").run(() -> {
+            if (PackTests.counted()) return; // each has been tried already
             for (var e : BuiltInRegistries.ENTITY_TYPE.entrySet()) {
                 var ns = e.getKey().location().getNamespace();
                 if (Set.of("minecraft", "bannerhost", "bannerhost_tests", "forge", "spell_engine").contains(ns)) continue;
@@ -101,7 +102,7 @@ final class MonsterTests {
     static final List<EntityType<?>> REAL = new ArrayList<>();
     @SuppressWarnings("unchecked")
     static void report(Script t, EntityType<?> r) {
-        t.next(s -> s.run(() -> { x = face((EntityType<? extends Mob>) r); }).until(160, () -> x.getTarget() == a)
+        t.next(s -> s.run(() -> { x = face((EntityType<? extends Mob>) r); }).until(160, () -> (x = TestMonsters.really(x)).getTarget() == a)
             .note(() -> EntityType.getKey(r) + ": " + (x.getTarget() == a ? "hunts soldiers" : "does not, target " + x.getTarget()) + (MonsterTargeting.goalOf(x) != null ? ", through our goal" : ", own targeting code left alone")));
     }
 }
