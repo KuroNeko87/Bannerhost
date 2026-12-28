@@ -1,6 +1,6 @@
 # Bannerhost
 
-Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge.
+Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge. New features go into the branch `1.21.1` for NeoForge.
 
 **Status: playable foundation finished (Phase 1), squads and formations in testing (Phase 2). Not meant for real worlds yet.**
 

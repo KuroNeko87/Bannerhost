@@ -52,6 +52,12 @@ Server, Forge 47.4.28, Java 21.
 | Standing | 2.3 and 2.9 ms | 2.3 and 2.4 ms |
 | Marching behind him | 3.6 and 3.9 ms | 2.9 and 2.6 ms |
 
+## Corrected in 0.2.1
+
+- After a crash that hit just as a soldier had followed through a portal, he could be put back before the area was loaded, and was lost. The recovery now waits until both places are loaded, looks for safe ground, and keeps the area loaded until he has arrived.
+- Followers no longer lose patience while the other dimension is still loading.
+- Tested: all four travel and all four purchase crash cases pass.
+
 ## Open
 
 - The automatic full pack run has not been repeated with squads and the corrections from the last run.
