@@ -118,8 +118,11 @@ public final class ServerTests {
 
     /** From the command line, or from a file in the game folder, which a launcher that is already open cannot overlook. */
     static final boolean BY_FILE = System.getProperty("bannerhost.test") == null && Files.exists(Path.of("bannerhost-test-mode.txt"));
-    private static final String MODE = readMode();
-    private static String readMode() { try { return BY_FILE ? Files.readString(Path.of("bannerhost-test-mode.txt")).trim() : System.getProperty("bannerhost.test", "core"); } catch (java.io.IOException e) { return "core"; } }
+    /** The first line is the mode, the second one the world to open from the title screen. */
+    private static final java.util.List<String> FILE = readFile();
+    private static final String MODE = BY_FILE ? FILE.isEmpty() ? "core" : FILE.get(0).trim() : System.getProperty("bannerhost.test", "core");
+    static final String WORLD = !BY_FILE ? "bhtest" : FILE.size() > 1 ? FILE.get(1).trim() : "";
+    private static java.util.List<String> readFile() { try { return BY_FILE ? Files.readAllLines(Path.of("bannerhost-test-mode.txt")) : java.util.List.of(); } catch (java.io.IOException e) { return java.util.List.of(); } }
     static String mode() { return MODE; }
 
     /** The parts that matter most come first, in case somebody else's mod ends the run early. */

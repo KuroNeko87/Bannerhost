@@ -6,7 +6,6 @@ import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -15,8 +14,6 @@ import net.neoforged.fml.common.Mod;
 @net.neoforged.fml.common.EventBusSubscriber(modid = "bannerhost_tests", value = Dist.CLIENT)
 public final class ClientTest {
     private static final boolean ON = (ServerTests.BY_FILE || System.getProperty("bannerhost.test") != null) && ServerTests.CLIENT_MODES.contains(ServerTests.mode());
-    /** The launcher opens the world itself. */
-    private static final boolean QUICK = ServerTests.BY_FILE;
     private static int title, ending; private static boolean opened; private static Class<?> lastScreen;
 
     @SubscribeEvent
@@ -26,9 +23,11 @@ public final class ClientTest {
         Screen s = mc.screen;
         if (s != null && s.getClass() != lastScreen) { lastScreen = s.getClass(); System.out.println("[BHTEST] SCREEN " + lastScreen.getName() + " '" + s.getTitle().getString() + "'"); }
         if (ClientScenes.eyes == null) ClientScenes.eyes = new RealEyes();
-        if (!QUICK && !opened && s instanceof TitleScreen && mc.getOverlay() == null && ++title > 40) {
+        // Not at launch: some mods are only ready once the game has ticked behind a screen of its own.
+        // Any screen will do, because menu mods put their own in place of the title.
+        if (!opened && !ServerTests.WORLD.isEmpty() && mc.level == null && s != null && mc.getOverlay() == null && ++title > 100) {
             opened = true;
-            mc.createWorldOpenFlows().openWorld("bhtest", () -> {});
+            mc.createWorldOpenFlows().openWorld(ServerTests.WORLD, () -> {});
             return;
         }
         if (mc.level == null) return;
