@@ -25,7 +25,7 @@ final class Bench {
     }
     private static double avg() { return times.stream().mapToDouble(t -> t / 1e6).average().orElse(0); }
 
-    private static void scene(Script t, String name, int warm, Script.Act setup) {
+    static void scene(Script t, String name, int warm, Script.Act setup) {
         t.run(setup).pause(warm).run(() -> { times.clear(); on = true; }).pause(400).run(() -> { on = false; if (name.equals("empty")) baseline = avg(); })
          .note(() -> name + ": " + stats() + String.format(Locale.ROOT, ", above empty %.2f ms", avg() - baseline));
     }

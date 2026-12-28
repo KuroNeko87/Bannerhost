@@ -40,9 +40,12 @@ final class PlaceTests {
     }
 
     /** Needs a world with real terrain. Writes what it finds to files, so that it can be looked at. */
-    static void world(Script t) {
+    /** One board of each kind that was found. */
+    static final Map<String, BlockPos> BOARDS = new HashMap<>();
+    static void world(Script t) { world(t, 4); }
+    static void world(Script t, int each) {
         t.section("generated world");
-        for (var name : List.of("recruitment_outpost", "muster_hall")) for (int k = 0; k < 4; k++) {
+        for (var name : List.of("recruitment_outpost", "muster_hall")) for (int k = 0; k < each; k++) {
             int n = k;
             t.run(() -> {
                 var reg = level.registryAccess().registryOrThrow(Registries.STRUCTURE); var key = ResourceKey.create(Registries.STRUCTURE, Bannerhost.id(name));
@@ -57,6 +60,7 @@ final class PlaceTests {
                 for (var o : BlockPos.betweenClosed(x.minX(), x.minY(), x.minZ(), x.maxX(), x.maxY(), x.maxZ())) if (level.getBlockEntity(o) instanceof RecruitmentBoard y) b = y;
                 for (int i = x.minX(); i <= x.maxX(); i++) for (int j = x.minZ(); j <= x.maxZ(); j++) { cells++; if (level.getBlockState(new BlockPos(i, x.minY() - 1, j)).getCollisionShape(level, new BlockPos(i, x.minY() - 1, j)).isEmpty()) hanging++; }
                 for (int i = x.minX() - 1; i <= x.maxX() + 1; i++) for (int j = x.minZ() - 1; j <= x.maxZ() + 1; j++) if ((i < x.minX() || i > x.maxX() || j < x.minZ() || j > x.maxZ()) && level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, i, j) > x.minY() + 4) buried++;
+                if (b != null) BOARDS.putIfAbsent(name, b.getBlockPos());
                 t.report(b != null && parts(b.getBlockPos()) == 4 && hanging == 0, name + " " + n + " stands with its board", "at " + pos.toShortString() + " " + level.getBiome(pos.atY(x.minY() + 1)).unwrapKey().map(r -> r.location().getPath()).orElse("?") + ", y " + x.minY() + ", " + hanging + " of " + cells + " ground blocks without support, " + buried + " high neighbours, pool " + (b == null ? "-" : b.pool()));
                 try (var w = Files.newBufferedWriter(Path.of(name + "_" + n + ".txt"))) {
                     for (int i = x.minX() - 7; i <= x.maxX() + 7; i++) for (int j = x.minZ() - 7; j <= x.maxZ() + 7; j++) for (int y = x.minY() - 6; y <= x.maxY() + 8; y++) {

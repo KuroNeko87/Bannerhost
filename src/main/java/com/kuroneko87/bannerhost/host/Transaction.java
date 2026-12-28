@@ -13,13 +13,13 @@ import java.util.UUID;
  * this record says what to give or take back.
  */
 public final class Transaction {
-    public enum Kind { RECRUIT, PROMOTE, LOADOUT }
+    public enum Kind { RECRUIT, PROMOTE, LOADOUT, TRAVEL }
 
     public final UUID id;
     public final UUID payer;
     public final UUID soldier;
     public final Kind kind;
-    /** RECRUIT: the whole soldier. PROMOTE: From, To, Experience. LOADOUT: Items. */
+    /** RECRUIT: the whole soldier. PROMOTE: From, To, Experience. LOADOUT: Items. TRAVEL: the whole soldier as he arrived. */
     public final CompoundTag detail;
     public final String dimension;
     public final BlockPos pos;
@@ -28,6 +28,8 @@ public final class Transaction {
 
     // Only while running: which files have been written since the purchase.
     transient boolean playerSaved, worldSaved;
+    /** TRAVEL only: the dimension he left, which must be written as well. Null once it is. */
+    @Nullable transient String left;
     transient long settledAt;
 
     public Transaction(UUID id, UUID payer, UUID soldier, Kind kind, CompoundTag detail, String dimension, BlockPos pos) {

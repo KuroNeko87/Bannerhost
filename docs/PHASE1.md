@@ -1,6 +1,6 @@
 # Phase 1: playable foundation
 
-**State: built. All automatic tests pass on servers and on the real client. Playing by hand is open.**
+**State: built. All automatic tests pass on servers. The final check in a copy of the full modpack is open.**
 
 ## Gate from Phase 0: passed
 
@@ -27,6 +27,8 @@
 | Target limits | Separate for melee, ranged and magic. Long weapons take half a place, wide targets offer more, corridors fewer |
 | Monsters | Those that hunt players also hunt soldiers, ranked after all their other targets. See below |
 | Roster | One file per world with standing, orders, diplomacy and the purchase journal |
+| Other dimensions | Followers come with their leader. Guards stay. See below |
+| Crowded targets | Soldiers without a place look for another enemy, help comrades or wait close by. See below |
 | Settings | `serverconfig/bannerhost-server.toml` in each world |
 
 ## Tests
@@ -36,11 +38,15 @@
 | Phase 1 checks alone | 44 of 44, three runs |
 | Everything, standalone | 75 checks. 74 passed in the full run; the last one, a timing fault in the test itself, passes since it was corrected |
 | Monster targeting alone | 28 of 28, four runs |
-| Everything, standalone, monster targeting included | 102 of 102, before the last monster check was added |
+| Everything, standalone | 162 of 162 |
 | Everything, with the client test's mod set, monster targeting and the client scenes included, rehearsed on a server | 171 of 171 |
 | Monsters of Dwarfs' Tyranny 1.0.9 from the pack | 5 of 6 types hunt soldiers. The jeweler does not |
 | With the pack's Dungeon Difficulty and its settings | A golem in the nether doubles its health, a soldier stays at 20 |
 | Crash after a purchase, with nothing, only the player, only the world, or everything saved | 5 of 5 in each case, repeated with the board. Gold, recruit, promotion and equipment always agree |
+| Dimensions, crowded targets and kill bounties with the real Bountiful 6.0.4 | 26 of 26 |
+| Crash after a journey, with nothing, only one of the two dimensions, or everything saved | The soldier exists exactly once in each case |
+| With 78 mods of the pack that could be used here, flat world | 245 of 246. The last one was a fault of the test and is corrected. 1,166 weapons and 1,040 pieces of armour work, 159 of 160 kinds of weapon strike (the other is a toy that does no damage) |
+| The same mods, generated world with a real nether | 11 of 11 |
 | Recruitment board, pools and rally point, with all other Phase 1 checks | 67 of 67, three runs |
 | Outposts and hall placed in several directions, one recruit hired at each | 16 of 16 |
 | Generated in worlds with real terrain | 16 of 16 places in two seeds stand on supported, level ground with a whole board |
@@ -76,7 +82,33 @@ Whole server in milliseconds per tick, average, open ground.
 | 100 against 100 | 12.6 | 11.3 |
 | 200 against 200 | 18.9 | 16.8 |
 
+With crowded targets handled and followers changing dimension: 100 idle 5.0, 100 marching 5.3, 100 against 100 8.9.
+
 In the Phase 1 battles the target limits keep some soldiers out of the fight, so the last two rows are not a pure gain in speed.
+
+## Followers and other dimensions
+
+Whoever follows a player and was within 24 blocks when he left comes after him, one by one, however he travelled. The place must be solid, dry, away from lava and fire, and have a way to him.
+
+| Situation | What happens |
+|---|---|
+| Guards and soldiers without orders | Stay where they are. No soldier walks through a portal by accident |
+| Too far away, switched off, or a forbidden dimension | The follower stands guard where he is |
+| No safe place within 13 seconds | The same |
+| The leader dies or logs out | The same |
+| A crash just after the journey | The soldier exists once, where he went, with his gear |
+
+Settings in `army`: `followers_change_dimension`, `follower_travel_range`, `forbidden_dimensions`. While his leader is elsewhere a follower chases no further than `chase_distance` from where he last saw him.
+
+## Crowded targets
+
+A soldier who sees an enemy without a free place at it takes the first of these that fits:
+
+1. Another enemy with a free place. One that attacks a comrade counts as nearer, most of all when the comrade is badly hurt.
+2. A waiting place round the enemy: close behind the first line for swords and pikes, about 9 blocks away and with a clear shot for archers and casters. A place that becomes free is taken at once.
+3. Where he stands, if his orders do not let him go there.
+
+A soldier who cannot reach his enemy gives up the place after a few seconds and leaves that enemy alone for 5 seconds. Nobody changes a target he can fight. New waiting places are limited to 6 per tick for the whole server. `Soldier.standby` is where squads and formations will put their own positions.
 
 ## Monsters against soldiers
 
@@ -103,14 +135,13 @@ Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when 
 ## Open
 
 - Outposts and muster halls work in a real game. They have not been tested beside the terrain and structure mods of the pack.
-- Followers do not go through portals. While their leader is in another dimension they keep the follow order, stay behind, and have no limit on how far they chase an enemy.
 - Playing by hand: the board, its screen, the skins and a promotion have been seen in a real game and work. Still to be judged: orders by horn, the rally point and the feel of a night fight.
 - Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.
-- Of the pack's modded monsters only Dwarfs' Tyranny has been tried. Bones Uprising, Savage and Ravage, Ancient Remnants and Alex's Mobs have not.
-- Soldiers without a place at a target wait where they are. They do not circle, queue or look for a better position.
+- The full modpack has not been tested yet. A test in an isolated copy is prepared.
+- Of the pack's larger monster mods, Bones Uprising, Savage and Ravage, Ancient Remnants and Alex's Mobs could not be tried here.
 - The Sellsword's leap and armour-ignoring damage from the original are missing.
 - Without Better Combat, two-handed weapons are not recognised as such.
-- Bountiful still credits nearby players for soldiers' kills. This needs a small adapter.
+- After a crash just after a journey, a player whose own file was not saved wakes up in the old dimension, while his soldiers are in the new one.
 
 ## Not in Phase 1
 

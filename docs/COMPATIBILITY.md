@@ -42,6 +42,7 @@ Any modded monster with Minecraft's ordinary player goal hunts soldiers without 
 | Mod | Result | Evidence |
 |---|---|---|
 | Dwarfs' Tyranny 1.0.9 | Villager, king, guard, blacksmith and innkeeper hunt soldiers. The jeweler does not | Tested on a server |
+| Villagers Reborn 1.0.9b, Villager Patrols 1.0.3 | They replace Minecraft's illagers and villagers by their own. The replacements hunt soldiers like the originals. Village guards, knights, elves and dwarves leave him alone | Tested on a server |
 | Bones Uprising, Savage and Ravage, Ancient Remnants, Alex's Mobs | Not tested | |
 
 ## Kills, bounties, loot and progression
@@ -52,7 +53,7 @@ Kill credit in most mods goes to the entity that dealt the blow. A soldier is no
 |---|---|---|
 | Vanilla experience and player-only loot | Nothing drops unless a player hit the monster in the last 5 seconds | Read |
 | Puffish Skills 0.19.2, base of the RPG skill trees | No skill experience. Only players and owned pets count | Read, same version |
-| **Bountiful** 6.0.4 | **Completes kill bounties of every player within 12 blocks**, whoever made the kill | Read in the installed jar |
+| **Bountiful** 6.0.4 | By itself it completes kill bounties of every player within 12 blocks, whoever made the kill. **Kills by soldiers alone no longer count**, kills a player took part in do. Setting `bountiful_nearby_players` | Tested with the installed jar and a real bounty |
 | **Dungeon Difficulty** 3.8.0 | The pack's settings match every living entity. It adds saved attribute modifiers, once for each dimension the creature is seen in. A soldier would keep extra health, armour and damage | Tested with the installed jar and the pack's settings: soldiers now refuse these modifiers |
 | EntityLootDrops 2.9.5 | The pack's global list is empty | Pack settings |
 | Weapon Leveling 3.2.0, Extra Bounties, Lootr | Not examined yet | |
@@ -60,4 +61,4 @@ Kill credit in most mods goes to the entity that dealt the blow. A soldier is no
 Decisions that follow:
 
 - Soldiers refuse these modifiers. Setting base attributes at recruitment is not enough, because the modifiers are separate and can also arrive later. The setting `refused_modifiers` can allow them.
-- Bounty credit gets a setting. Bountiful looks only at distance, so withholding credit needs a small dedicated adapter.
+- Bounty credit is withheld by one optional mixin on Bountiful's death handler, listed only for tested versions. It contains no Bountiful code and changes nothing else.

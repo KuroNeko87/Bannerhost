@@ -66,18 +66,24 @@ public final class ServerTests {
 
     @SubscribeEvent public static void started(ServerStartedEvent e) {
         server = e.getServer();
-        if (!server.isDedicatedServer() && !mode().equals("client")) return; // a normal game with this mod present
+        if (!server.isDedicatedServer() && !CLIENT_MODES.contains(mode())) return; // a normal game with this mod present
         level = server.overworld();
         server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
         server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
         server.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
         level.setDayTime(18000);
+        server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         script = new Script();
         CompatManager.STATUS.forEach((k, v) -> script.print("MODULE " + k + ": " + v));
         script.print("ENVIRONMENT Java " + System.getProperty("java.version") + ", Forge " + net.minecraftforge.versions.forge.ForgeVersion.getVersion() + ", " + net.minecraftforge.fml.ModList.get().size() + " mods, " + (server.isDedicatedServer() ? "dedicated server" : "client"));
         String mode = mode();
         switch (mode) {
             case "client" -> { ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
+            case "pack_flat" -> { ClientScenes.waitForPlayer(script); packFlat(); }
+            case "pack_world" -> { ClientScenes.waitForPlayer(script); PackTests.environment(script); PackTests.world(script); }
+            case "pack_flat_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); packFlat(); }
+            case "pack_world_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); PackTests.environment(script); PackTests.world(script); }
+            case "pack_weapons" -> PackTests.equipment(script);
             case "client_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
             case "scenes" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); ClientScenes.add(script); }
             case "crash_write" -> HostTests.crashWrite(script);
@@ -86,6 +92,9 @@ public final class ServerTests {
             case "slimes" -> MonsterTests.slimes(script);
             case "worldgen" -> PlaceTests.world(script);
             case "places" -> PlaceTests.add(script);
+            case "phase1" -> PhaseOneTests.add(script);
+            case "travel_write" -> PhaseOneTests.crashWrite(script);
+            case "travel_read" -> PhaseOneTests.crashRead(script);
             case "monsters" -> MonsterTests.add(script);
             case "host" -> HostTests.add(script);
             case "bench" -> Bench.add(script);
@@ -102,11 +111,22 @@ public final class ServerTests {
         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
-    static String mode() { return System.getProperty("bannerhost.test", "core"); }
+    /** Tests that run inside a real client. */
+    static final Set<String> CLIENT_MODES = Set.of("client", "pack_flat", "pack_world");
+
+    /** From the command line, or from a file in the game folder, which a launcher that is already open cannot overlook. */
+    static final boolean BY_FILE = System.getProperty("bannerhost.test") == null && Files.exists(Path.of("bannerhost-test-mode.txt"));
+    private static final String MODE = readMode();
+    private static String readMode() { try { return BY_FILE ? Files.readString(Path.of("bannerhost-test-mode.txt")).trim() : System.getProperty("bannerhost.test", "core"); } catch (java.io.IOException e) { return "core"; } }
+    static String mode() { return MODE; }
+
+    /** The parts that matter most come first, in case somebody else's mod ends the run early. */
+    private static void packFlat() { PackTests.environment(script); PackTests.equipment(script); PackTests.show(script); PackTests.monsters(script); PackTests.load(script); regression(); ClientScenes.add(script); }
 
     private static void regression() {
         core();
         HostTests.add(script);
+        PhaseOneTests.add(script);
         PlaceTests.add(script);
         MonsterTests.add(script);
         if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
@@ -118,18 +138,18 @@ public final class ServerTests {
         if (script == null || over) return;
         if (e.phase == TickEvent.Phase.START) { Bench.begin(); return; }
         Bench.finish();
-        if (mode().equals("scenes") || mode().equals("client_rehearsal")) for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) r.run();
+        if (mode().equals("scenes") || mode().endsWith("_rehearsal")) for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) r.run();
         if (!script.tick()) return;
         over = true;
         script.print("RESULT " + script.passes + " passed, " + script.failures + " failed");
-        if (mode().equals("crash_write")) Runtime.getRuntime().halt(137);
+        if (mode().equals("crash_write") || mode().equals("travel_write")) Runtime.getRuntime().halt(137);
         if (mode().equals("persist_write")) {
             server.saveEverything(false, true, true);
             script.print("SAVED");
             Runtime.getRuntime().halt(137); // no orderly shutdown
         }
         try { Files.write(Path.of("bannerhost-test-report.txt"), script.results); } catch (java.io.IOException x) { x.printStackTrace(); }
-        if (mode().equals("client")) ClientScenes.finished = true; else server.halt(false);
+        if (CLIENT_MODES.contains(mode())) ClientScenes.finished = true; else server.halt(false);
     }
 
     // ---- helpers ----
@@ -163,7 +183,7 @@ public final class ServerTests {
 
     /** A hostile target that stands still, wears nothing and survives. */
     static Monster dummy(BlockPos at, double dx, double dz) {
-        var m = EntityType.PILLAGER.create(level);
+        var m = TestMonsters.DUMMY.get().create(level);
         m.moveTo(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 0.5 + dz, 180, 0);
         m.setNoAi(true);
         m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);

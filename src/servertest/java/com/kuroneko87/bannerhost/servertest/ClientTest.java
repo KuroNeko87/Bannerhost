@@ -12,10 +12,12 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Opens the prepared world, takes the pictures and closes the game. Only with -Dbannerhost.test=client. */
+/** Opens the prepared world, takes the pictures and closes the game. Only with one of the client modes in -Dbannerhost.test. */
 @Mod.EventBusSubscriber(modid = "bannerhost_tests", value = Dist.CLIENT)
 public final class ClientTest {
-    private static final boolean ON = "client".equals(System.getProperty("bannerhost.test"));
+    private static final boolean ON = (ServerTests.BY_FILE || System.getProperty("bannerhost.test") != null) && ServerTests.CLIENT_MODES.contains(ServerTests.mode());
+    /** The launcher opens the world itself. */
+    private static final boolean QUICK = ServerTests.BY_FILE;
     private static int title, ending; private static boolean opened; private static Class<?> lastScreen;
 
     @SubscribeEvent
@@ -24,16 +26,23 @@ public final class ClientTest {
         var mc = Minecraft.getInstance();
         Screen s = mc.screen;
         if (s != null && s.getClass() != lastScreen) { lastScreen = s.getClass(); System.out.println("[BHTEST] SCREEN " + lastScreen.getName() + " '" + s.getTitle().getString() + "'"); }
-        if (!opened && s instanceof TitleScreen && mc.getOverlay() == null && ++title > 40) {
+        if (ClientScenes.eyes == null) ClientScenes.eyes = new RealEyes();
+        if (!QUICK && !opened && s instanceof TitleScreen && mc.getOverlay() == null && ++title > 40) {
             opened = true;
-            ClientScenes.eyes = new RealEyes();
             mc.createWorldOpenFlows().loadLevel(s, "bhtest");
             return;
         }
         if (mc.level == null) return;
         mc.options.hideGui = true;
-        for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) r.run();
+        for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) try { r.run(); } catch (RuntimeException x) { x.printStackTrace(); } // a failed picture must not end the game
         if (ClientScenes.finished && ++ending > 40) mc.stop();
+    }
+
+    @Mod.EventBusSubscriber(modid = "bannerhost_tests", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static final class Renderers {
+        @SubscribeEvent public static void add(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers e) { e.registerEntityRenderer(TestMonsters.DUMMY.get(), c -> new net.minecraft.client.renderer.entity.HumanoidMobRenderer<TestMonsters.Dummy, net.minecraft.client.model.HumanoidModel<TestMonsters.Dummy>>(c, new net.minecraft.client.model.HumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.ZOMBIE)), 0.5F) {
+            @Override public net.minecraft.resources.ResourceLocation getTextureLocation(TestMonsters.Dummy d) { return new net.minecraft.resources.ResourceLocation("textures/entity/zombie/zombie.png"); }
+        }); }
     }
 
     private static final class RealEyes implements ClientScenes.Eyes {

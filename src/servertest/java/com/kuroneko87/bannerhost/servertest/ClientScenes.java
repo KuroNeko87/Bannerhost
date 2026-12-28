@@ -35,6 +35,7 @@ final class ClientScenes {
          .until(100, () -> a.ok != null).check(name, () -> Boolean.TRUE.equals(a.ok), () -> a.text);
     }
     static void picture(Script t, String name) { t.run(() -> { String n = String.format(Locale.ROOT, "%02d_%s.png", ++pictures, name); CLIENT.add(() -> eyes.picture(n)); }); }
+    static void picture(String name) { if (eyes == null) return; String n = String.format(Locale.ROOT, "%02d_%s.png", ++pictures, name); CLIENT.add(() -> eyes.picture(n)); }
     static boolean has(String id) { return ForgeRegistries.ITEMS.containsKey(new net.minecraft.resources.ResourceLocation(id)); }
     static String first(String... ids) { for (var i : ids) if (has(i)) return i; return null; }
 
@@ -42,7 +43,7 @@ final class ClientScenes {
     static void rehearse() {
         join("Viewer", new net.minecraft.core.BlockPos(0, -60, 0));
         eyes = new Eyes() {
-            @Override public void picture(String name) { script.print("NOTE picture " + name + ", soldier " + (a.controller.current() == null ? "idle" : a.controller.current().id()) + " " + a.castInfo()); }
+            @Override public void picture(String name) { script.print("NOTE picture " + name + (a == null ? "" : ", soldier " + (a.controller.current() == null ? "idle" : a.controller.current().id()) + " " + a.castInfo())); }
             @Override public boolean beaming(int entity) { return a.castInfo().contains("beam"); }
             @Override public boolean animator() { return false; }
             @Override public String shown() { return "[rehearsal]"; }

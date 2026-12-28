@@ -13,11 +13,11 @@ public final class Config {
     public enum Immunity { FOLLOW_WEAPON_MOD, VANILLA, IGNORE }
 
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE;
+    public static final ForgeConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE;
     public static final ForgeConfigSpec.EnumValue<Immunity> IMMUNITY;
     public static final ForgeConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF;
-    public static final ForgeConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS, MONSTER_ALLOW, MONSTER_DENY;
+    public static final ForgeConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS, TRAVEL, BOUNTY_CREDIT;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS, MONSTER_ALLOW, MONSTER_DENY, TRAVEL_DENY;
 
     static {
         var b = new ForgeConfigSpec.Builder();
@@ -27,6 +27,9 @@ public final class Config {
         RALLY_RANGE = b.comment("How far away soldiers answer the muster banner, and how far from its rally point a board may be for new recruits to go there.").defineInRange("rally_range", 48, 8, 128);
         LEASH = b.comment("How far a soldier under orders chases an enemy, measured from its post or leader.").defineInRange("chase_distance", 24, 4, 128);
         HEAL_OUT_OF_COMBAT = b.comment("Soldiers recover 1 health every 3 seconds after 20 seconds without combat.").define("heal_out_of_combat", true);
+        TRAVEL = b.comment("Soldiers who follow a player go with him into other dimensions. Those who cannot come stand guard where they are.").define("followers_change_dimension", true);
+        TRAVEL_RANGE = b.comment("How close to the player a follower must have been when he left.").defineInRange("follower_travel_range", 24, 4, 64);
+        TRAVEL_DENY = b.comment("Dimensions that followers do not enter, for example \"minecraft:the_end\".").defineListAllowEmpty(List.of("forbidden_dimensions"), List::of, o -> o instanceof String);
         b.pop().push("recruitment");
         BOARD_PLACES = b.comment("How many people look for service at one recruitment board. A recruitment pool in a data pack can say otherwise. Prices, classes and equipment are data too.").defineInRange("places_per_board", 4, 1, 6);
         RECRUIT_MINUTES = b.comment("Minutes until the next one arrives at a board. When it is full, the one who has waited longest leaves. A pool can say otherwise.").defineInRange("minutes_per_recruit", 20, 1, 10000);
@@ -50,6 +53,7 @@ public final class Config {
         PLAYER_LOOT = b.comment("Loot that normally needs a player kill.").define("player_only_loot", false);
         OWNER_EXPERIENCE = b.comment("Experience orbs.").define("experience", false);
         KILL_CREDIT = b.comment("Advancements and statistics.").define("kill_credit", false);
+        BOUNTY_CREDIT = b.comment("Bountiful only: a kill by soldiers alone counts for the bounties of every player nearby, as Bountiful does it by itself. A kill that a player took part in always counts.").define("bountiful_nearby_players", false);
         b.pop();
         SPEC = b.build();
     }

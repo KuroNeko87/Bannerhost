@@ -16,7 +16,8 @@ public final class CompatManager {
     /** Only versions listed in TestedVersions start, unless an admin opts in. */
     private static final List<Entry> MODULES = List.of(
             new Entry("spell_engine", "com.kuroneko87.bannerhost.compat.spellengine.SpellEngineModule"),
-            new Entry("bettercombat", "com.kuroneko87.bannerhost.compat.bettercombat.BetterCombatModule"));
+            new Entry("bettercombat", "com.kuroneko87.bannerhost.compat.bettercombat.BetterCombatModule"),
+            new Entry("bountiful", "com.kuroneko87.bannerhost.compat.bountiful.BountifulModule"));
 
     private static final Set<String> CAPABILITIES = new HashSet<>();
     public static final Map<String, String> STATUS = new LinkedHashMap<>();

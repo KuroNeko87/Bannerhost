@@ -26,6 +26,8 @@ License as stated in the tested jar, unless noted.
 | Epic Knights Dark Ages | 1.1 | MIT | Test equipment only |
 | EpicKnight Open Helms | 1.3 | Not specified in the jar | Test equipment only |
 | Swappable Helms | 1.0 | All Rights Reserved | Present in tests |
+| Bountiful | 6.0.4 | GPL-3.0 | One optional mixin on its death handler, only on this version. No code copied |
+| Kambrik, Kotlin for Forge | 6.1.1, 4.13.0 | GPL-3.0 for Kambrik, not stated in the Kotlin for Forge jar | Required by Bountiful in tests |
 | Architectury | 9.2.14 | LGPL-3.0 | Required by Epic Knights |
 
 **Better Combat:** the jar and the LICENSE file at the revision below both say GPL version 3, which is compatible with GPL-3.0-only.
@@ -38,6 +40,9 @@ License as stated in the tested jar, unless noted.
 
 | Jar | SHA-256 | Source revision consulted |
 |---|---|---|
+| `Bountiful-6.0.4+1.20.1-forge.jar` | `ba171d8cf146faa138563b4b7114742e1589fc444fce7503a1779eb80a8a4765` | None, the jar itself was read |
+| `Kambrik-6.1.1+1.20.1-forge.jar` | `37d0c2b03a1f3aacb30498d67c35adaca99dc9ecd30f66f383016f4cbc85be8e` | None |
+| `kotlinforforge-4.13.0-all.jar` | `519df112f1341b6d715c53a86700ce9ae448b6ce48ca9f5b67c470344d9d3e5e` | None |
 | `bettercombat-forge-1.9.0+1.20.1.jar` | `49c69dccf2c641246b4e3deca81ebac21f0ee119e81fc713b838b8e33569eea1` | `8814f0297bb8` |
 | `spell_engine-forge-1.10.10+1.20.1.jar` | `db7996c0fca65d50c9392dbc514c4de8a7ecccd1d8582052849515b9e7c3a1f8` | `d38efdb802a5` |
 | `spell_power-forge-1.6.1+1.20.1.jar` | `03dd31bebf21816a1199454b635e8713e78a5e3bb7ce817618db06aa198e8f48` | `699b374a9e4c` |

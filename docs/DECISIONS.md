@@ -2,6 +2,16 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-28, closing Phase 1
+
+| Decision | Reason |
+|---|---|
+| Followers are taken along by the leader's change of dimension, not by portals | Works for every kind of portal, teleport and mod, and a guard cannot stray |
+| A journey is written to the purchase journal at once | Two dimensions are saved at different moments. The journal says which one is right |
+| Waiting places are chosen by one replaceable function per soldier | Squads and formations can put their own positions there |
+| Kills by soldiers alone do not count for bounties. Approved | A bounty is the player's work |
+| Test creatures have types of their own | Mods such as Villagers Reborn replace Minecraft's illagers and villagers |
+
 ## 2026-12-27, recruiting people instead of summoning them
 
 | Decision | Reason |

@@ -12,6 +12,7 @@ import com.kuroneko87.bannerhost.host.Order;
 import com.kuroneko87.bannerhost.menu.SoldierMenu;
 import com.kuroneko87.bannerhost.military.ClassRegistry;
 import com.kuroneko87.bannerhost.military.SoldierClass;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -38,6 +39,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.registries.ForgeRegistries;
 import javax.annotation.Nullable;
@@ -108,8 +110,9 @@ public class Soldier extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new FightGoal());
-        goalSelector.addGoal(2, new FollowGoal());
-        goalSelector.addGoal(3, new PostGoal());
+        goalSelector.addGoal(2, new StandbyGoal());
+        goalSelector.addGoal(3, new FollowGoal());
+        goalSelector.addGoal(4, new PostGoal());
     }
 
     // ---- class ----
@@ -182,25 +185,56 @@ public class Soldier extends PathfinderMob {
         return CompatManager.has("spell_casting") && ClassRegistry.get(activeClass).spells().stream().anyMatch(x -> x.use().equals("attack")) ? Engagement.Kind.MAGIC : Engagement.Kind.MELEE;
     }
 
+    /** An enemy he sees but finds no place at, or null. */
+    @Nullable private LivingEntity waitingFor;
+    @Nullable public LivingEntity waitingFor() { return waitingFor; }
+    /** Where he waits meanwhile. A formation can put its own answer here. */
+    public Standby.Positions standby = Standby.RING;
+    /** Enemies he could not get to, and until when he leaves them alone. */
+    private final Map<LivingEntity, Long> unreachable = new WeakHashMap<>();
+
     private void chooseTarget() {
         double range = getAttributeValue(Attributes.FOLLOW_RANGE);
-        var near = new ArrayList<LivingEntity>();
+        long now = level().getGameTime();
+        waitingFor = null;
+        record Seen(LivingEntity e, double cost) {}
+        var near = new ArrayList<Seen>();
         for (var e : EnemyScan.around(this, 32))
-            if (e != this && e.isAlive() && e.level() == level() && distanceToSqr(e) < range * range && Allegiance.stance(this, e) == Stance.ENEMY && canAttack(e) && inLeash(e)) near.add(e);
-        near.sort(Comparator.comparingDouble(this::distanceToSqr));
+            if (e != this && e.isAlive() && e.level() == level() && distanceToSqr(e) < range * range && Allegiance.stance(this, e) == Stance.ENEMY && canAttack(e) && inLeash(e) && unreachable.getOrDefault(e, 0L) < now) near.add(new Seen(e, distanceTo(e) - help(e)));
+        near.sort(Comparator.comparingDouble(Seen::cost));
         int looked = 0;
-        for (var e : near) {
-            if (++looked > 12) return;
-            if (!Engagement.hasRoom(e, this) || !getSensing().hasLineOfSight(e)) continue;
-            setTarget(e);
+        for (var x : near) {
+            if (++looked > 16) return;
+            boolean room = Engagement.hasRoom(x.e, this);
+            if (!room && waitingFor != null || !getSensing().hasLineOfSight(x.e)) continue;
+            if (!room) { waitingFor = x.e; continue; }
+            waitingFor = null;
+            setTarget(x.e);
             return;
         }
+    }
+
+    /** An enemy that presses a comrade counts as nearer than it is, most of all when the comrade is badly hurt. */
+    private double help(LivingEntity e) {
+        var ally = e instanceof Mob m ? m.getTarget() : null;
+        if (ally == null || ally == this || Allegiance.stance(this, ally) != Stance.ALLY) return 0;
+        return ally.getHealth() < ally.getMaxHealth() / 2 ? 8 : 4;
+    }
+
+    /** Whether his orders let him stand there. */
+    public boolean mayGo(Vec3 at) {
+        double leash = Config.LEASH.get();
+        return switch (order.kind()) {
+            case FREE -> true;
+            case GUARD -> !here() || order.pos().distToCenterSqr(at) < leash * leash;
+            case FOLLOW -> { var p = level().getPlayerByUUID(order.leader()); yield (p != null ? p.position() : leaderPos != null ? leaderPos : position()).distanceToSqr(at) < leash * leash; }
+        };
     }
 
     @Override
     public void setTarget(@Nullable LivingEntity e) {
         super.setTarget(e);
-        if (getTarget() != null) Engagement.join(getTarget(), this);
+        if (getTarget() != null) { waitingFor = null; Engagement.join(getTarget(), this); }
     }
 
     private boolean keeps(LivingEntity e) {
@@ -209,14 +243,14 @@ public class Soldier extends PathfinderMob {
     }
 
     /** Under orders a soldier does not chase enemies across the map. */
-    private boolean inLeash(LivingEntity e) {
-        double leash = Config.LEASH.get();
-        return switch (order.kind()) {
-            case FREE -> true;
-            case GUARD -> order.pos().distToCenterSqr(e.position()) < leash * leash || !here();
-            case FOLLOW -> { var p = level().getPlayerByUUID(order.leader()); yield p == null || p.distanceToSqr(e) < leash * leash; }
-        };
-    }
+    private boolean inLeash(LivingEntity e) { return mayGo(e.position()); }
+    /** Where and when he last saw the player he follows. */
+    @Nullable public Vec3 leaderPos;
+    public long leaderSeen;
+
+    /** Nobody walks into another dimension by accident. Followers are taken there by Travel. */
+    @Override public boolean canChangeDimensions() { return false; }
+
     /** A post in another dimension cannot be walked to, so the soldier stays where it is. */
     private boolean here() { return order.dimension() == null || order.dimension().equals(level().dimension().location().toString()); }
 
@@ -394,10 +428,11 @@ public class Soldier extends PathfinderMob {
 
     /** Moves to a sensible distance. The controller does the fighting. */
     private final class FightGoal extends Goal {
-        private int repath;
+        private int repath, stuck;
         FightGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() { return getTarget() != null && !isStunned(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { repath = 0; stuck = 0; }
         @Override public void stop() { getNavigation().stop(); }
         @Override public void tick() {
             var t = getTarget();
@@ -406,8 +441,37 @@ public class Soldier extends PathfinderMob {
             var c = controller.current();
             if (c != null && c.rooted()) { getNavigation().stop(); return; }
             double want = controller.preferredDistance();
-            if (MeleeAction.gap(Soldier.this, t) <= want && hasLineOfSight(t)) getNavigation().stop();
-            else if (--repath <= 0) { repath = 10 + random.nextInt(6); getNavigation().moveTo(t, 1.1); }
+            if (MeleeAction.gap(Soldier.this, t) <= want && hasLineOfSight(t)) { getNavigation().stop(); stuck = 0; }
+            else if (--repath <= 0) {
+                repath = 10 + random.nextInt(6);
+                getNavigation().moveTo(t, 1.1);
+                var path = getNavigation().getPath();
+                // Whoever cannot get to his enemy gives up the place to somebody who can.
+                stuck = path == null || !path.canReach() ? stuck + 1 : 0;
+                if (stuck >= 6) { unreachable.put(t, level().getGameTime() + 100); setTarget(null); }
+            }
+        }
+    }
+
+    /** Waits near an enemy whose places are all taken, ready to step in. Plans rarely and keeps to the plan. */
+    private final class StandbyGoal extends Goal {
+        @Nullable private BlockPos spot;
+        @Nullable private LivingEntity enemy;
+        private long again;
+        StandbyGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return getTarget() == null && waitingFor != null && waitingFor.isAlive() && !isStunned(); }
+        @Override public void start() { if (enemy != waitingFor) { spot = null; again = 0; } }
+        @Override public void stop() { getNavigation().stop(); }
+        @Override public void tick() {
+            var e = waitingFor;
+            if (e == null) return;
+            getLookControl().setLookAt(e, 30, 30);
+            long now = level().getGameTime();
+            boolean moved = spot != null && e == enemy && spot.distToCenterSqr(e.position()) > (fightsAs() == Engagement.Kind.MELEE ? 64 : 256);
+            if ((spot == null || e != enemy || moved || !mayGo(Vec3.atBottomCenterOf(spot))) && now >= again && Standby.mayPlan(level())) {
+                enemy = e; spot = standby.place(Soldier.this, e); again = now + 40 + random.nextInt(20);
+                if (spot != null && spot.distToCenterSqr(position()) > 2.25 && !getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 1)) spot = null;
+            }
         }
     }
 

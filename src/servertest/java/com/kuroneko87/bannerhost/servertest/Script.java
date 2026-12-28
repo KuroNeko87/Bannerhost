@@ -24,13 +24,13 @@ final class Script {
 
     /** Adds steps that run directly after the current one. */
     void next(java.util.function.Consumer<Script> more) {
-        var rest = new ArrayList<>(steps); var now = rest.isEmpty() ? null : rest.remove(0);
-        var extra = new Script(); more.accept(extra);
-        steps.clear(); if (now != null) steps.add(now);
-        for (var s : extra.steps) steps.add(s);
-        steps.addAll(rest);
-        extra.parent = this;
+        var all = new ArrayList<>(steps); var extra = new Script(); extra.parent = this; more.accept(extra);
+        // Several calls in one step keep their order: later ones go behind the earlier ones.
+        if (all.isEmpty() || all.get(0) != asking) { asking = all.isEmpty() ? null : all.get(0); behind = 1; }
+        all.addAll(Math.min(behind, all.size()), extra.steps); behind += extra.steps.size();
+        steps.clear(); steps.addAll(all);
     }
+    private Object asking; private int behind;
     private Script parent;
 
     void report(boolean ok, String name, String detail) {

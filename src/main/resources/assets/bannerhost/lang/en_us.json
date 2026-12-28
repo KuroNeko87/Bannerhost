@@ -74,5 +74,7 @@
   "bannerhost.board.coming": "%s is on the way to you",
   "bannerhost.refused.gone": "Somebody else was faster",
   "tag.item.bannerhost.recruitment_board.seal": "seal",
-  "recruitment_pool.bannerhost.muster_hall": "Muster Hall"
+  "recruitment_pool.bannerhost.muster_hall": "Muster Hall",
+  "bannerhost.travel.came": "%s soldiers came with you",
+  "bannerhost.travel.some": "%s soldiers came with you, %s stand guard where you left them"
 }

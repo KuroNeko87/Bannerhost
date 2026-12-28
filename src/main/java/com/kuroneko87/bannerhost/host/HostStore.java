@@ -63,6 +63,7 @@ public final class HostStore {
         Allegiance.clear();
         com.kuroneko87.bannerhost.combat.Engagement.clear();
         com.kuroneko87.bannerhost.combat.EnemyScan.clear();
+        com.kuroneko87.bannerhost.combat.Standby.clear();
         com.kuroneko87.bannerhost.monster.MonsterTargeting.forget();
     }
 
@@ -112,6 +113,21 @@ public final class HostStore {
         } catch (IOException e) { Bannerhost.LOG.error("Cannot save the host file", e); }
     }
 
+    private final Travel travel = new Travel(this);
+
+    /** Written at once. After a crash one dimension may be older than the other, and the soldier must be in exactly one. */
+    void travelled(Soldier s, String from) {
+        var to = s.level().dimension().location().toString();
+        journal.values().removeIf(t -> t.kind == Transaction.Kind.TRAVEL && t.soldier.equals(s.soldierId));
+        var t = new Transaction(UUID.randomUUID(), s.soldierId, s.soldierId, Transaction.Kind.TRAVEL, s.saveWithoutId(new CompoundTag()), to, s.blockPosition());
+        t.paid = true; t.playerSaved = true; t.left = from;
+        journal.put(t.id, t);
+        var e = roster.get(s.soldierId);
+        if (e != null) e.refresh(s);
+        write();
+    }
+    void leaderDied(UUID player) { travel.leaderDied(player); }
+
     public void changed() { dirty = true; }
     public static void touch() { if (active != null) active.dirty = true; }
 
@@ -132,6 +148,8 @@ public final class HostStore {
     public boolean admit(Soldier s) {
         var id = s.soldierId;
         if (voided.contains(id)) { Bannerhost.LOG.info("{} was never paid for before the last crash and leaves", s.getName().getString()); return false; }
+        // He has gone to another dimension, and this is what the old one remembered before a crash.
+        for (var t : journal.values()) if (t.kind == Transaction.Kind.TRAVEL && t.soldier.equals(id) && !t.dimension.equals(s.level().dimension().location().toString())) { Bannerhost.LOG.info("{} is in {} by now", s.getName().getString(), t.dimension); return false; }
         var other = live.get(id);
         if (other != null && other != s && !other.isRemoved()) {
             held.add(s.saveWithoutId(new CompoundTag()));
@@ -147,7 +165,7 @@ public final class HostStore {
             roster.put(id, e);
         } else { s.standing = e.standing; s.order = e.order; }
         e.state = RosterEntry.State.ACTIVE;
-        for (var t : List.copyOf(journal.values())) if (t.soldier.equals(id) && t.paid != null) { settle(t, s); journal.remove(t.id); }
+        for (var t : List.copyOf(journal.values())) if (t.kind != Transaction.Kind.TRAVEL && t.soldier.equals(id) && t.paid != null) { settle(t, s); journal.remove(t.id); }
         e.refresh(s);
         dirty = true;
         return true;
@@ -218,7 +236,7 @@ public final class HostStore {
     void playerSaved(UUID player) { for (var t : journal.values()) if (t.payer.equals(player)) t.playerSaved = true; }
     void worldSaved(ServerLevel level) {
         var d = level.dimension().location().toString();
-        for (var t : journal.values()) if (t.dimension.equals(d)) t.worldSaved = true;
+        for (var t : journal.values()) { if (d.equals(t.left)) t.left = null; if (t.dimension.equals(d)) t.worldSaved = true; }
         if (level == server.overworld() && dirty) write();
     }
 
@@ -229,10 +247,11 @@ public final class HostStore {
         for (var s : List.copyOf(live.values())) if ((now + s.getId()) % 40 == 0) { var e = roster.get(s.soldierId); if (e != null && e.refresh(s)) dirty = true; }
         for (var i = journal.values().iterator(); i.hasNext(); ) {
             var t = i.next();
-            if (!t.playerSaved || !t.worldSaved) continue;
+            if (!t.playerSaved || !t.worldSaved || t.left != null) continue;
             if (t.settledAt == 0) t.settledAt = now;
             else if (now - t.settledAt > 200) { i.remove(); dirty = true; }
         }
+        travel.tick(server);
         for (var i = missing.iterator(); i.hasNext(); ) if (i.next().tick()) i.remove();
     }
 
@@ -243,7 +262,7 @@ public final class HostStore {
     void recover() {
         for (var t : List.copyOf(journal.values())) {
             if (t.paid == null) t.paid = marked(t.payer, t.id);
-            if (t.kind != Transaction.Kind.RECRUIT) continue; // settled when the soldier loads
+            if (t.kind != Transaction.Kind.RECRUIT && t.kind != Transaction.Kind.TRAVEL) continue; // settled when the soldier loads
             if (t.paid) missing.add(new Recovery(t));
             else { voided.add(t.soldier); roster.remove(t.soldier); journal.remove(t.id); }
             dirty = true;
@@ -289,7 +308,7 @@ public final class HostStore {
                 s.load(t.detail);
                 s.setUUID(UUID.randomUUID());
                 l.addFreshEntity(s);
-                Bannerhost.LOG.info("Restored recruit {} after a crash", s.getName().getString());
+                Bannerhost.LOG.info("Restored {} after a crash", s.getName().getString());
             }
             chunks.forEach((level, set) -> set.forEach(c -> level.setChunkForced(c.x, c.z, false)));
             journal.remove(t.id);

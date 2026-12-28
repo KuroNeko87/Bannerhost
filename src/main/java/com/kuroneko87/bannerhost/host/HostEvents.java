@@ -4,6 +4,8 @@ package com.kuroneko87.bannerhost.host;
 import com.kuroneko87.bannerhost.Bannerhost;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.event.TickEvent;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.*;
@@ -21,5 +23,6 @@ public final class HostEvents {
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e) { if (e.phase == TickEvent.Phase.END && HostStore.get() != null) HostStore.get().tick(); }
     @SubscribeEvent public static void saved(LevelEvent.Save e) { if (e.getLevel() instanceof ServerLevel l && HostStore.get() != null) HostStore.get().worldSaved(l); }
     @SubscribeEvent public static void playerSaved(PlayerEvent.SaveToFile e) { if (HostStore.get() != null) HostStore.get().playerSaved(e.getEntity().getUUID()); }
+    @SubscribeEvent(priority = EventPriority.LOWEST) public static void died(LivingDeathEvent e) { if (e.getEntity() instanceof Player p && !p.level().isClientSide && HostStore.get() != null) HostStore.get().leaderDied(p.getUUID()); }
     @SubscribeEvent public static void left(PlayerEvent.PlayerLoggedOutEvent e) { if (HostStore.get() != null) HostStore.get().leaderLeft(e.getEntity().getUUID()); }
 }

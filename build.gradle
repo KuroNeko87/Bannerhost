@@ -21,7 +21,7 @@ minecraft {
         configureEach {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'info'
-            args '-mixin.config=bannerhost.spell_engine.mixins.json'
+            args '-mixin.config=bannerhost.spell_engine.mixins.json', '-mixin.config=bannerhost.bountiful.mixins.json'
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             mods { bannerhost { source sourceSets.main } }
@@ -69,7 +69,7 @@ tasks.withType(AbstractArchiveTask).configureEach {
 
 tasks.named('jar', Jar).configure {
     from 'LICENSE', 'NOTICE'
-    manifest { attributes('MixinConfigs': 'bannerhost.spell_engine.mixins.json', 'Implementation-Version': project.version) }
+    manifest { attributes('MixinConfigs': 'bannerhost.spell_engine.mixins.json,bannerhost.bountiful.mixins.json', 'Implementation-Version': project.version) }
     finalizedBy 'reobfJar'
 }
 

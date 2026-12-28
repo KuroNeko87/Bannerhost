@@ -78,7 +78,7 @@ final class SpellTests {
 
         t.section("healing").run(() -> { at = nextSite(); Allegiance.setDiplomacy("t:red", "t:blue", Stance.ENEMY);
               a = soldier(at, 0, 0, "t:red", "healer", null, null); b = soldier(at, 3, 3, "t:red", "bannerhost:militia", null, null); c = soldier(at, -3, 3, "t:red", "bannerhost:militia", null, null); d = soldier(at, 0, 5, "t:blue", "bannerhost:militia", null, null);
-              for (var s : List.of(a, b, c, d)) { hold(s); s.setNoAi(s != a); } give(a, "spell_power:healing", 6); b.setHealth(15); c.setHealth(6); d.setHealth(4); })
+              for (var s : List.of(a, b, c, d)) { hold(s); s.setNoAi(s != a); } give(a, "spell_power:healing", 6); }).pause(2).run(() -> { b.setHealth(15); c.setHealth(6); d.setHealth(4); })
           .until(80, () -> spell(a).released > 0).pause(2)
           .check("heals the most wounded ally first", () -> c.getHealth() > 6 && b.getHealth() == 15, () -> "6 to " + c.getHealth() + ", other ally " + b.getHealth())
           .check("never the enemy", () -> d.getHealth() == 4, () -> d.getHealth())
