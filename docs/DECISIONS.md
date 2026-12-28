@@ -2,13 +2,14 @@
 
 Newest first. "Approved" means approved by the project owner.
 
-## 2026-12-27, monsters against soldiers
+## 2026-12-27, monsters against soldiers, and soldiers without their leader
 
 | Decision | Reason |
 |---|---|
 | Hostile monsters attack soldiers unprovoked. Approved | Guards, armour, shields, healing and morale only matter under real danger |
 | One added goal of lowest rank. Nothing replaced | Players and villagers keep their place, and other mods' targeting stays intact |
 | Creepers have their own setting, off by default | They would blow up guarded buildings |
+| Followers stand guard where they are when their leader logs out, and wait for a new order when he returns. Confirmed in play | On a server an army must not wander or stay without orders while its leader is away |
 | Neutral creatures keep their rules, and soldiers respect them too | A guard who attacks a calm enderman starts fights nobody ordered |
 | Subclassed target goals and brains are left alone. Tags and settings can add the former | Their conditions cannot be copied safely |
 

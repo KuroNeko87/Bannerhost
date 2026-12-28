@@ -95,7 +95,8 @@ Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when 
 
 ## Open
 
-- Playing by hand: orders by horn, the feel of a night fight, and the item art in the world. The soldier screen has been seen on a real client in pictures only.
+- Followers do not go through portals. While their leader is in another dimension they keep the follow order, stay behind, and have no limit on how far they chase an enemy.
+- Playing by hand has begun, and the first impression is good. Still to be judged: orders by horn, the feel of a night fight, and the item art in the world. The soldier screen has been seen on a real client in pictures only.
 - Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.
 - Of the pack's modded monsters only Dwarfs' Tyranny has been tried. Bones Uprising, Savage and Ravage, Ancient Remnants and Alex's Mobs have not.
 - Soldiers without a place at a target wait where they are. They do not circle, queue or look for a better position.
