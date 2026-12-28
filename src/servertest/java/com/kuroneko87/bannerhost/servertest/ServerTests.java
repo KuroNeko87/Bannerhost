@@ -84,6 +84,8 @@ public final class ServerTests {
             case "crash_read" -> HostTests.crashRead(script);
             case "bench_monsters" -> Bench.monsters(script);
             case "slimes" -> MonsterTests.slimes(script);
+            case "worldgen" -> PlaceTests.world(script);
+            case "places" -> PlaceTests.add(script);
             case "monsters" -> MonsterTests.add(script);
             case "host" -> HostTests.add(script);
             case "bench" -> Bench.add(script);
@@ -105,6 +107,7 @@ public final class ServerTests {
     private static void regression() {
         core();
         HostTests.add(script);
+        PlaceTests.add(script);
         MonsterTests.add(script);
         if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
         if (CompatManager.has("spell_casting")) SpellTests.add(script);

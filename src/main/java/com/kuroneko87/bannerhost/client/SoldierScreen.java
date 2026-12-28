@@ -54,7 +54,10 @@ public final class SoldierScreen extends AbstractContainerScreen<SoldierMenu> {
         g.fill(x + 176, y + 2, x + 177, y + imageHeight - 2, 0xFF7D6A47);
         for (var s : menu.slots) { g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, 0xFF5B4A30); g.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, 0xFFA18D66); }
         g.fill(x + 28, y + 17, x + 76, y + 89, 0xFF3A2F20);
-        if (menu.soldier != null) InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 52, y + 84, 30, x + 52 - mx, y + 40 - my, menu.soldier);
+        if (menu.soldier == null) return;
+        SoldierRenderer.portrait = true;
+        try { InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 52, y + 84, 30, x + 52 - mx, y + 40 - my, menu.soldier); }
+        finally { SoldierRenderer.portrait = false; }
     }
 
     @Override

@@ -36,6 +36,10 @@ public final class SoldierRenderer extends HumanoidMobRenderer<Soldier, SoldierR
                 new HumanoidArmorModel<>(c.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), c.getModelManager()));
     }
 
+    /** Set while a screen draws a portrait, which needs no name above the head. */
+    static boolean portrait;
+    @Override protected boolean shouldShowName(Soldier s) { return !portrait && super.shouldShowName(s); }
+
     @Override public ResourceLocation getTextureLocation(Soldier s) { return skin(s.look()); }
 
     private static final class HeldItems extends RenderLayer<Soldier, Model> {

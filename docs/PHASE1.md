@@ -15,6 +15,7 @@
 | Part | What works |
 |---|---|
 | Recruitment | A board lists named people with their own face, class, equipment and price. A recruit walks in from out of sight. See [RECRUITMENT.md](RECRUITMENT.md) |
+| Outposts and muster halls | Generated on level, dry ground, each with its own kind of recruits |
 | Rally point | The muster banner names a place where soldiers and new recruits gather |
 | Looks | 16 original skins, kept for life |
 | Payment | Nuggets, ingots and blocks with change, items and experience levels. Other currencies can add their own type |
@@ -41,7 +42,9 @@
 | With the pack's Dungeon Difficulty and its settings | A golem in the nether doubles its health, a soldier stays at 20 |
 | Crash after a purchase, with nothing, only the player, only the world, or everything saved | 5 of 5 in each case, repeated with the board. Gold, recruit, promotion and equipment always agree |
 | Recruitment board, pools and rally point, with all other Phase 1 checks | 67 of 67, three runs |
-| Everything with the recruitment board, the client test's mod set and the client scenes, rehearsed on a server | 195 of 196. The last one was a fault of the rehearsal; the client scenes pass 18 of 18 since it was corrected |
+| Outposts and hall placed in several directions, one recruit hired at each | 16 of 16 |
+| Generated in worlds with real terrain | 16 of 16 places in two seeds stand on supported, level ground with a whole board |
+| Everything, with the client test's mod set and the client scenes, rehearsed on a server | 212 of 212 |
 | 5,000 random clicks in the equipment screen | Nothing lost or doubled |
 
 These server runs used Forge 47.4.28 and Java 21.
@@ -99,10 +102,9 @@ Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when 
 
 ## Open
 
-- The board, its screen and the new skins have not been seen on a real client yet.
-- Recruitment outposts and muster halls do not exist in the world yet. Until then only the crafted board brings recruits.
+- Outposts and muster halls have been generated and checked on a server, not yet visited on a real client, and not tested beside the terrain and structure mods of the pack.
 - Followers do not go through portals. While their leader is in another dimension they keep the follow order, stay behind, and have no limit on how far they chase an enemy.
-- Playing by hand has begun, and the first impression is good. Still to be judged: orders by horn, the feel of a night fight, and the item art in the world. The soldier screen has been seen on a real client in pictures only.
+- Playing by hand: the board, its screen, the skins and a promotion have been seen in a real game and work. Still to be judged: orders by horn, the rally point and the feel of a night fight.
 - Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.
 - Of the pack's modded monsters only Dwarfs' Tyranny has been tried. Bones Uprising, Savage and Ravage, Ancient Remnants and Alex's Mobs have not.
 - Soldiers without a place at a target wait where they are. They do not circle, queue or look for a better position.

@@ -8,6 +8,7 @@ import com.kuroneko87.bannerhost.compat.CompatManager;
 import com.kuroneko87.bannerhost.net.Net;
 import com.kuroneko87.bannerhost.soldier.PolearmItem;
 import com.kuroneko87.bannerhost.soldier.Soldier;
+import com.kuroneko87.bannerhost.world.LevelGroundStructure;
 import com.mojang.logging.LogUtils;
 import com.kuroneko87.bannerhost.item.CommandHornItem;
 import com.kuroneko87.bannerhost.item.MusterBannerItem;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
@@ -74,6 +76,9 @@ public final class Bannerhost {
     public static final RegistryObject<MenuType<SoldierMenu>> SOLDIER_MENU = MENUS.register("soldier", () -> IForgeMenuType.create(SoldierMenu::new));
     public static final RegistryObject<MenuType<BoardMenu>> BOARD_MENU = MENUS.register("recruitment_board", () -> IForgeMenuType.create(BoardMenu::new));
 
+    private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, ID);
+    public static final RegistryObject<StructureType<LevelGroundStructure>> LEVEL_GROUND = STRUCTURES.register("level_ground", () -> () -> LevelGroundStructure.CODEC);
+
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.bannerhost")).icon(() -> new ItemStack(BOARD_ITEM.get()))
             .displayItems((p, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get()))).build());
@@ -86,6 +91,7 @@ public final class Bannerhost {
         ITEMS.register(bus);
         MENUS.register(bus);
         TABS.register(bus);
+        STRUCTURES.register(bus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(SOLDIER.get(), Soldier.attributes().build()));
         bus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(CompatManager::load));

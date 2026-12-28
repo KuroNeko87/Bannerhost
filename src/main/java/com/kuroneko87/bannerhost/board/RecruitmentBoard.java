@@ -94,7 +94,7 @@ public final class RecruitmentBoard extends BlockEntity {
     public record Way(BlockPos start, BlockPos post) {}
 
     /**
-     * A recruit comes walking from a short way off, if possible from where the player does not see him appear.
+     * At a found board people come out of the buildings, if there are any. Otherwise a recruit comes walking from a short way off, if possible from where the player does not see him appear.
      * If no such place can be reached, as in a closed room, he starts in front of the board.
      */
     @Nullable
@@ -104,20 +104,23 @@ public final class RecruitmentBoard extends BlockEntity {
         for (int i = 0; i < 40 && post == null; i++) post = ground(l, worldPosition.relative(f, 1 + r.nextInt(i < 20 ? 3 : 4)).relative(f.getCounterClockWise(), r.nextInt(5) - 2), 2);
         if (post == null) return null;
         var walker = Bannerhost.SOLDIER.get().create(l);
-        BlockPos seen = null;
-        for (int i = 0, tries = 0; i < 60 && tries < 12; i++) {
-            double angle = r.nextDouble() * Math.PI * 2, far = 10 + r.nextInt(8);
+        BlockPos seen = null, outside = null;
+        boolean found = getBlockState().getValue(RecruitmentBoardBlock.FOUND);
+        for (int i = 0, tries = 0; i < (found ? 150 : 60) && tries < (found ? 24 : 12); i++) {
+            double angle = r.nextDouble() * Math.PI * 2, far = found ? 6 + r.nextInt(12) : 10 + r.nextInt(8);
             var at = ground(l, worldPosition.offset((int) Math.round(Math.cos(angle) * far), 0, (int) Math.round(Math.sin(angle) * far)), 5);
             if (at == null) continue;
             boolean visible = visible(l, p, at);
-            if (visible && seen != null) continue;
+            boolean indoors = found && !l.canSeeSky(at);
+            if (visible && seen != null || found && !visible && !indoors && outside != null) continue;
             tries++;
             walker.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0); walker.setOnGround(true);
             var path = walker.getNavigation().createPath(post, 1);
             if (path == null || !path.canReach()) continue;
-            if (!visible) return new Way(at, post);
-            seen = at;
+            if (!visible && (indoors || !found)) return new Way(at, post);
+            if (visible) seen = at; else outside = at;
         }
+        if (outside != null) return new Way(outside, post);
         return new Way(seen != null ? seen : post, post);
     }
 

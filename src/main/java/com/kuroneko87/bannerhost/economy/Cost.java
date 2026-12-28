@@ -33,7 +33,7 @@ public interface Cost {
                 Codec.STRING.fieldOf("item").forGetter(Items::item), Codec.intRange(1, 6400).fieldOf("count").forGetter(Items::count)).apply(i, Items::new));
         @Override public String type() { return "items"; }
         @Override public boolean take(Purse p) { return p.take(s -> ItemMatch.test(item, s), count); }
-        @Override public Component describe() { return Component.literal(count + " ").append(ItemMatch.name(item)); }
+        @Override public Component describe() { return Component.literal(count + "x ").append(ItemMatch.name(item)); }
     }
 
     /** Coins of different value. Pays with the smallest first and gives change. */
@@ -78,7 +78,7 @@ public interface Cost {
             var c = known();
             if (c.isEmpty()) return Component.literal(price + " ?");
             MutableComponent out = Component.empty(); int left = price;
-            for (int k = c.size() - 1; k >= 0; k--) { int n = left / c.get(k).getValue(); if (n == 0) continue; left -= n * c.get(k).getValue(); if (!out.getSiblings().isEmpty()) out.append(", "); out.append(Component.literal(n + " ").append(c.get(k).getKey().getDescription())); }
+            for (int k = c.size() - 1; k >= 0; k--) { int n = left / c.get(k).getValue(); if (n == 0) continue; left -= n * c.get(k).getValue(); if (!out.getSiblings().isEmpty()) out.append(", "); out.append(Component.literal(n + "x ").append(c.get(k).getKey().getDescription())); }
             return out;
         }
     }

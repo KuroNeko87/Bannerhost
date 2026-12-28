@@ -1,6 +1,6 @@
 # Recruitment
 
-A recruitment board lists people who look for service. Each has a name, a face, a class, maybe equipment, and a price. Whoever is hired starts out of sight, 10 to 17 blocks away, and walks to the board or to the player's rally point. If no such place can be reached, as in a closed room, the recruit starts in front of the board. If there is no room there either, nothing is charged.
+A recruitment board lists people who look for service. Each has a name, a face, a class, maybe equipment, and a price. Whoever is hired starts out of sight, 10 to 17 blocks away, and walks to the board or to the player's rally point. At a place found in the world, people come out of its buildings if they can. If no such place can be reached, as in a closed room, the recruit starts in front of the board. If there is no room there either, nothing is charged.
 
 A board starts full. Then one new person arrives at a time. When the board is full, the one who has waited longest leaves.
 
@@ -43,7 +43,7 @@ A pool. `places` and `minutes_per_recruit` are optional:
 
 Entries whose class or equipment needs an absent mod are skipped. A price can also be made of `items` or `levels`.
 
-Bannerhost has three pools: `common` for crafted boards, `spearmen` and `swordsmen`. A board with another pool, as a structure or a map would use it:
+Bannerhost has four pools: `common` for crafted boards, `spearmen`, `swordsmen` and `muster_hall`. A board with another pool, as a structure or a map would use it:
 
 ```
 /give @s bannerhost:recruitment_board{BlockStateTag:{found:"true"},BlockEntityTag:{Pool:"bannerhost:spearmen"}}
@@ -51,11 +51,15 @@ Bannerhost has three pools: `common` for crafted boards, `spearmen` and `swordsm
 
 `found` boards give no item when they are broken.
 
-## Next: places in the world
+## Places in the world
 
-Not built yet.
+| Place | Look | Board |
+|---|---|---|
+| Recruitment outpost, common | A small fenced yard with a striped canopy, dummies and targets. Red for spearmen, blue for swordsmen | 4 places, pool `spearmen` or `swordsmen` |
+| Muster hall, rare | A walled yard with a gatehouse and a timber-framed house | 6 places, pool `muster_hall`. Recruits come out of the house |
 
-1. **Outposts** near roads and plains: a small covered yard with a `found` board and a specialised pool.
-2. **Muster halls**, larger and rarer: a walled yard with a gate, from which recruits come out.
+They appear in newly generated chunks, in the biomes where villages of plains, savanna, taiga and snow can stand, and outposts also in forests. They keep away from villages, water and steep slopes. `/locate structure bannerhost:muster_hall` finds one.
+
+Everything about them is data under `data/bannerhost/worldgen` and `data/bannerhost/structures`: biomes by tag (`bannerhost:has_structure/...`), spacing in the structure sets, buildings in the template pools. The structure type `bannerhost:level_ground` places one building from a pool where the terrain differs by at most `max_height_difference` blocks, and fills holes under its floor. Packs and add-ons can use it for buildings of their own.
 
 Later the system can grow by recruiters, training grounds, archery ranges, academies and larger barracks.

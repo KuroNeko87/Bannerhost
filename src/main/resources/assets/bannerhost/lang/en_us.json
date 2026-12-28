@@ -73,5 +73,6 @@
   "bannerhost.board.unequipped": "Brings no equipment",
   "bannerhost.board.coming": "%s is on the way to you",
   "bannerhost.refused.gone": "Somebody else was faster",
-  "tag.item.bannerhost.recruitment_board.seal": "seal"
+  "tag.item.bannerhost.recruitment_board.seal": "seal",
+  "recruitment_pool.bannerhost.muster_hall": "Muster Hall"
 }

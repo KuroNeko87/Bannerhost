@@ -212,5 +212,6 @@
     }
    }
   }
- ]
+ ],
+ "ambientocclusion": false
 }

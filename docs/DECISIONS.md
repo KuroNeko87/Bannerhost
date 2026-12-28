@@ -11,6 +11,7 @@ Newest first. "Approved" means approved by the project owner.
 | Who comes, how often and for what price is data | Outposts, halls and packs can offer different people without code |
 | The crafted board keeps its notices when it is moved | Breaking and placing it again would otherwise bring new people at once |
 | A found board gives no item | It belongs to its place |
+| Outposts and halls use a structure type of our own | Minecraft's own type also builds on steep slopes, where a gate can end up under ground |
 | The recipe names tags, not materials | Packs decide how late the board comes |
 | The muster banner names a rally point | Fits a banner, and recruits have somewhere to go |
 

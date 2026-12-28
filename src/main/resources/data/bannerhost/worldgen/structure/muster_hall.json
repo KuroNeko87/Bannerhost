@@ -1,0 +1,9 @@
+{
+  "type": "bannerhost:level_ground",
+  "biomes": "#bannerhost:has_structure/muster_hall",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "bannerhost:muster_hall",
+  "max_height_difference": 6
+}
