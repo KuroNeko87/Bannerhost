@@ -1,6 +1,6 @@
 # Phase 1: playable foundation
 
-**State: built and tested on servers. One client test is open.**
+**State: built. All automatic tests pass on servers and on the real client. Playing by hand is open.**
 
 ## Gate from Phase 0: passed
 
@@ -41,6 +41,16 @@
 | 5,000 random clicks in the equipment screen | Nothing lost or doubled |
 
 These server runs used Forge 47.4.28 and Java 21.
+
+On the project owner's machine, with Forge 47.4.32, Java 17 and a real client:
+
+| Run | Result |
+|---|---|
+| Gradle build and server suite | 103 of 103 |
+| Client with Bannerhost alone | 110 of 110 |
+| Client with the full test mod set | 171 of 171 |
+
+The pictures of these client runs showed one fault the checks had missed: the soldier screen always said "Militia". The class name now travels with the screen. This is tested on servers (45 of 45 Phase 1 checks, 17 of 17 client scenes) and not yet seen on a real client.
 
 ### How the crash protection works
 
@@ -85,7 +95,7 @@ Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when 
 
 ## Open
 
-- The soldier screen, the new item art and the orders on a real client.
+- Playing by hand: orders by horn, the feel of a night fight, and the item art in the world. The soldier screen has been seen on a real client in pictures only.
 - Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.
 - Of the pack's modded monsters only Dwarfs' Tyranny has been tried. Bones Uprising, Savage and Ravage, Ancient Remnants and Alex's Mobs have not.
 - Soldiers without a place at a target wait where they are. They do not circle, queue or look for a better position.

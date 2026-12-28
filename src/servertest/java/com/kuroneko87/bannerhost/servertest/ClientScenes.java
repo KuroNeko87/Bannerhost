@@ -46,7 +46,7 @@ final class ClientScenes {
             @Override public boolean animator() { return false; }
             @Override public String shown() { return "[rehearsal]"; }
             @Override public String unknown() { return "[]"; }
-            @Override public String screen() { return "SoldierScreen (rehearsal: " + viewer.containerMenu.getClass().getSimpleName() + ")"; }
+            @Override public String screen() { return "SoldierScreen (rehearsal: " + viewer.containerMenu.getClass().getSimpleName() + ")" + (viewer.containerMenu instanceof com.kuroneko87.bannerhost.menu.SoldierMenu x ? ", " + x.className().getString() : ""); }
             @Override public void press(int button) { viewer.containerMenu.clickMenuButton(viewer, button); }
         };
     }
@@ -89,6 +89,7 @@ final class ClientScenes {
         ask(t, "the soldier's screen is open", () -> eyes.screen().contains("SoldierScreen"), () -> eyes.screen());
         t.pause(5).run(() -> CLIENT.add(() -> eyes.press(HostTests.offer((com.kuroneko87.bannerhost.menu.SoldierMenu) viewer.containerMenu, "militia_to_spearman")))).pause(25)
          .check("pressing the button promotes and takes 3 nuggets", () -> a.intendedClass().getPath().equals("spearman") && HostTests.money(viewer) == 24, () -> a.intendedClass() + ", gold " + HostTests.money(viewer));
+        ask(t, "and the screen shows the new class", () -> eyes.screen().endsWith(", " + com.kuroneko87.bannerhost.military.SoldierClass.name(a.intendedClass()).getString()), () -> eyes.screen());
         picture(t, "after_promotion");
         t.pause(5).run(() -> { viewer.closeContainer(); viewer.setGameMode(GameType.CREATIVE); viewer.getInventory().clearContent(); }).pause(10);
 

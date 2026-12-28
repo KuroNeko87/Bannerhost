@@ -131,6 +131,10 @@ final class HostTests {
          .pause(6).run(() -> press(p, SoldierMenu.DISMISS)).check("dismissing asks first", () -> !a.isRemoved(), () -> "")
          .pause(6).run(() -> press(p, SoldierMenu.DISMISS)).pause(2).check("then the soldier leaves and drops its gear", () -> a.isRemoved() && total(p, Items.IRON_SWORD) == 1 && host().entry(a.soldierId).state == RosterEntry.State.DISMISSED, () -> total(p, Items.IRON_SWORD) + ", " + host().entry(a.soldierId).state);
 
+        // The client has no class of its own to look at, so the name must travel with the screen.
+        t.section("screen data").run(() -> { at = nextSite(); leave(p); p = enter("Reader", 2); a = soldier(at, 0, 0, "t:red", "bannerhost:spearman", null, null);
+            var b = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()); SoldierMenu.describe(a, List.of(), b); a.setIntendedClass(MILITIA);
+            t.report(new SoldierMenu(1, p.getInventory(), b).className().equals(com.kuroneko87.bannerhost.military.SoldierClass.name(new net.minecraft.resources.ResourceLocation("bannerhost:spearman"))) && b.readableBytes() == 0, "the screen is told the class", ""); });
         t.section("experience").run(() -> { at = nextSite(); leave(p); leave(q); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); hold(a); m = dummy(at, 0, 2); }).pause(60)
          .check("5 for each hit of a militiaman", () -> a.experience > 0 && a.experience == 5 * hits(a, m).size(), () -> a.experience + " for " + hits(a, m).size() + " hits");
 

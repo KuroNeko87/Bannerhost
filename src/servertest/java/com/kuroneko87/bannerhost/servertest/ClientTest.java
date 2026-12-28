@@ -41,7 +41,7 @@ public final class ClientTest {
         @Override public boolean beaming(int entity) { return Minecraft.getInstance().level.getEntity(entity) instanceof Soldier s && SpellEyes.beaming(s); }
         @Override public boolean animator() { return ClientHooks.animator() != null; }
         @Override public String shown() { return AnimatorEyes.shown(); }
-        @Override public String screen() { var s = Minecraft.getInstance().screen; return s == null ? "none" : s.getClass().getName(); }
+        @Override public String screen() { var s = Minecraft.getInstance().screen; return s == null ? "none" : s.getClass().getName() + (s instanceof com.kuroneko87.bannerhost.client.SoldierScreen x ? ", " + x.getMenu().className().getString() : ""); }
         @Override public void press(int button) { var mc = Minecraft.getInstance(); if (mc.player != null && mc.gameMode != null) mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, button); }
         @Override public String unknown() { return AnimatorEyes.unknown(); }
     }

@@ -39,16 +39,21 @@ public final class SoldierMenu extends AbstractContainerMenu {
     public final List<Market.Offer> offers;
     public final ContainerData data;
     private final Player player;
+    private Component className = Component.empty();
     private long dismissUntil, lastButton;
 
     public static void open(ServerPlayer p, Soldier s) {
         if (s.viewer != null && s.viewer != p && s.viewer.containerMenu instanceof SoldierMenu m && m.soldier == s) { p.displayClientMessage(Component.translatable("bannerhost.refused.busy"), true); return; }
         var offers = Market.offers(p, s);
         s.viewer = p;
-        NetworkHooks.openScreen(p, new SimpleMenuProvider((id, inv, who) -> new SoldierMenu(id, inv, s, offers), s.getName()), b -> {
-            b.writeVarInt(s.getId());
-            b.writeCollection(offers, (x, o) -> { x.writeEnum(o.kind()); x.writeResourceLocation(o.id()); x.writeComponent(o.title()); x.writeComponent(o.price()); x.writeNullable(o.reason(), FriendlyByteBuf::writeComponent); });
-        });
+        NetworkHooks.openScreen(p, new SimpleMenuProvider((id, inv, who) -> new SoldierMenu(id, inv, s, offers), s.getName()), b -> describe(s, offers, b));
+    }
+
+    /** What the client cannot know by itself. That includes the class. */
+    public static void describe(Soldier s, List<Market.Offer> offers, FriendlyByteBuf b) {
+        b.writeVarInt(s.getId());
+        b.writeCollection(offers, (x, o) -> { x.writeEnum(o.kind()); x.writeResourceLocation(o.id()); x.writeComponent(o.title()); x.writeComponent(o.price()); x.writeNullable(o.reason(), FriendlyByteBuf::writeComponent); });
+        b.writeComponent(SoldierClass.name(s.intendedClass()));
     }
 
     /** Client side. */
@@ -56,8 +61,9 @@ public final class SoldierMenu extends AbstractContainerMenu {
         this(id, inv, inv.player.level().getEntity(b.readVarInt()) instanceof Soldier s ? s : null,
                 b.readCollection(ArrayList::new, x -> new Market.Offer(x.readEnum(Market.Kind.class), x.readResourceLocation(), x.readComponent(), x.readComponent(), x.readNullable(FriendlyByteBuf::readComponent))),
                 new SimpleContainer(OWN), new SimpleContainerData(7));
+        className = b.readComponent();
     }
-    private SoldierMenu(int id, Inventory inv, Soldier s, List<Market.Offer> offers) { this(id, inv, s, offers, new Carried(s), new Numbers(s)); ((Numbers) data).menu = this; }
+    private SoldierMenu(int id, Inventory inv, Soldier s, List<Market.Offer> offers) { this(id, inv, s, offers, new Carried(s), new Numbers(s)); ((Numbers) data).menu = this; className = SoldierClass.name(s.intendedClass()); }
 
     private SoldierMenu(int id, Inventory inv, @Nullable Soldier s, List<Market.Offer> offers, Container gear, ContainerData data) {
         super(Bannerhost.SOLDIER_MENU.get(), id);
@@ -169,5 +175,5 @@ public final class SoldierMenu extends AbstractContainerMenu {
         @Override public int getCount() { return 7; }
     }
 
-    public Component className() { return soldier == null ? Component.empty() : SoldierClass.name(soldier.intendedClass()); }
+    public Component className() { return className; }
 }
