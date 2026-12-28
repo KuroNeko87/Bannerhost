@@ -1,6 +1,6 @@
 # Phase 2: squads and formations
 
-**State: first part built and tested on servers. The new screen and the outlines have not been seen on a real client yet.**
+**State: first part built, tested on servers and confirmed in play in a copy of the full modpack.**
 
 ## Built
 
@@ -54,8 +54,7 @@ Server, Forge 47.4.28, Java 21.
 
 ## Open
 
-- The squad screen, the key and the outlines on a real client.
-- Squads beside the full modpack, together with the corrections from the last full pack run.
+- The automatic full pack run has not been repeated with squads and the corrections from the last run.
 - Squads belong to the owner. Other commanders can still order soldiers one by one or all together, not as squads.
 - Coordination between squads, such as flanking or covering fire, morale and formation bonuses are not built.
 - The open points of [Phase 1](PHASE1.md) remain, among them the Sellsword's missing abilities and untested transfers of ownership in multiplayer.
