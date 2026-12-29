@@ -242,9 +242,17 @@ public class Soldier extends PathfinderMob {
         return (ally.getHealth() < ally.getMaxHealth() / 2 ? 8 : 4) * (fightsAs() == Engagement.Kind.MELEE ? 1 : 2);
     }
 
+    // ---- who may do what with him ----
+
+    private boolean granted(UUID player, int right) { var host = HostStore.get(); var q = host == null ? null : host.squadOf(this); return q != null && q.grants(player, right); }
+    public boolean mayOrder(UUID player) { return standing.mayCommand(player) || granted(player, com.kuroneko87.bannerhost.host.Squad.ORDERS); }
+    public boolean mayEquip(UUID player) { return standing.mayCommand(player) || granted(player, com.kuroneko87.bannerhost.host.Squad.GEAR); }
+    public boolean mayPromote(UUID player) { return player.equals(standing.owner) || granted(player, com.kuroneko87.bannerhost.host.Squad.PROMOTE); }
+
     /** Whether his orders let him stand there. */
     public boolean mayGo(Vec3 at) {
         if (focus != null) return focus.distanceToSqr(at) < 256;
+        if (morale.avoids(at) && distanceToSqr(at) > 36) return false;
         if (covering()) return distanceToSqr(at) < 32 * 32;
         if (holding && slot != null) { double r = controller.preferredDistance() + (fightsAs() == Engagement.Kind.MELEE ? 2 : 0); return slot.distanceToSqr(at) < r * r; }
         double leash = Config.LEASH.get();
@@ -282,6 +290,7 @@ public class Soldier extends PathfinderMob {
     public void command(Order o) {
         if (focus != null) { provokers.remove(focus.getUUID()); if (getTarget() == focus) setTarget(null); focus = null; }
         breakingOff = false; round = null; coverUntil = 0;
+        morale.dare();
         leaveRanks();
         var host = HostStore.get();
         var e = host == null ? null : host.entry(soldierId);
@@ -303,7 +312,7 @@ public class Soldier extends PathfinderMob {
     @Nullable public LivingEntity focus() { return focus; }
     public void takeRank(Vec3 at, double fx, double fz, boolean hold) { slot = at; frontX = fx; frontZ = fz; holding = hold; }
     public void leaveRanks() { slot = null; holding = false; }
-    private boolean ranked() { return slot != null && !morale.fleeing() && !covering() && round == null && level().getGameTime() >= outOfRanks; }
+    private boolean ranked() { return slot != null && !morale.avoids(slot) && !morale.fleeing() && !covering() && round == null && level().getGameTime() >= outOfRanks; }
 
     /** His courage is gone. Whatever he was told has to wait. */
     private boolean running() { return morale.fleeing() && !morale.atBay(); }
@@ -481,20 +490,20 @@ public class Soldier extends PathfinderMob {
             var meal = p.getItemInHand(hand);
             if (meal.getFoodProperties(this) == null) return InteractionResult.PASS;
             if (level().isClientSide) return InteractionResult.CONSUME;
-            if (!standing.mayCommand(p.getUUID()) || !morale.eat(meal)) return InteractionResult.CONSUME;
+            if (!mayEquip(p.getUUID()) || !morale.eat(meal)) return InteractionResult.CONSUME;
             var rest = meal.getFoodProperties(this).usingConvertsTo().map(ItemStack::copy).orElse(ItemStack.EMPTY);
             meal.consume(1, p);
             if (!rest.isEmpty() && !p.hasInfiniteMaterials() && !p.getInventory().add(rest)) p.drop(rest, false);
             return InteractionResult.CONSUME;
         }
         if (level().isClientSide) return InteractionResult.CONSUME;
-        if (!standing.mayCommand(p.getUUID())) return InteractionResult.PASS;
-        if (com.kuroneko87.bannerhost.host.Command.holdsHorn(p)) {
+        if (!mayOrder(p.getUUID()) && !mayEquip(p.getUUID())) return InteractionResult.PASS;
+        if (com.kuroneko87.bannerhost.host.Command.holdsHorn(p) && mayOrder(p.getUUID())) {
             boolean now = com.kuroneko87.bannerhost.host.Command.pick((ServerPlayer) p, this);
             p.displayClientMessage(net.minecraft.network.chat.Component.translatable(now ? "bannerhost.horn.picked" : "bannerhost.horn.unpicked", getName(), com.kuroneko87.bannerhost.host.Command.picked((ServerPlayer) p)), true);
             return InteractionResult.CONSUME;
         }
-        SoldierMenu.open((ServerPlayer) p, this);
+        if (mayEquip(p.getUUID())) SoldierMenu.open((ServerPlayer) p, this);
         return InteractionResult.CONSUME;
     }
 
@@ -719,7 +728,7 @@ public class Soldier extends PathfinderMob {
     private final class PostGoal extends Goal {
         private int repath;
         PostGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
-        @Override public boolean canUse() { return order.kind() == Order.Kind.GUARD && !busy() && !ranked() && here() && getTarget() == null && order.pos().distToCenterSqr(position()) > 2.25; }
+        @Override public boolean canUse() { return order.kind() == Order.Kind.GUARD && !busy() && !ranked() && here() && !morale.avoids(order.pos().getCenter()) && getTarget() == null && order.pos().distToCenterSqr(position()) > 2.25; }
         @Override public void start() { repath = 0; }
         @Override public void tick() { if (--repath <= 0) { repath = 20; var p = order.pos(); getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, breakingOff ? 1.35 : 1); } }
         @Override public void stop() { getNavigation().stop(); }

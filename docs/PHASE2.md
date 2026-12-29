@@ -108,9 +108,20 @@ Version 0.6.0, with the class tree, ranks and morale:
 
 Version 0.6.1: everything standalone, 316 of 316. Not repeated beside the pack. Version 0.6.2: only the affected tests, 69 of 69.
 
+Version 0.7.0, with army management:
+
+| Run | Result |
+|---|---|
+| Everything, standalone | 352 of 352, 34 of them for army management |
+| Everything beside 84 jars from the 1.21.1 pack | 415 of 416, 36 of them for army management. The miss was a test that expected the exact health of vanilla monsters, which the pack raises by a tenth. Loosened, and repeated standalone only |
+| Server stopped during a patrol and a garrison, then started again | Members, name, rights, route and posts kept, the patrol went on: 4 of 4 |
+| Real client, pictures | 23 of 23. Clicks on the army screen name a squad and give a right. Alt and a number has only been tested from the server's side |
+
+By hand, version 0.6.2 in the full 1.21.1 pack: a soldier fled from a hopeless fight, and the Muster Banner made her hold and fight again.
+
 ## Open
 
-- Squads belong to the owner. Other commanders can still order soldiers one by one or all together, not as squads.
 - The way round an enemy is a straight line to a point beside him. In narrow country a wing may not get there and attacks after 20 seconds from where it is.
-- Patrols, garrisons and command rights for squads follow in the [roadmap](ROADMAP.md).
+- Rights over squads are tested with simulated players on a real server, not with several people yet.
+- A patrol whose chunks are asleep stands still.
 - The open points of [Phase 1](PHASE1.md) remain, among them untested transfers of ownership in multiplayer.

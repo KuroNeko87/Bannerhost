@@ -24,7 +24,7 @@ final class ClientScenes {
     static int pictures;
     static com.kuroneko87.bannerhost.board.RecruitmentBoard board;
 
-    interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); String screen(); void press(int button); String horn(com.kuroneko87.bannerhost.item.HornCall c); void openSquads(); }
+    interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); String screen(); void press(int button); String horn(com.kuroneko87.bannerhost.item.HornCall c); void openSquads(); default void click(int x, int y) {} default void type(String t) {} }
     static volatile Eyes eyes;
 
     private static final class Answer { volatile Boolean ok; volatile String text = "no answer from the client"; }
@@ -124,7 +124,17 @@ final class ClientScenes {
         t.run(() -> CLIENT.add(() -> eyes.press(com.kuroneko87.bannerhost.menu.CommandMenu.FORMATION + com.kuroneko87.bannerhost.military.Formation.SQUARE.ordinal()))).pause(15)
          .check("a button of it changes the formation", () -> HostTests.host().squad(viewer.getUUID(), 1).formation == com.kuroneko87.bannerhost.military.Formation.SQUARE, () -> HostTests.host().squad(viewer.getUUID(), 1).formation)
          .run(() -> viewer.closeContainer()).pause(100);
-        picture(t, "squad_square"); t.run(() -> { com.kuroneko87.bannerhost.host.Command.selectNone(viewer); viewer.getInventory().clearContent(); HostTests.army(viewer).forEach(net.minecraft.world.entity.Entity::discard); }).pause(5);
+        picture(t, "squad_square");
+        t.run(() -> { HostTests.p = viewer; HostTests.army(viewer).stream().skip(3).forEach(net.minecraft.world.entity.Entity::discard); for (int i = 0; i < 9; i++) { var x = PhaseOneTests.mine(-6 - i % 3, i / 3, com.kuroneko87.bannerhost.host.Order.FREE); x.setCustomName(net.minecraft.network.chat.Component.literal(List.of("Aldous", "Beatrice", "Corwin", "Dunstan", "Edith", "Frideswide", "Godwin", "Hamon", "Isolde").get(i))); if (i == 1) { x.service = 400; x.setHealth(6); } if (i == 2) x.morale.change(-45); }
+              HostTests.enter("Lieutenant", 0); viewer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item("bannerhost:command_horn")); }).pause(10)
+         .run(() -> { com.kuroneko87.bannerhost.host.Command.selectNone(viewer); com.kuroneko87.bannerhost.host.Command.select(viewer, 1); com.kuroneko87.bannerhost.host.Command.point(viewer, at.offset(8, 0, 0)); com.kuroneko87.bannerhost.host.Command.point(viewer, at.offset(8, 0, 8)); com.kuroneko87.bannerhost.host.Command.patrol(viewer); CLIENT.add(() -> eyes.openSquads()); }).pause(20);
+        picture(t, "squad_screen_patrol");
+        t.run(() -> CLIENT.add(() -> eyes.press(com.kuroneko87.bannerhost.menu.CommandMenu.ARMY))).pause(50); picture(t, "army_all"); ask(t, "the army screen is open", () -> eyes.screen().contains("ArmyScreen"), () -> eyes.screen());
+        t.run(() -> CLIENT.add(() -> eyes.click(60, 36 + 16 + 5))).pause(10); picture(t, "army_soldier");
+        t.run(() -> CLIENT.add(() -> eyes.click(14 + 18 + 6, 24))).pause(5).run(() -> CLIENT.add(() -> { eyes.click(230, 38); eyes.type("Vanguard"); })).pause(5).run(() -> CLIENT.add(() -> eyes.click(210, 114))).pause(30); picture(t, "army_squad"); t.pause(5);
+        t.check("clicks give the squad a name and another player a right", () -> { var q = HostTests.host().squad(viewer.getUUID(), 1); return q.name.equals("Vanguard") && q.rights.values().stream().anyMatch(g -> g.bits() == com.kuroneko87.bannerhost.host.Squad.ORDERS); }, () -> HostTests.host().squad(viewer.getUUID(), 1).name + " " + HostTests.host().squad(viewer.getUUID(), 1).rights)
+         .run(() -> { viewer.closeContainer(); CLIENT.add(() -> eyes.openSquads()); }).pause(20); picture(t, "squad_screen_named"); t.pause(5).run(() -> viewer.closeContainer()).pause(5);
+        t.run(() -> { com.kuroneko87.bannerhost.host.Command.selectNone(viewer); viewer.getInventory().clearContent(); HostTests.army(viewer).forEach(net.minecraft.world.entity.Entity::discard); }).pause(5);
 
         if (!CompatManager.has("spell_casting")) return;
         String staff = first("wizards:staff_fire", "wizards:staff_arcane", "minecraft:stick"), wand = first("paladins:holy_wand", "paladins:acolyte_wand", "minecraft:stick");

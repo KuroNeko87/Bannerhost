@@ -106,7 +106,7 @@ public final class Market {
 
     public static List<Offer> offers(ServerPlayer p, Soldier s) {
         var out = new ArrayList<Offer>();
-        boolean owner = p.getUUID().equals(s.standing.owner);
+        boolean owner = s.mayPromote(p.getUUID());
         JsonRegistry.PROMOTIONS.values().forEach((id, x) -> {
             if (!x.from().equals(s.intendedClass()) || !ClassRegistry.exists(x.to())) return;
             Component why = !owner ? Component.translatable("bannerhost.refused.owner")

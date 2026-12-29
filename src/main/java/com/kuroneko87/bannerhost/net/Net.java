@@ -4,9 +4,12 @@ package com.kuroneko87.bannerhost.net;
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.client.ClientHooks;
 import com.kuroneko87.bannerhost.item.HornCall;
+import com.kuroneko87.bannerhost.host.Command;
+import com.kuroneko87.bannerhost.menu.ArmyMenu;
 import com.kuroneko87.bannerhost.menu.CommandMenu;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,11 +17,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 import java.util.List;
+import java.util.UUID;
 
-/** The only thing a client can send is that it wants the command screen. Its buttons are ordinary menu buttons. */
+/** A client can ask for a screen, select a squad with a key, and wish for something on the army screen. The server checks every wish. */
 public final class Net {
     private Net() {}
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
 
     /** SWING is stretched to a length, CAST lasts while the soldier casts, RELEASE plays once. */
     public enum Kind { SWING, CAST, RELEASE }
@@ -52,6 +56,28 @@ public final class Net {
         @Override public Type<OpenCommand> type() { return TYPE; }
     }
 
+    public record OpenArmy() implements CustomPacketPayload {
+        static final Type<OpenArmy> TYPE = new Type<>(Bannerhost.id("open_army"));
+        static final StreamCodec<FriendlyByteBuf, OpenArmy> CODEC = StreamCodec.unit(new OpenArmy());
+        @Override public Type<OpenArmy> type() { return TYPE; }
+    }
+    /** A squad by its key. */
+    public record Quick(int squad) implements CustomPacketPayload {
+        static final Type<Quick> TYPE = new Type<>(Bannerhost.id("quick"));
+        static final StreamCodec<FriendlyByteBuf, Quick> CODEC = StreamCodec.of((b, m) -> b.writeByte(m.squad), b -> new Quick(b.readByte()));
+        @Override public Type<Quick> type() { return TYPE; }
+    }
+    public record Wish(ArmyMenu.Wish what, UUID who, int n, String text) implements CustomPacketPayload {
+        static final Type<Wish> TYPE = new Type<>(Bannerhost.id("wish"));
+        static final StreamCodec<FriendlyByteBuf, Wish> CODEC = StreamCodec.of((b, m) -> { b.writeEnum(m.what); b.writeUUID(m.who); b.writeVarInt(m.n); b.writeUtf(m.text, 64); }, b -> new Wish(b.readEnum(ArmyMenu.Wish.class), b.readUUID(), b.readVarInt(), b.readUtf(64)));
+        @Override public Type<Wish> type() { return TYPE; }
+    }
+    public record Army(ArmyMenu.Data data) implements CustomPacketPayload {
+        static final Type<Army> TYPE = new Type<>(Bannerhost.id("army"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Army> CODEC = StreamCodec.of((b, m) -> m.data.write(b), b -> new Army(ArmyMenu.Data.read(b)));
+        @Override public Type<Army> type() { return TYPE; }
+    }
+
     /** Handlers run on the main thread. */
     public static void register(RegisterPayloadHandlersEvent e) {
         var r = e.registrar(VERSION);
@@ -59,8 +85,13 @@ public final class Net {
         r.playToClient(Marked.TYPE, Marked.CODEC, (m, c) -> ClientHooks.marked(m.ids));
         r.playToClient(Horn.TYPE, Horn.CODEC, (m, c) -> ClientHooks.horn(m));
         r.playToServer(OpenCommand.TYPE, OpenCommand.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) CommandMenu.open(p); });
+        r.playToServer(OpenArmy.TYPE, OpenArmy.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) ArmyMenu.open(p); });
+        r.playToServer(Quick.TYPE, Quick.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) Command.quick(p, m.squad); });
+        r.playToServer(Wish.TYPE, Wish.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p && p.containerMenu instanceof ArmyMenu a) a.wish(m.what, m.who, m.n, m.text); });
+        r.playToClient(Army.TYPE, Army.CODEC, (m, c) -> { if (c.player().containerMenu instanceof ArmyMenu a) a.data = m.data; });
     }
 
+    public static void army(ServerPlayer p, ArmyMenu.Data d) { PacketDistributor.sendToPlayer(p, new Army(d)); }
     public static void marked(ServerPlayer p, List<Integer> ids) { PacketDistributor.sendToPlayer(p, new Marked(ids.stream().mapToInt(i -> i).toArray())); }
     public static void animate(Soldier s, String animation, Kind kind, boolean mirrored, int length) {
         PacketDistributor.sendToPlayersTrackingEntity(s, new Animate(s.getId(), animation, kind, mirrored, length));

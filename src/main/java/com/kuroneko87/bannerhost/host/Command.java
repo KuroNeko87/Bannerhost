@@ -31,7 +31,7 @@ public final class Command {
     private Command() {}
 
     /** Selected squads and soldiers picked by hand. Lasts until the player leaves. */
-    private static final class Selection { int squads; final Set<UUID> picked = new LinkedHashSet<>(); int shown; }
+    private static final class Selection { @Nullable UUID army; int squads; final Set<UUID> picked = new LinkedHashSet<>(); int shown; }
     private static final Map<UUID, Selection> SELECTED = new HashMap<>();
     static void clear() { SELECTED.clear(); Flanks.clear(); }
     static void forget(UUID player) { SELECTED.remove(player); }
@@ -41,20 +41,67 @@ public final class Command {
         int count() { return singles.size() + squads.values().stream().mapToInt(List::size).sum(); }
     }
 
+    // ---- whose soldiers ----
+
+    /** The army this player gives orders to: his own, or one in which somebody has given him rights. */
+    public static UUID army(ServerPlayer p) {
+        var x = of(p);
+        if (x.army != null && !armies(p).contains(x.army)) army(p, null);
+        return x.army == null ? p.getUUID() : x.army;
+    }
+    public static void army(ServerPlayer p, @Nullable UUID owner) { var x = of(p); x.army = owner == null || owner.equals(p.getUUID()) ? null : owner; x.squads = 0; x.picked.clear(); }
+    /** Other players who have given this one any right. */
+    public static List<UUID> armies(ServerPlayer p) {
+        var host = HostStore.get(); if (host == null) return List.of();
+        var out = new LinkedHashSet<UUID>(); var me = p.getUUID();
+        for (var q : host.squads()) if (q.rights.containsKey(me)) out.add(q.owner);
+        for (var e : host.roster()) if (e.alive() && e.standing.owner != null && e.standing.commanders.contains(me)) out.add(e.standing.owner);
+        out.remove(me);
+        return List.copyOf(out);
+    }
+    public static boolean commands(ServerPlayer p, Squad q) { return q.owner.equals(p.getUUID()) || q.grants(p.getUUID(), Squad.ORDERS) || legion(p, q); }
+    private static boolean legion(ServerPlayer p, Squad q) { var host = HostStore.get(); return host != null && host.roster().stream().anyMatch(e -> e.alive() && e.squad == q.number && q.owner.equals(e.standing.owner) && e.standing.commanders.contains(p.getUUID())); }
+
+    /** Rights over one squad. Whoever loses them no longer leads it. */
+    public static void grant(ServerPlayer owner, int number, UUID to, String name, int bits) {
+        var host = HostStore.get(); if (host == null || number < 1 || number > Squad.MOST || to.equals(owner.getUUID())) return;
+        var q = host.squad(owner.getUUID(), number); bits &= Squad.ALL;
+        if (bits == 0) q.rights.remove(to); else q.rights.put(to, new Squad.Grant(name, bits));
+        if ((bits & Squad.ORDERS) == 0) for (var e : host.roster()) if (e.alive() && e.squad == number && q.owner.equals(e.standing.owner) && e.order.kind() == Order.Kind.FOLLOW && to.equals(e.order.leader())) {
+            var s = host.live(e.id);
+            if (s != null) s.guardHere(); else host.order(e, Order.guard(e.dimension, e.pos));
+            if (q.order.equals(Order.follow(to))) q.ordered(e.order);
+        }
+        host.changed();
+    }
+    public static void rename(ServerPlayer owner, int number, String name) {
+        var host = HostStore.get(); if (host == null || number < 1 || number > Squad.MOST) return;
+        var clean = net.minecraft.util.StringUtil.filterText(net.minecraft.ChatFormatting.stripFormatting(name)).strip();
+        host.squad(owner.getUUID(), number).name = clean.substring(0, Math.min(Squad.NAME, clean.length()));
+        host.changed();
+    }
+
     // ---- selecting ----
 
     public static boolean selected(ServerPlayer p, int squad) { return (of(p).squads >> squad & 1) != 0; }
     public static void select(ServerPlayer p, int squad) { of(p).squads ^= 1 << squad; }
+    /** The same as a click on the squad's row, with an answer above the hotbar. */
+    public static void quick(ServerPlayer p, int squad) {
+        var host = HostStore.get(); if (host == null || squad < 1 || squad > Squad.MOST || !holdsHorn(p)) return;
+        select(p, squad);
+        var name = host.squad(army(p), squad).name; var label = name.isEmpty() ? String.valueOf(squad) : squad + " " + name;
+        p.displayClientMessage(net.minecraft.network.chat.Component.translatable(selected(p, squad) ? "bannerhost.squad.selected" : "bannerhost.squad.deselected", label, strength(p, squad)[0]), true);
+    }
     public static void selectNone(ServerPlayer p) { of(p).squads = 0; of(p).picked.clear(); }
     public static int picked(ServerPlayer p) { var host = HostStore.get(); of(p).picked.removeIf(u -> host == null || host.entry(u) == null || !host.entry(u).alive()); return of(p).picked.size(); }
     /** @return whether he is picked now */
     public static boolean pick(ServerPlayer p, Soldier s) { var x = of(p).picked; if (x.remove(s.soldierId)) return false; x.add(s.soldierId); return true; }
 
-    private static boolean owns(ServerPlayer p, Soldier s) { return p.getUUID().equals(s.standing.owner); }
+    private static boolean owns(ServerPlayer p, Soldier s) { return army(p).equals(s.standing.owner); }
 
     private static List<Soldier> heard(ServerPlayer p, HostStore host) {
         double r = Config.HORN_RANGE.get();
-        return host.loaded().stream().filter(s -> s.level() == p.level() && s.isAlive() && s.distanceToSqr(p) <= r * r && s.standing.mayCommand(p.getUUID())).sorted(Comparator.comparingInt(Soldier::getId)).toList();
+        return host.loaded().stream().filter(s -> s.level() == p.level() && s.isAlive() && s.distanceToSqr(p) <= r * r && s.mayOrder(p.getUUID()) && (owns(p, s) || of(p).army == null && s.standing.commanders.contains(p.getUUID()))).sorted(Comparator.comparingInt(Soldier::getId)).toList();
     }
 
     private static Called called(ServerPlayer p, HostStore host) {
@@ -92,7 +139,7 @@ public final class Command {
     public static int follow(ServerPlayer p) {
         var host = HostStore.get(); if (host == null) return 0;
         var c = called(p, host); var o = Order.follow(p.getUUID());
-        c.squads.forEach((q, all) -> give(host, q, all, o));
+        c.squads.forEach((q, all) -> { q.duty = Squad.Duty.NONE; give(host, q, all, o); });
         for (var s : c.singles) s.command(o);
         return c.count();
     }
@@ -100,7 +147,7 @@ public final class Command {
     public static int guard(ServerPlayer p) {
         var host = HostStore.get(); if (host == null) return 0;
         var c = called(p, host);
-        c.squads.forEach((q, all) -> { guard(host, q, all, p.getYRot()); });
+        c.squads.forEach((q, all) -> { q.duty = Squad.Duty.NONE; guard(host, q, all, p.getYRot()); });
         for (var s : c.singles) s.guardHere();
         return c.count();
     }
@@ -109,6 +156,7 @@ public final class Command {
     public static int go(ServerPlayer p, BlockPos to) { var host = HostStore.get(); return host == null ? 0 : go(p, host, called(p, host), to, p.getYRot()); }
     private static int go(ServerPlayer p, HostStore host, Called c, BlockPos to, float facing) {
         var d = p.level().dimension().location().toString();
+        c.squads.keySet().forEach(q -> q.duty = Squad.Duty.NONE);
         var formed = c.squads.keySet().stream().filter(q -> q.formation != Formation.NONE).toList();
         double total = formed.stream().mapToDouble(q -> width(q, c.squads.get(q).size())).sum(), x = -total / 2;
         var f = Vec3.directionFromRotation(0, facing);
@@ -154,7 +202,7 @@ public final class Command {
         var host = HostStore.get(); if (host == null) return 0;
         var c = called(p, host); var me = Order.follow(p.getUUID());
         c.squads.forEach((q, all) -> {
-            if (q.formation == Formation.NONE && q.order.kind() == Order.Kind.GUARD) all.forEach(s -> s.command(s.order.kind() == Order.Kind.GUARD ? s.order : q.order)); // each has a post of his own
+            if ((q.formation == Formation.NONE || q.duty == Squad.Duty.GARRISON) && q.order.kind() == Order.Kind.GUARD) all.forEach(s -> s.command(s.order.kind() == Order.Kind.GUARD ? s.order : q.order)); // each has a post of his own
             else give(host, q, all, q.order.kind() == Order.Kind.FREE ? me : q.order);
         });
         for (var s : c.singles) s.command(s.order.kind() == Order.Kind.FREE ? me : s.order);
@@ -196,11 +244,11 @@ public final class Command {
     /** Selected squads, or all that hear the player. */
     private static List<Squad> meant(ServerPlayer p, HostStore host) {
         int sel = of(p).squads;
-        return sel == 0 ? List.copyOf(called(p, host).squads.keySet()) : host.squads().stream().filter(q -> q.owner.equals(p.getUUID()) && (sel >> q.number & 1) != 0).toList();
+        return sel == 0 ? List.copyOf(called(p, host).squads.keySet()) : host.squads().stream().filter(q -> q.owner.equals(army(p)) && commands(p, q) && (sel >> q.number & 1) != 0).toList();
     }
     public static void formation(ServerPlayer p, Formation f) { var host = HostStore.get(); if (host == null) return;
     for (var q : meant(p, host)) {
-        boolean regroup = f != q.formation && (f == Formation.NONE || q.formation == Formation.NONE) && q.order.kind() == Order.Kind.GUARD;
+        boolean regroup = f != q.formation && (f == Formation.NONE || q.formation == Formation.NONE) && q.order.kind() == Order.Kind.GUARD && q.duty == Squad.Duty.NONE;
         q.formation = f; q.signature = null; q.narrowUntil = 0;
         var all = regroup ? host.loaded().stream().filter(s -> s.isAlive() && s.level() == p.level() && host.squadOf(s) == q).toList() : List.<Soldier>of();
         if (!all.isEmpty()) guard(host, q, all, q.facing);
@@ -209,17 +257,62 @@ public final class Command {
 
     /** Puts the picked soldiers into a squad, or if there are none everybody in earshot who has no squad. */
     public static int assign(ServerPlayer p, int number) {
-        var host = HostStore.get(); if (host == null || number < 0 || number > Squad.MOST) return 0;
+        // Only the owner decides who belongs to a squad.
+        var host = HostStore.get(); if (host == null || number < 0 || number > Squad.MOST || of(p).army != null) return 0;
         var who = new ArrayList<RosterEntry>();
         if (picked(p) > 0) { for (var u : of(p).picked) { var e = host.entry(u); if (p.getUUID().equals(e.standing.owner)) who.add(e); } }
         else if (number > 0) for (var s : heard(p, host)) if (owns(p, s) && host.squadOf(s) == null) who.add(host.entry(s.soldierId));
+        of(p).picked.clear();
+        return assign(p, host, who, number);
+    }
+    public static int assign(ServerPlayer p, HostStore host, List<RosterEntry> who, int number) {
         if (who.isEmpty()) return 0;
         var q = number == 0 ? null : host.squad(p.getUUID(), number);
         for (var e : who) { e.squad = number; if (q != null) host.order(e, q.order.kind() == Order.Kind.FREE ? Order.follow(p.getUUID()) : q.order); }
         if (q != null && q.order.kind() == Order.Kind.FREE) q.ordered(Order.follow(p.getUUID()));
-        of(p).picked.clear();
         host.changed();
         return who.size();
+    }
+
+    // ---- patrols and garrisons ----
+
+    private static final int STAGE = 64;
+    /** @return the number of points of the route, 0 if no squad is meant, -1 if it is too far from the last point, -2 if there are too many */
+    public static int point(ServerPlayer p, BlockPos at) {
+        var host = HostStore.get(); if (host == null) return 0;
+        var d = p.level().dimension().location().toString(); int n = 0;
+        for (var q : meant(p, host)) {
+            if (!q.planning || !d.equals(q.routeDimension)) { q.route.clear(); q.planning = true; q.routeDimension = d; q.leg = 0; if (q.duty == Squad.Duty.PATROL) q.duty = Squad.Duty.NONE; }
+            if (q.route.size() >= Squad.POINTS) return -2;
+            if (!q.route.isEmpty() && q.route.get(q.route.size() - 1).distSqr(at) > STAGE * STAGE) return -1;
+            q.route.add(at.immutable()); n = Math.max(n, q.route.size());
+            for (var x : q.route) p.serverLevel().sendParticles(p, net.minecraft.core.particles.ParticleTypes.END_ROD, true, x.getX() + 0.5, x.getY() + 1.2, x.getZ() + 0.5, 24, 0.05, 0.7, 0.05, 0.005);
+        }
+        host.changed();
+        return n;
+    }
+    public static boolean hasRoute(ServerPlayer p) { var host = HostStore.get(); return host != null && called(p, host).squads.keySet().stream().anyMatch(q -> q.route.size() >= 2 && q.routeDimension.equals(p.level().dimension().location().toString())); }
+    /** Those with a route of two points or more walk it, beginning with the nearest. */
+    public static int patrol(ServerPlayer p) {
+        var host = HostStore.get(); if (host == null) return 0;
+        int n = 0;
+        for (var x : called(p, host).squads.entrySet()) {
+            var q = x.getKey();
+            if (q.route.size() < 2 || !q.routeDimension.equals(p.level().dimension().location().toString())) continue;
+            q.planning = false; q.duty = Squad.Duty.PATROL; q.arrived = q.legSince = 0;
+            int near = 0; for (int i = 1; i < q.route.size(); i++) if (q.route.get(i).distSqr(p.blockPosition()) < q.route.get(near).distSqr(p.blockPosition())) near = i;
+            Duties.go(host, q, near, x.getValue());
+            n += x.getValue().size();
+        }
+        return n;
+    }
+    /** Each squad keeps posts all around that place. Soldiers without a squad stand guard there. */
+    public static int garrison(ServerPlayer p, BlockPos at) {
+        var host = HostStore.get(); if (host == null) return 0;
+        var c = called(p, host); var o = Order.guard(p.level().dimension().location().toString(), at);
+        c.squads.forEach((q, all) -> { q.duty = Squad.Duty.GARRISON; q.rounds = 0; q.facing = p.getYRot(); give(host, q, all, o); });
+        int i = 0; for (var s : c.singles) s.command(Order.guard(o.dimension(), Places.around(p.level(), at, i++)));
+        return c.count();
     }
 
     // ---- what the player looks at ----
@@ -264,7 +357,7 @@ public final class Command {
     /** Soldiers, how many of them are here, their health in percent, and how many run from a fight. */
     public static int[] strength(ServerPlayer p, int number) {
         var host = HostStore.get(); int n = 0, here = 0, flee = 0; double health = 0, full = 0;
-        if (host != null) for (var e : host.roster()) if (e.alive() && e.squad == number && p.getUUID().equals(e.standing.owner)) {
+        if (host != null) for (var e : host.roster()) if (e.alive() && e.squad == number && army(p).equals(e.standing.owner) && commands(p, host.squad(army(p), number))) {
             n++; health += e.health; full += e.maxHealth;
             var s = host.live(e.id); if (s != null && s.level() == p.level()) { here++; if (s.morale.fleeing()) flee++; }
         }

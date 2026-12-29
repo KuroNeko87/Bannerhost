@@ -35,6 +35,8 @@ A broken soldier drops what he was told and runs to the rally point, to the lead
 
 He stops when no enemy has been near for 5 seconds, when his morale is above -25 again, or when he is rallied: by **Regroup** on the squad screen or by using the **Muster Banner**. The first call always stops him, and for 10 seconds he holds out whatever he faces. A second call within 20 seconds only helps if his morale allows it.
 
+He remembers the place he ran from. While enemies are still there he does not walk back into it by himself, whatever his standing order is. He goes back when they are gone, after 5 minutes, or at once when he is rallied or gets a new order.
+
 The owner is told when somebody runs, and the squad screen counts them.
 
 ## Food

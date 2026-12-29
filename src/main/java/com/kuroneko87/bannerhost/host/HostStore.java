@@ -272,6 +272,7 @@ public final class HostStore {
         ranks.tick(server);
         Command.tick(server, this);
         Battles.tick(server, this);
+        Duties.tick(server, this);
         for (var i = missing.iterator(); i.hasNext(); ) if (i.next().tick()) i.remove();
     }
 

@@ -13,27 +13,35 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import javax.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** All squads of one player at a glance. The client presses numbered buttons, the server decides what they mean. */
 public final class CommandMenu extends AbstractContainerMenu {
     /** Select 1 to 8, form 11 to 18 (10 takes the picked ones out of their squads), formations from 20. */
-    public static final int NONE = 0, SELECT = 0, JOIN = 10, FORMATION = 20, ENGAGE = 30, HOLD = 31, FOLLOW = 40, GUARD = 41, GO = 42, ATTACK = 43, RETREAT = 44, REGROUP = 45, FLANK = 46;
+    public static final int NONE = 0, SELECT = 0, JOIN = 10, FORMATION = 20, ENGAGE = 30, HOLD = 31, FOLLOW = 40, GUARD = 41, GO = 42, ATTACK = 43, RETREAT = 44, REGROUP = 45, FLANK = 46, GARRISON = 47, POINT = 48, PATROL = 49, ARMY = 50;
     /** Numbers for each squad, then one for the picked soldiers. */
     public static final int COUNT = 0, HERE = 1, HEALTH = 2, FORM = 3, STATE = 4, FLEEING = 5, WIDTH = 6, PICKED = Squad.MOST * WIDTH;
+    /** In STATE: the lowest bits, then the kind of order (2 bits), duty (2 bits), planning (1 bit) and points of the route. */
     public static final int SELECTED = 1, HOLDS = 2;
+    public final List<String> names;
 
     public final ContainerData data;
     @Nullable private final ServerPlayer player;
 
     public static void open(ServerPlayer p) {
         if (!Command.holdsHorn(p) || !p.isAlive() || p.isSpectator() || HostStore.get() == null || p.containerMenu instanceof CommandMenu) return;
-        p.openMenu(new SimpleMenuProvider((id, inv, who) -> new CommandMenu(id, new Numbers(p), p), Component.translatable("bannerhost.command_screen")));
+        p.openMenu(new SimpleMenuProvider((id, inv, who) -> new CommandMenu(id, new Numbers(p), p, List.of()), title(p)), b -> { var host = HostStore.get(); for (int n = 1; n <= Squad.MOST; n++) b.writeUtf(host.squad(Command.army(p), n).name); });
     }
 
     /** Client side. */
-    public CommandMenu(int id) { this(id, new SimpleContainerData(PICKED + 1), null); }
-    private CommandMenu(int id, ContainerData data, @Nullable ServerPlayer p) { super(Bannerhost.COMMAND_MENU.get(), id); this.data = data; player = p; addDataSlots(data); }
+    public CommandMenu(int id, RegistryFriendlyByteBuf b) { this(id, new SimpleContainerData(PICKED + 1), null, read(b)); }
+    private static List<String> read(RegistryFriendlyByteBuf b) { var out = new ArrayList<String>(); for (int n = 1; n <= Squad.MOST; n++) out.add(b.readUtf()); return out; }
+    private static Component title(ServerPlayer p) { var a = Command.army(p); return a.equals(p.getUUID()) ? Component.translatable("bannerhost.command_screen") : Component.translatable("bannerhost.command_screen.of", ArmyMenu.playerName(p.server, a)); }
+    private CommandMenu(int id, ContainerData data, @Nullable ServerPlayer p, List<String> names) { super(Bannerhost.COMMAND_MENU.get(), id); this.data = data; this.names = names; player = p; addDataSlots(data); }
 
     public int of(int squad, int what) { return data.get((squad - 1) * WIDTH + what); }
 
@@ -53,6 +61,13 @@ public final class CommandMenu extends AbstractContainerMenu {
         else if (b == RETREAT) CommandHornItem.retreat(p);
         else if (b == REGROUP) CommandHornItem.sound(p, "regroup", Command::regroup);
         else if (b == GO) { var to = Command.spot(p); if (to == null) p.displayClientMessage(Component.translatable("bannerhost.horn.no_place"), true); else CommandHornItem.goTo(p, to); }
+        else if (b == ARMY) ArmyMenu.open(p);
+        else if (b == GARRISON) { var to = Command.spot(p); if (to == null) p.displayClientMessage(Component.translatable("bannerhost.horn.no_place"), true); else CommandHornItem.sound(p, "garrison", x -> Command.garrison(x, to)); }
+        else if (b == POINT) {
+            var to = Command.spot(p); int n = to == null ? 0 : Command.point(p, to);
+            p.displayClientMessage(to == null ? Component.translatable("bannerhost.horn.no_place") : n == 0 ? Component.translatable("bannerhost.route.no_squad") : n == -1 ? Component.translatable("bannerhost.route.too_far") : n == -2 ? Component.translatable("bannerhost.route.full", Squad.POINTS) : Component.translatable(n == 1 ? "bannerhost.route.first" : "bannerhost.route.point", n), true);
+        }
+        else if (b == PATROL) { if (Command.hasRoute(p)) CommandHornItem.sound(p, "patrol", Command::patrol); else p.displayClientMessage(Component.translatable("bannerhost.route.none"), true); }
         else if (b == FLANK) { var e = Command.enemy(p); if (e == null) p.displayClientMessage(Component.translatable("bannerhost.horn.no_enemy"), true); else CommandHornItem.sound(p, "flank", x -> Command.flank(x, e)); }
         else if (b == ATTACK) { var e = Command.enemy(p); if (e == null) p.displayClientMessage(Component.translatable("bannerhost.horn.no_enemy"), true); else CommandHornItem.sound(p, "attack", x -> Command.attack(x, e)); }
         else return false;
@@ -69,8 +84,8 @@ public final class CommandMenu extends AbstractContainerMenu {
             if (i == PICKED) return Command.picked(p);
             int n = i / WIDTH + 1; var host = HostStore.get();
             if (host == null || i % WIDTH < FORM || i % WIDTH == FLEEING) return now[i];
-            var q = host.squad(p.getUUID(), n);
-            return i % WIDTH == FORM ? q.formation.ordinal() : (Command.selected(p, n) ? SELECTED : 0) | (q.hold ? HOLDS : 0) | q.order.kind().ordinal() << 2;
+            var q = host.squad(Command.army(p), n);
+            return i % WIDTH == FORM ? q.formation.ordinal() : (Command.selected(p, n) ? SELECTED : 0) | (q.hold ? HOLDS : 0) | q.order.kind().ordinal() << 2 | q.duty.ordinal() << 4 | (q.planning ? 1 << 6 : 0) | q.route.size() << 7;
         }
         @Override public void set(int i, int v) {}
         @Override public int getCount() { return PICKED + 1; }

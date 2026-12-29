@@ -95,6 +95,9 @@ public final class ServerTests {
             case "places" -> PlaceTests.add(script);
             case "squads" -> SquadTests.add(script);
             case "shooting" -> TacticsTests.shooting(script);
+            case "army" -> ArmyTests.add(script);
+            case "army_write" -> ArmyTests.write(script);
+            case "army_read" -> ArmyTests.read(script);
             case "morale" -> MoraleTests.add(script);
             case "tactics" -> TacticsTests.add(script);
             case "mods" -> { if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script); if (CompatManager.has("spell_casting")) SpellTests.add(script); }
@@ -150,6 +153,7 @@ public final class ServerTests {
         SquadTests.add(script);
         TacticsTests.add(script);
         MoraleTests.add(script);
+        ArmyTests.add(script);
         MonsterTests.add(script);
         if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
         if (CompatManager.has("spell_casting")) SpellTests.add(script);

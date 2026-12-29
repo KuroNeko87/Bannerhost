@@ -20,7 +20,7 @@ State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
 
 ## 0.6 The class tree, ranks and morale
 
-State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
+State: built, finished on 2026-12-29. Flight and rallying confirmed by hand in the full 1.21.1 pack.
 
 | Criterion | Shown by |
 |---|---|
@@ -37,13 +37,15 @@ State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
 
 ## 0.7 Army management
 
+State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
+
 | Criterion | Shown by |
 |---|---|
 | A roster screen shows every soldier with class, health, squad, order and place, and gives access to equipment and promotion | Client pictures, server tests |
 | Squads are persistent control groups with names and quick keys | Server tests over a restart |
 | Squads patrol a route and garrison a place without being told again, also after a restart and after their chunks were unloaded | Server tests |
 | Other players can be given command of single squads, with rights that the owner chooses and can take back | Server tests with several players |
-| All of it works without a command line | Play by hand |
+| All of it works without a command line | Play by hand, [ARMY.md](ARMY.md) |
 
 ## 0.8 Integrations
 

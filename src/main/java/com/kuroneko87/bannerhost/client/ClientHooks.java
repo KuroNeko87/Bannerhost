@@ -71,12 +71,20 @@ public final class ClientHooks {
         @Override public boolean conflicts(IKeyConflictContext other) { return other == this; }
     };
     static final KeyMapping COMMAND = new KeyMapping("key.bannerhost.command", HORN, InputConstants.Type.KEYSYM, InputConstants.KEY_G, "itemGroup.bannerhost");
-    @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e) { e.register(COMMAND); }
+    /** Free until the player chooses a key. The squad screen has a button for it. */
+    static final KeyMapping ARMY = new KeyMapping("key.bannerhost.army", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "itemGroup.bannerhost");
+    /** Alt and the number of the squad, with the horn in hand. */
+    static final KeyMapping[] SQUADS = new KeyMapping[com.kuroneko87.bannerhost.host.Squad.MOST];
+    static { for (int i = 0; i < SQUADS.length; i++) SQUADS[i] = new KeyMapping("key.bannerhost.squad" + (i + 1), HORN, net.neoforged.neoforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, InputConstants.KEY_1 + i, "itemGroup.bannerhost"); }
+    @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e) { e.register(COMMAND); e.register(ARMY); for (var k : SQUADS) e.register(k); }
 
     @net.neoforged.fml.common.EventBusSubscriber(modid = Bannerhost.ID, value = Dist.CLIENT)
     public static final class InGame {
         private InGame() {}
-        @SubscribeEvent public static void tick(ClientTickEvent.Post e) { while (COMMAND.consumeClick()) if (HORN.isActive()) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.OpenCommand()); }
+        @SubscribeEvent public static void tick(ClientTickEvent.Post e) { while (COMMAND.consumeClick()) if (HORN.isActive()) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.OpenCommand());
+            while (ARMY.consumeClick()) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.OpenArmy());
+            for (int i = 0; i < SQUADS.length; i++) while (SQUADS[i].consumeClick()) if (HORN.isActive()) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.Quick(i + 1));
+        }
         @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut e) { MARKED.clear(); }
     }
 
@@ -90,6 +98,7 @@ public final class ClientHooks {
     public static void screens(RegisterMenuScreensEvent e) {
         e.register(Bannerhost.SOLDIER_MENU.get(), SoldierScreen::new);
         e.register(Bannerhost.COMMAND_MENU.get(), CommandScreen::new);
+        e.register(Bannerhost.ARMY_MENU.get(), ArmyScreen::new);
         e.register(Bannerhost.BOARD_MENU.get(), BoardScreen::new);
         Soldier.marked = s -> MARKED.contains(s.getId());
     }

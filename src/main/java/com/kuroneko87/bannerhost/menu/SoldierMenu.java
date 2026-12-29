@@ -41,12 +41,15 @@ public final class SoldierMenu extends AbstractContainerMenu {
     private final Player player;
     private Component className = Component.empty();
     private long dismissUntil, lastButton;
+    private int reach = 8;
 
-    public static void open(ServerPlayer p, Soldier s) {
+    public static void open(ServerPlayer p, Soldier s) { open(p, s, 8); }
+    /** @param reach how far away he may be. The army screen opens it from a distance. */
+    public static void open(ServerPlayer p, Soldier s, int reach) {
         if (s.viewer != null && s.viewer != p && s.viewer.containerMenu instanceof SoldierMenu m && m.soldier == s) { p.displayClientMessage(Component.translatable("bannerhost.refused.busy"), true); return; }
         var offers = Market.offers(p, s);
         s.viewer = p;
-        p.openMenu(new SimpleMenuProvider((id, inv, who) -> new SoldierMenu(id, inv, s, offers), s.getName()), b -> describe(s, offers, b));
+        p.openMenu(new SimpleMenuProvider((id, inv, who) -> { var m = new SoldierMenu(id, inv, s, offers); m.reach = reach; return m; }, s.getName()), b -> describe(s, offers, b));
     }
 
     /** What the client cannot know by itself. That includes the class. */
@@ -77,7 +80,7 @@ public final class SoldierMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player p) {
-        return soldier != null && soldier.isAlive() && !soldier.isRemoved() && soldier.level() == p.level() && soldier.distanceToSqr(p) < 64 && (p.level().isClientSide || soldier.standing.mayCommand(p.getUUID()));
+        return soldier != null && soldier.isAlive() && !soldier.isRemoved() && soldier.level() == p.level() && soldier.distanceToSqr(p) < reach * reach && (p.level().isClientSide || soldier.mayEquip(p.getUUID()));
     }
 
     @Override public void removed(Player p) { super.removed(p); if (soldier != null && soldier.viewer == p) soldier.viewer = null; }
@@ -89,6 +92,7 @@ public final class SoldierMenu extends AbstractContainerMenu {
         if (now - lastButton < 4) return false;
         lastButton = now;
         boolean owner = p.getUUID().equals(soldier.standing.owner);
+        if ((button == FOLLOW || button == GUARD) && !soldier.mayOrder(p.getUUID())) return refuse(p, Component.translatable("bannerhost.refused.owner"));
         if (button == FOLLOW) { soldier.command(Order.follow(p.getUUID())); return true; }
         if (button == GUARD) { soldier.guardHere(); return true; }
         if (button == DISMISS) {
@@ -102,7 +106,7 @@ public final class SoldierMenu extends AbstractContainerMenu {
         if (i < 0 || i >= offers.size()) return false;
         var why = Market.accept(p, soldier, offers.get(i).kind(), offers.get(i).id());
         if (why != null) return refuse(p, why);
-        open(p, soldier); // fresh offers
+        open(p, soldier, reach); // fresh offers
         return true;
     }
 

@@ -2,6 +2,15 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-29, army management
+
+- A soldier who fled does not return by himself while the enemies he fled from are still there. In play one ran back to his post three times and fled each time.
+- Patrols and garrisons keep no chunks awake. An army must not slow a server down while nobody is near.
+- A garrison gives every soldier an ordinary guard post instead of a new kind of behaviour, so fighting, morale and saving work as for any guard.
+- Rights are given for a squad, not for a soldier. Whoever moves a soldier into a lent squad lends him too, and the screen shows it in one place.
+- A player who was given command sees and orders one army at a time, his own or the other. Otherwise one horn call could move both.
+- Rights for players only, not for teams or factions. Those belong to diplomacy after 1.0.
+
 ## 2026-12-29, after the first play of 0.6
 
 - In a pack where one datapack entry named an item of a disabled mod, Minecraft dropped the tag `minecraft:swords`, and men at arms could hold no sword. Rules for swords and axes now fall back to the kind of item.

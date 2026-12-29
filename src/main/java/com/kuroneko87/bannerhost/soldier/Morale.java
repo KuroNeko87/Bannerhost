@@ -58,7 +58,7 @@ public final class Morale {
     private float most() { return s.rank().morale() + MoraleRules.get().limits().lift(); }
 
     void tick() {
-        if (!Config.MORALE.get()) { if (mood != Mood.STEADY || fleeing) { fleeing = false; mood(Mood.STEADY); } around = 0; return; }
+        if (!Config.MORALE.get()) { if (mood != Mood.STEADY || fleeing) { fleeing = false; mood(Mood.STEADY); } around = 0; dread = null; return; }
         var rules = MoraleRules.get();
         float drift = rules.limits().drift(), rest = s.rank().morale();
         carried = Math.min(carried, most());
@@ -75,17 +75,18 @@ public final class Morale {
             var stance = Allegiance.stance(s, e);
             if (stance == Stance.ENEMY) { enemies++; enemy += a.enemy() * weight(e); x += e.getX(); z += e.getZ(); }
             else if (stance == Stance.ALLY && e instanceof Soldier o) { if (!o.morale.fleeing) ally += a.ally(); }
-            else if (e instanceof net.minecraft.world.entity.player.Player p && !p.isSpectator() && s.standing.mayCommand(p.getUUID())) leader = true;
+            else if (e instanceof net.minecraft.world.entity.player.Player p && !p.isSpectator() && s.mayOrder(p.getUUID())) leader = true;
         }
         float bad = most(enemy, a.enemyMost()), share = s.getHealth() / s.getMaxHealth();
         if (share < 0.25F) bad += a.badlyWounded(); else if (share < 0.5F) bad += a.wounded();
         around = most(ally, a.allyMost()) + (leader ? a.leader() : 0) + (s.slot() != null ? a.formation() * (1 + s.rank().cohesion()) : 0) + bad;
         if (enemies > 0) { threat = new Vec3(x / enemies, s.getY(), z / enemies); calmSince = now; }
+        if (dread != null && (now - dreadSince > FORGET || !s.level().isLoaded(net.minecraft.core.BlockPos.containing(dread)) || !haunted())) dread = null;
         var l = rules.limits(); int v = value();
         if (fleeing) {
             boolean safe = now - calmSince > CALM;
             if (safe && carried < l.recovers()) carried = l.recovers();
-            if (safe || v > l.recovers() && now - fledAt > CALM) stand();
+            if (safe || v > l.recovers() && now - fledAt > CALM) { stand(); dread = threat; dreadSince = now; }
         } else if (v <= l.breaks() && enemies > 0 && now >= firm && Config.ROUT.get()) flee(now);
         mood(v > l.eager() ? Mood.EAGER : v < l.shaken() ? Mood.SHAKEN : Mood.STEADY);
     }
@@ -124,10 +125,21 @@ public final class Morale {
     }
     private void stand() { fleeing = false; atBay = 0; s.getNavigation().stop(); }
 
+    /** Where he ran from. While his enemies are still there he does not go back by himself. */
+    @Nullable private Vec3 dread;
+    private long dreadSince;
+    private static final double DREAD = 18; private static final int FORGET = 6000;
+    private boolean haunted() { return s.level().getEntitiesOfClass(LivingEntity.class, net.minecraft.world.phys.AABB.ofSize(dread, DREAD * 2, 16, DREAD * 2), e -> e != s && e.isAlive() && Allegiance.stance(s, e) == Stance.ENEMY).size() > 0; }
+    public boolean afraid() { return dread != null || fleeing; }
+    boolean avoids(Vec3 at) { return dread != null && at.distanceToSqr(dread) < DREAD * DREAD; }
+    /** A new order counts more than fear. */
+    void dare() { dread = null; }
+
     void bay() { atBay = s.level().getGameTime() + 60; }
 
     /** The horn or the banner calls him back. @return whether he stopped running */
     public boolean rally() {
+        dread = null;
         if (!Config.MORALE.get()) return false;
         long now = s.level().getGameTime();
         if (now - rallied >= AGAIN) {

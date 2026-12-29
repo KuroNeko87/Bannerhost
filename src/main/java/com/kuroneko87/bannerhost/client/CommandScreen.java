@@ -34,18 +34,26 @@ public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
             int id = CommandMenu.JOIN + i;
             addRenderableWidget(Button.builder(Component.literal("+"), b -> press(id)).bounds(leftPos + LIST - 18, topPos + TOP + (i - 1) * ROW + 1, 16, 16).tooltip(Tooltip.create(Component.translatable("bannerhost.command_screen.join.tip"))).build());
         }
+        addRenderableWidget(Button.builder(Component.translatable("bannerhost.command_screen.army"), b -> press(CommandMenu.ARMY)).bounds(leftPos + LIST - 58, topPos + 4, 56, 14).tooltip(Tooltip.create(Component.translatable("bannerhost.command_screen.army.tip"))).build());
         int x = LIST + 8, w = 56, x2 = x + w + 2;
-        button("follow", CommandMenu.FOLLOW, x, 18, w, true); button("guard", CommandMenu.GUARD, x2, 18, w, true);
-        button("go", CommandMenu.GO, x, 36, w, true); button("attack", CommandMenu.ATTACK, x2, 36, w, true);
-        button("retreat", CommandMenu.RETREAT, x, 54, w, true); button("regroup", CommandMenu.REGROUP, x2, 54, w, true);
-        button("flank", CommandMenu.FLANK, x, 72, w * 2 + 2, true);
+        button("follow", CommandMenu.FOLLOW, x, 16, w, true); button("guard", CommandMenu.GUARD, x2, 16, w, true);
+        button("go", CommandMenu.GO, x, 33, w, true); button("attack", CommandMenu.ATTACK, x2, 33, w, true);
+        button("flank", CommandMenu.FLANK, x, 50, w, true); button("garrison", CommandMenu.GARRISON, x2, 50, w, true);
+        button("retreat", CommandMenu.RETREAT, x, 67, w, true); button("regroup", CommandMenu.REGROUP, x2, 67, w, true);
+        button("point", CommandMenu.POINT, x, 84, w, true); button("patrol", CommandMenu.PATROL, x2, 84, w, true);
         for (var f : Formation.values()) {
             int i = (f.ordinal() + Formation.values().length - 1) % Formation.values().length; // "none" comes last
-            addRenderableWidget(Button.builder(name(f), b -> press(CommandMenu.FORMATION + f.ordinal())).bounds(leftPos + (i % 2 == 0 ? x : x2), topPos + 104 + i / 2 * 18, w, 16)
+            addRenderableWidget(Button.builder(name(f), b -> press(CommandMenu.FORMATION + f.ordinal())).bounds(leftPos + (i % 2 == 0 ? x : x2), topPos + 114 + i / 2 * 17, w, 16)
                     .tooltip(Tooltip.create(Component.translatable("bannerhost.formation." + f.name().toLowerCase(Locale.ROOT) + ".tip"))).build());
         }
-        button("engage", CommandMenu.ENGAGE, x, 172, w, false); button("hold", CommandMenu.HOLD, x2, 172, w, false);
-        button("none", CommandMenu.NONE, x, 208, w, false); button("leave", CommandMenu.JOIN, x2, 208, w, false);
+        button("engage", CommandMenu.ENGAGE, x, 177, w, false); button("hold", CommandMenu.HOLD, x2, 177, w, false);
+        button("none", CommandMenu.NONE, x, 206, w, false); button("leave", CommandMenu.JOIN, x2, 206, w, false);
+    }
+
+    private static Component doing(int state, Order.Kind kind) {
+        int points = state >> 7;
+        return (state >> 6 & 1) != 0 ? Component.translatable("bannerhost.command_screen.planning", points)
+                : switch (Squad.Duty.values()[Math.floorMod(state >> 4 & 3, Squad.Duty.values().length)]) { case PATROL -> Component.translatable("bannerhost.command_screen.order.patrol"); case GARRISON -> Component.translatable("bannerhost.command_screen.order.garrison"); case NONE -> Component.translatable("bannerhost.command_screen.order." + kind.name().toLowerCase(Locale.ROOT)); };
     }
 
     private int row(double mx, double my) {
@@ -91,20 +99,23 @@ public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
         for (int n = 1; n <= Squad.MOST; n++) {
             int y = TOP + (n - 1) * ROW + 4, count = menu.of(n, CommandMenu.COUNT), here = menu.of(n, CommandMenu.HERE), state = menu.of(n, CommandMenu.STATE);
             g.drawString(font, String.valueOf(n), 11, y, INK, false);
-            if (count == 0) { g.drawString(font, Component.translatable("bannerhost.command_screen.empty"), 24, y, PALE, false); continue; }
+            var called = n <= menu.names.size() ? menu.names.get(n - 1) : "";
+            if (count == 0) { g.drawString(font, called.isEmpty() ? Component.translatable("bannerhost.command_screen.empty") : Component.translatable("bannerhost.command_screen.empty_named", called), 24, y, PALE, false); continue; }
             var form = Formation.values()[Math.floorMod(menu.of(n, CommandMenu.FORM), Formation.values().length)];
-            var kind = Order.Kind.values()[Math.floorMod(state >> 2, Order.Kind.values().length)];
+            var kind = Order.Kind.values()[Math.floorMod(state >> 2 & 3, Order.Kind.values().length)];
             g.drawString(font, here == count ? String.valueOf(count) : here + "/" + count, 24, y, INK, false);
             var text = Component.empty().append(name(form)).append((state & CommandMenu.HOLDS) != 0 ? ", " : "").append((state & CommandMenu.HOLDS) != 0 ? Component.translatable("bannerhost.command_screen.hold") : Component.empty())
-                    .append(", ").append(Component.translatable("bannerhost.command_screen.order." + kind.name().toLowerCase(Locale.ROOT)));
+                    .append(", ").append(doing(state, kind));
+            // A name takes the place of the formation, which the squad shows by itself.
+            if (!called.isEmpty()) text = Component.literal(called + ", ").append(doing(state, kind));
             int flee = menu.of(n, CommandMenu.FLEEING);
             if (flee > 0) g.drawString(font, font.plainSubstrByWidth(Component.translatable("bannerhost.command_screen.fleeing", flee).getString(), LIST - 24 - 54), 52, y, 0xFF9A2A20, false);
             else g.drawString(font, font.plainSubstrByWidth(text.getString(), LIST - 24 - 54), 52, y, PALE, false);
         }
         g.drawString(font, Component.translatable("bannerhost.screen.orders"), LIST + 8, 6, INK, false);
-        g.drawString(font, Component.translatable("bannerhost.command_screen.formation"), LIST + 8, 93, INK, false);
-        g.drawString(font, Component.translatable("bannerhost.command_screen.fighting"), LIST + 8, 161, INK, false);
-        g.drawString(font, Component.translatable("bannerhost.command_screen.selection"), LIST + 8, 197, INK, false);
+        g.drawString(font, Component.translatable("bannerhost.command_screen.formation"), LIST + 8, 104, INK, false);
+        g.drawString(font, Component.translatable("bannerhost.command_screen.fighting"), LIST + 8, 167, INK, false);
+        g.drawString(font, Component.translatable("bannerhost.command_screen.selection"), LIST + 8, 196, INK, false);
     }
 
     @Override public void render(GuiGraphics g, int mx, int my, float partial) { super.render(g, mx, my, partial); }

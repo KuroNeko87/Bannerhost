@@ -13,6 +13,7 @@ import com.mojang.logging.LogUtils;
 import com.kuroneko87.bannerhost.item.CommandHornItem;
 import com.kuroneko87.bannerhost.item.HornCall;
 import com.kuroneko87.bannerhost.item.MusterBannerItem;
+import com.kuroneko87.bannerhost.menu.ArmyMenu;
 import com.kuroneko87.bannerhost.menu.CommandMenu;
 import com.kuroneko87.bannerhost.menu.SoldierMenu;
 import net.minecraft.core.registries.Registries;
@@ -80,7 +81,8 @@ public final class Bannerhost {
     public static final DeferredHolder<MenuType<?>, MenuType<SoldierMenu>> SOLDIER_MENU = MENUS.register("soldier", () -> IMenuTypeExtension.create(SoldierMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<BoardMenu>> BOARD_MENU = MENUS.register("recruitment_board", () -> IMenuTypeExtension.create(BoardMenu::new));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<CommandMenu>> COMMAND_MENU = MENUS.register("command", () -> IMenuTypeExtension.create((id, inv, b) -> new CommandMenu(id)));
+    public static final DeferredHolder<MenuType<?>, MenuType<CommandMenu>> COMMAND_MENU = MENUS.register("command", () -> IMenuTypeExtension.create((id, inv, b) -> new CommandMenu(id, b)));
+    public static final DeferredHolder<MenuType<?>, MenuType<ArmyMenu>> ARMY_MENU = MENUS.register("army", () -> IMenuTypeExtension.create((id, inv, b) -> new ArmyMenu(id)));
 
     private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, ID);
     public static final DeferredHolder<StructureType<?>, StructureType<LevelGroundStructure>> LEVEL_GROUND = STRUCTURES.register("level_ground", () -> (StructureType<LevelGroundStructure>) () -> LevelGroundStructure.CODEC);
