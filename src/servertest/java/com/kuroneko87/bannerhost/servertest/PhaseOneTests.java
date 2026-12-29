@@ -46,6 +46,14 @@ final class PhaseOneTests {
         if (ModList.get().isLoaded("bountiful")) bounties(t);
     }
 
+    /** The same way there and back many times over, to catch what happens only now and then. */
+    static void stress(Script t, int times) {
+        t.section("back and forth").run(() -> { at = nextSite(); leave(p); p = enter("Pilgrim", 0); floor(5, true); men.clear(); trips = 0; for (int i = 0; i < 5; i++) men.add(mine(i - 2, 3, Order.follow(p.getUUID()))); }).pause(5);
+        for (int k = 0; k < times; k++) t.run(() -> go(nether, there)).until(300, () -> in(nether).size() == 5).pause(20).run(() -> { if (in(nether).size() == 5) trips++; go(level, at); }).until(300, () -> in(level).size() == 5).pause(20).run(() -> { if (in(level).size() == 5) trips++; });
+        t.check("everybody comes along every time", () -> trips == times * 2, () -> trips + " of " + times * 2).run(() -> { in(level).forEach(net.minecraft.world.entity.Entity::discard); in(nether).forEach(net.minecraft.world.entity.Entity::discard); });
+    }
+    static int trips; static final List<net.minecraft.nbt.CompoundTag> asleep = new ArrayList<>();
+
     static void travel(Script t) {
         t.section("travel").run(() -> { n = host().held().size(); at = nextSite(); leave(p); p = enter("Wayfarer", 0); floor(5, true); men.clear();
               for (int i = 0; i < 5; i++) men.add(mine(i - 2, 3, Order.follow(p.getUUID()))); a = mine(6, 6, Order.FREE); a.guardHere(); b = mine(0, 40, Order.follow(p.getUUID())); b.setNoAi(true); one = men.get(0).soldierId; }).pause(5)
@@ -56,7 +64,10 @@ final class PhaseOneTests {
          .check("on solid ground, away from the lava, unhurt", () -> in(nether).stream().allMatch(s -> s.onGround() && !s.isInLava() && !s.isOnFire() && s.getHealth() == s.getMaxHealth()), () -> in(nether).stream().map(s -> s.blockPosition().subtract(there).toShortString()).toList())
          .check("the guard keeps his post", () -> !a.isRemoved() && a.order.kind() == Order.Kind.GUARD && a.distanceToSqr(at.getX() + 6.5, at.getY(), at.getZ() + 6.5) < 9, () -> a.order)
          .check("a follower too far away stands guard", () -> !b.isRemoved() && b.order.kind() == Order.Kind.GUARD, () -> b.order)
-         .run(() -> go(level, at)).until(260, () -> in(level).size() == 7).check("and they come back with him", () -> in(level).size() == 7 && in(nether).isEmpty() && host().held().size() == n, () -> in(level).size() + " here, " + in(nether).size() + " there" + in(nether).stream().map(q -> q.order + " " + q.blockPosition() + " tick " + nether.isPositionEntityTicking(q.blockPosition()) + " age " + q.tickCount + " leader " + q.leaderPos).toList())
+         // Two of them fall asleep with their chunk in the moment he leaves, and wake up a little later as new bodies.
+         .run(() -> { go(level, at); asleep.clear(); for (var s : in(nether).subList(0, 2)) { var tag = new net.minecraft.nbt.CompoundTag(); s.save(tag); asleep.add(tag); s.remove(net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK); } }).pause(6)
+         .run(() -> asleep.forEach(x -> nether.addFreshEntity(EntityType.create(x, nether).orElseThrow())))
+         .until(260, () -> in(level).size() == 7).check("and they come back with him", () -> in(level).size() == 7 && in(nether).isEmpty() && host().held().size() == n, () -> in(level).size() + " here, " + in(nether).size() + " there" + in(nether).stream().map(q -> q.order + " " + q.blockPosition() + " tick " + nether.isPositionEntityTicking(q.blockPosition()) + " age " + q.tickCount).toList())
          .pause(5).run(() -> { ServerTests.tweak(Config.TRAVEL, false); go(nether, there); }).pause(60).check("not when switched off, then they stand guard", () -> in(nether).isEmpty() && in(level).size() == 7 && in(level).stream().allMatch(s -> s.order.kind() == Order.Kind.GUARD), () -> in(nether).size() + " there")
          .run(() -> { ServerTests.tweak(Config.TRAVEL, true); ServerTests.tweak(Config.TRAVEL_DENY, List.of("minecraft:the_nether")); go(level, at); in(level).forEach(s -> s.command(Order.follow(p.getUUID()))); }).pause(40).run(() -> go(nether, there)).pause(60)
          .check("nor into a forbidden dimension", () -> in(nether).isEmpty() && in(level).size() == 7, () -> in(nether).size() + " there")

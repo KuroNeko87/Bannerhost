@@ -130,7 +130,7 @@ final class ClientScenes {
         t.check("Fireball hits", () -> !hits(a, m).isEmpty(), () -> hits(a, m).size() + " hits")
          .run(() -> { scene(); a = soldier(at, 0, -2, "t:red", "beamer", staff, null); hold(a); SpellTests.give(a, "spell_power:arcane", 10); m = dummy(at, 0, 6); })
          .until(200, () -> SpellTests.spell(a).ticksFired > 3);
-        picture(t, "beam_start"); ask(t, "the client sees the beam", () -> eyes.beaming(a.getId()), () -> "cast " + a.castInfo()); t.pause(30); picture(t, "beam_middle");
+        t.pause(20); picture(t, "beam_start"); ask(t, "the client sees the beam", () -> eyes.beaming(a.getId()), () -> "cast " + a.castInfo()); t.pause(10); picture(t, "beam_middle");
         t.until(200, () -> a.castInfo().isEmpty()).pause(10); picture(t, "beam_ended"); ask(t, "and sees it end", () -> !eyes.beaming(a.getId()), () -> "");
         t.run(() -> { scene(); a = soldier(at, 0, -1, "t:red", "healer", wand, null); b = soldier(at, 0, 4, "t:red", "bannerhost:militia", "minecraft:iron_sword", null); hold(a); hold(b); b.setNoAi(true); SpellTests.give(a, "spell_power:healing", 6); b.setHealth(5); })
          .until(200, () -> a.controller.current() == SpellTests.spell(a)).pause(8); picture(t, "heal_cast"); t.until(100, () -> SpellTests.spell(a).released > 0).pause(2); picture(t, "heal_effect");

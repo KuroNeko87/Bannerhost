@@ -105,25 +105,58 @@ public final class Command {
     }
 
     /** Squads line up side by side and look where the player looks. Everybody else gathers round the place. */
-    public static int go(ServerPlayer p, BlockPos to) {
-        var host = HostStore.get(); if (host == null) return 0;
-        var c = called(p, host); var d = p.level().dimension().location().toString();
+    public static int go(ServerPlayer p, BlockPos to) { var host = HostStore.get(); return host == null ? 0 : go(p, host, called(p, host), to, p.getYRot()); }
+    private static int go(ServerPlayer p, HostStore host, Called c, BlockPos to, float facing) {
+        var d = p.level().dimension().location().toString();
         var formed = c.squads.keySet().stream().filter(q -> q.formation != Formation.NONE).toList();
         double total = formed.stream().mapToDouble(q -> width(q, c.squads.get(q).size())).sum(), x = -total / 2;
-        var f = Vec3.directionFromRotation(0, p.getYRot());
+        var f = Vec3.directionFromRotation(0, facing);
         for (var q : formed) {
             double w = width(q, c.squads.get(q).size()), side = x + w / 2; x += w;
-            q.facing = p.getYRot();
+            q.facing = facing;
             var at = to.offset((int) Math.round(-f.z * side), 0, (int) Math.round(f.x * side));
             give(host, q, c.squads.get(q), Order.guard(d, formed.size() == 1 ? to : Places.around(p.level(), at, 0)));
         }
         var rest = new ArrayList<>(c.singles);
-        c.squads.forEach((q, all) -> { if (q.formation == Formation.NONE) { q.facing = p.getYRot(); q.ordered(Order.guard(d, to)); rest.addAll(all); } });
+        c.squads.forEach((q, all) -> { if (q.formation == Formation.NONE) { q.facing = facing; q.ordered(Order.guard(d, to)); rest.addAll(all); } });
         int i = 0;
         for (var s : rest) s.command(Order.guard(d, Places.around(p.level(), to, i++)));
         return c.count();
     }
     private static double width(Squad q, int n) { var s = q.formation.spots(n, 0); return s.stream().mapToDouble(Formation.Spot::right).max().orElse(0) - s.stream().mapToDouble(Formation.Spot::right).min().orElse(0) + 3; }
+
+    /** The rally point if it is in reach, or else the player himself. */
+    public static boolean toRally(ServerPlayer p) {
+        var host = HostStore.get(); var o = host == null ? null : host.rally(p.getUUID()); double r = Config.RALLY_RANGE.get();
+        return o != null && o.pos() != null && p.level().dimension().location().toString().equals(o.dimension()) && o.pos().distToCenterSqr(p.position()) <= r * r;
+    }
+    /** Everybody leaves his enemy, goes back to the rally point or the player, and stands guard there with his face to the enemy. */
+    public static int retreat(ServerPlayer p) {
+        var host = HostStore.get(); if (host == null) return 0;
+        var c = called(p, host); var all = everybody(c);
+        if (all.isEmpty()) return 0;
+        var to = toRally(p) ? host.rally(p.getUUID()).pos() : p.blockPosition();
+        // From the new place towards their enemies, or if they have none towards where they come from.
+        var foes = all.stream().map(Soldier::getTarget).filter(Objects::nonNull).distinct().toList();
+        var from = foes.isEmpty() ? all : foes;
+        double x = from.stream().mapToDouble(LivingEntity::getX).average().orElse(0) - to.getX() - 0.5, z = from.stream().mapToDouble(LivingEntity::getZ).average().orElse(0) - to.getZ() - 0.5;
+        int n = go(p, host, c, to, x * x + z * z < 4 ? p.getYRot() : (float) Math.toDegrees(Math.atan2(-x, z)));
+        all.forEach(Soldier::breakOff);
+        return n;
+    }
+    /** Everybody leaves his enemy and returns to his place. Whoever was sent away from his squad comes back to it. */
+    public static int regroup(ServerPlayer p) {
+        var host = HostStore.get(); if (host == null) return 0;
+        var c = called(p, host); var me = Order.follow(p.getUUID());
+        c.squads.forEach((q, all) -> {
+            if (q.formation == Formation.NONE && q.order.kind() == Order.Kind.GUARD) all.forEach(s -> s.command(s.order.kind() == Order.Kind.GUARD ? s.order : q.order)); // each has a post of his own
+            else give(host, q, all, q.order.kind() == Order.Kind.FREE ? me : q.order);
+        });
+        for (var s : c.singles) s.command(s.order.kind() == Order.Kind.FREE ? me : s.order);
+        everybody(c).forEach(Soldier::breakOff);
+        return c.count();
+    }
+    private static List<Soldier> everybody(Called c) { var all = new ArrayList<>(c.singles); c.squads.values().forEach(all::addAll); return all; }
 
     /** Those told to attack leave their places for this one enemy and come back when it is dead. */
     public static int attack(ServerPlayer p, LivingEntity e) {

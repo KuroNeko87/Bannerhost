@@ -2,6 +2,12 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-29, retreat and regroup
+
+- The port is validated beside the complete 1.21.1 modpack. The test program is no longer run for every change, only at milestones.
+- Retreat uses the rally point that the Muster Banner already sets, so it needs no item or marker of its own.
+- Soldiers who break off do not fight on the way, because a retreat that stops at every enemy is none. The exception for the cornered keeps them from dying without resistance.
+
 ## 2026-12-28, 1.21.1 becomes the main version
 
 - Minecraft 1.21.1 with NeoForge is the primary platform. 1.20.1 with Forge gets corrections only.

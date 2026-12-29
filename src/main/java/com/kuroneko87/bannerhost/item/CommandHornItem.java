@@ -42,13 +42,15 @@ public final class CommandHornItem extends Item {
 
     public static void goTo(ServerPlayer p, BlockPos to) { sound(p, "go", x -> Command.go(x, to)); }
 
+    public static void retreat(ServerPlayer p) { sound(p, Command.toRally(p) ? "retreat_rally" : "retreat", Command::retreat); }
+
     /** One order with its signal and an answer. */
     public static void sound(ServerPlayer p, String what, ToIntFunction<ServerPlayer> order) {
         var horn = p.getMainHandItem().getItem() instanceof CommandHornItem i ? i : p.getOffhandItem().getItem();
         if (!(horn instanceof CommandHornItem) || p.getCooldowns().isOnCooldown(horn)) return;
         p.getCooldowns().addCooldown(horn, 10);
         int n = order.applyAsInt(p);
-        if (n > 0) (switch (what) { case "guard" -> HornCall.HOLD; case "attack" -> HornCall.CHARGE; case "go" -> HornCall.GO; default -> HornCall.FOLLOW; }).sound(p); // no call for an order that nobody takes
+        if (n > 0) (switch (what) { case "guard" -> HornCall.HOLD; case "attack" -> HornCall.CHARGE; case "go" -> HornCall.GO; case "retreat", "retreat_rally" -> HornCall.RETREAT; case "regroup" -> HornCall.REGROUP; default -> HornCall.FOLLOW; }).sound(p); // no call for an order that nobody takes
         p.displayClientMessage(n == 0 ? Component.translatable("bannerhost.horn.nobody") : Component.translatable("bannerhost.horn." + what, n), true);
     }
 

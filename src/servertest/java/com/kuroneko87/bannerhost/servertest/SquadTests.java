@@ -77,7 +77,8 @@ final class SquadTests {
         t.section("horn calls").run(() -> { at = nextSite(); p = enter("Herald", 0); go(level, at); look(0); mine(0, -3, Order.FREE); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item("bannerhost:command_horn")); });
         for (var c : com.kuroneko87.bannerhost.item.HornCall.values()) t.pause(12).run(() -> { p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item("bannerhost:command_horn")); p.getCooldowns().removeCooldown(item("bannerhost:command_horn").getItem()); sent(); switch (c) {
                 case FOLLOW -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "follow", x -> 1); case HOLD -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "guard", x -> 1); case CHARGE -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "attack", x -> 1);
-                case GO -> com.kuroneko87.bannerhost.item.CommandHornItem.goTo(p, at); case RALLY -> useOn(p, item("bannerhost:muster_banner"), at.below()); } heard = sent(); })
+                case GO -> com.kuroneko87.bannerhost.item.CommandHornItem.goTo(p, at); case RETREAT -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "retreat", x -> 1); case REGROUP -> com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "regroup", x -> 1);
+                case RALLY -> useOn(p, item("bannerhost:muster_banner"), at.below()); } heard = sent(); })
             .check(c.name().toLowerCase(Locale.ROOT) + " has its own call", () -> calls().equals(List.of(c.sound.getId().toString())), SquadTests::calls);
         t.run(() -> { for (int i = 0; i < 11; i++) mine(i % 4 - 2, -4 - i / 4, Order.FREE); }).pause(12).run(() -> { p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item("bannerhost:command_horn")); p.getCooldowns().removeCooldown(item("bannerhost:command_horn").getItem()); sent(); com.kuroneko87.bannerhost.item.CommandHornItem.sound(p, "follow", Command::follow); heard = sent(); })
          .check("twelve soldiers obey one call", () -> horns().size() == 1 && army(p).stream().filter(s -> s.order.kind() == Order.Kind.FOLLOW).count() == 12, () -> horns().size() + " calls")
@@ -103,6 +104,30 @@ final class SquadTests {
          .check("then even a squad that holds the line attacks it", () -> !foe.isAlive() || first.stream().anyMatch(s -> !hits(s, foe).isEmpty()), () -> foe.getHealth())
          .run(() -> foe.discard()).until(300, () -> lined(first)).check("and returns when it is over", () -> lined(first) && first.stream().allMatch(s -> s.focus() == null), () -> offs(first))
          .run(() -> { foe = EntityType.VILLAGER.create(level); foe.moveTo(at.getX() + 5.5, at.getY(), at.getZ() + 5.5, 0, 0); level.addFreshEntity(foe); }).check("nobody attacks a villager", () -> Command.attack(p, foe) == 0 && first.stream().allMatch(s -> s.focus() == null), () -> "").run(() -> foe.discard());
+
+        t.section("retreat and regroup").run(() -> { host().rally(p.getUUID(), null); Command.selectNone(p); Command.hold(p, false); go(level, at.offset(0, 0, -4)); look(0); Command.go(p, at); }).until(200, () -> lined(first))
+         .run(() -> foe = big(0, 14)).until(300, () -> first.subList(0, 5).stream().filter(s -> !hits(s, foe).isEmpty()).count() >= 3)
+         .check("they are away fighting", () -> first.subList(0, 5).stream().filter(s -> s.getTarget() == foe).count() >= 3 && off(first.subList(0, 5)) > 5, () -> offs(first))
+         .run(() -> { first.get(1).command(Order.guard(level.dimension().location().toString(), at.offset(6, 0, 0))); }).check("all of them hear the call to regroup", () -> Command.regroup(p) == 6 && first.stream().allMatch(s -> s.breakingOff() && s.getTarget() == null && s.order.equals(squad(1).order)), () -> first.stream().map(s -> s.breakingOff() + " " + s.getTarget()).toList())
+         .run(() -> foe.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 40)).until(200, () -> lined(first)).check("each returns to his place, also one who had been sent away", () -> lined(first), () -> offs(first))
+         .check("and the squad has the order it had", () -> squad(1).order.kind() == Order.Kind.GUARD && squad(1).order.pos().equals(at) && first.stream().noneMatch(Soldier::breakingOff), () -> squad(1).order)
+
+         .run(() -> foe.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 14)).until(300, () -> first.subList(0, 5).stream().filter(s -> s.getTarget() == foe && s.distanceTo(foe) < 5).count() >= 3)
+         .run(() -> { go(level, at.offset(0, 0, 2)); goal = at.offset(-20, 0, -14); host().rally(p.getUUID(), Order.guard(level.dimension().location().toString(), goal)); worst = 0; look(0); }).check("a retreat goes to the rally point", () -> Command.toRally(p) && Command.retreat(p) == 6 && squad(1).order.pos().equals(goal), () -> squad(1).order);
+        for (int i = 0; i < 40; i++) t.run(() -> { if (first.stream().anyMatch(s -> s.getTarget() != null)) worst++; first.get(0).hurt(level.damageSources().mobAttack(foe), 0.01F); }).pause(1);
+        t.check("nobody turns round on the way, not even when hit", () -> worst == 0 && first.get(0).distanceTo(foe) > 8, () -> worst + " times, " + first.get(0).distanceTo(foe))
+         .until(400, () -> lined(first)).check("they line up there", () -> lined(first) && first.stream().allMatch(s -> s.distanceToSqr(goal.getCenter()) < 64), () -> offs(first))
+         .check("with their faces to the enemy", () -> { double x = foe.getX() - goal.getX(), z = foe.getZ() - goal.getZ(); var f = Vec3.directionFromRotation(0, squad(1).facing); return (f.x * x + f.z * z) / Math.hypot(x, z) > 0.9; }, () -> squad(1).facing)
+         .run(() -> foe.setPos(goal.getX() + 0.5, goal.getY(), goal.getZ() + 6)).pause(80).check("and fight again whoever follows them", () -> first.stream().anyMatch(s -> s.getTarget() == foe), () -> first.stream().map(Soldier::getTarget).toList())
+         .run(() -> { foe.discard(); go(level, at.offset(30, 0, 30)); go(level, at.offset(30, 0, 36)); }).check("a rally point out of reach does not count", () -> !Command.toRally(p), () -> "")
+         .run(() -> { go(level, goal.offset(0, 0, -10)); host().rally(p.getUUID(), null); }).check("without one they fall back to the player", () -> !Command.toRally(p) && Command.retreat(p) == 6 && squad(1).order.pos().equals(p.blockPosition()), () -> squad(1).order)
+         .until(300, () -> lined(first)).check("and get there", () -> lined(first), () -> offs(first));
+
+        t.section("cornered").run(() -> { var s = first.get(2); s.command(Order.FREE); s.moveTo(at.getX() + 10.5, at.getY(), at.getZ() + 0.5, 0, 0); for (var o : BlockPos.betweenClosed(at.offset(8, 0, -2), at.offset(12, 2, 2))) if (Math.abs(o.getX() - at.getX() - 10) == 2 || Math.abs(o.getZ() - at.getZ()) == 2) level.setBlock(o, Blocks.STONE.defaultBlockState(), 2);
+              foe = big(10, 1); foe.setPos(at.getX() + 11.5, at.getY(), at.getZ() + 1.5); s.command(Order.guard(level.dimension().location().toString(), at.offset(-10, 0, 0))); s.breakOff(); });
+        for (int i = 0; i < 100; i++) t.run(() -> { if (first.get(2).breakingOff()) first.get(2).hurt(level.damageSources().mobAttack(foe), 0.01F); }).pause(1);
+        t.check("whoever cannot get away defends himself", () -> !first.get(2).breakingOff() && first.get(2).getTarget() == foe, () -> first.get(2).breakingOff() + " " + first.get(2).getTarget() + " " + first.get(2).blockPosition().subtract(at).toShortString())
+         .run(() -> { foe.discard(); for (var o : BlockPos.betweenClosed(at.offset(8, 0, -2), at.offset(12, 2, 2))) level.setBlock(o, Blocks.AIR.defaultBlockState(), 2); go(level, at); look(0); Command.regroup(p); first.get(2).command(squad(1).order); });
 
         t.section("narrow ways").run(() -> { Command.hold(p, false); go(level, at.offset(0, 0, 4)); look(0); Command.follow(p);
               for (int z = 12; z <= 34; z++) for (int y = 0; y < 3; y++) { level.setBlock(at.offset(-2, y, z), Blocks.STONE.defaultBlockState(), 2); level.setBlock(at.offset(2, y, z), Blocks.STONE.defaultBlockState(), 2); } }).until(200, () -> lined(first));

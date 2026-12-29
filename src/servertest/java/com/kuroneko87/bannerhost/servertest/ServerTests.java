@@ -96,6 +96,7 @@ public final class ServerTests {
             case "squads" -> SquadTests.add(script);
             case "mods" -> { if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script); if (CompatManager.has("spell_casting")) SpellTests.add(script); }
             case "phase1" -> PhaseOneTests.add(script);
+            case "travel_stress" -> PhaseOneTests.stress(script, 60);
             case "travel_write" -> PhaseOneTests.crashWrite(script);
             case "travel_read" -> PhaseOneTests.crashRead(script);
             case "monsters" -> { ClientScenes.rehearse(); MonsterTests.add(script); } // with a player far away, as in a real game

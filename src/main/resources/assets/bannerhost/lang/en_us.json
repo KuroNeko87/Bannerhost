@@ -166,5 +166,14 @@
   "bannerhost.configuration.experience": "Experience",
   "bannerhost.configuration.kill_credit": "Advancements and statistics",
   "bannerhost.configuration.bountiful_nearby_players": "Bounties of nearby players",
-  "bannerhost.configuration.title": "Bannerhost"
+  "bannerhost.configuration.title": "Bannerhost",
+  "bannerhost.horn.retreat": "%s soldiers fall back to you",
+  "bannerhost.horn.retreat_rally": "%s soldiers fall back to the rally point",
+  "bannerhost.horn.regroup": "%s soldiers return to their places",
+  "bannerhost.command_screen.retreat": "Retreat",
+  "bannerhost.command_screen.retreat.tip": "Stop fighting and fall back to the rally point, or to me if it is too far away, then stand guard",
+  "bannerhost.command_screen.regroup": "Regroup",
+  "bannerhost.command_screen.regroup.tip": "Stop chasing and return to your places, then go on as before",
+  "subtitles.bannerhost.horn.retreat": "Horn: retreat",
+  "subtitles.bannerhost.horn.regroup": "Horn: regroup"
 }

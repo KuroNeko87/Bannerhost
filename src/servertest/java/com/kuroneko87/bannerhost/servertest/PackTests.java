@@ -138,6 +138,8 @@ final class PackTests {
         // From here the last recruit goes to the nether of this world, to wherever its terrain has room.
         t.section("into the real nether").run(() -> { nether = server.getLevel(net.minecraft.world.level.Level.NETHER); there = null;
             for (int x = 0; x < 160 && there == null; x += 4) for (int y = 100; y > 34 && there == null; y--) { var o = new BlockPos(x, y, 0); if (nether.getBlockState(o.below()).isCollisionShapeFullBlock(nether, o.below()) && clear(o)) there = o; }
+            // No level spot there: then a small room with a floor.
+            if (there == null) { there = new BlockPos(0, 60, 0); for (var q : BlockPos.betweenClosed(there.offset(-3, -1, -3), there.offset(3, 3, 3))) nether.setBlock(q, q.getY() == 59 || q.getY() == 63 || Math.max(Math.abs(q.getX()), Math.abs(q.getZ())) == 3 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2); }
             if (a != null && there != null) { a.moveTo(p.getX() + 1, p.getY(), p.getZ()); } }).pause(5).run(() -> { if (there != null) { p.teleportTo(nether, there.getX() + 0.5, there.getY(), there.getZ() + 0.5, 0, 0); nether.getChunkSource().move(p); } }).until(1800, () -> there != null && !PhaseOneTests.in(nether).isEmpty()).pause(20)
          .check("the recruit follows there, unhurt", () -> there != null && PhaseOneTests.in(nether).stream().anyMatch(s -> s.getHealth() == s.getMaxHealth()), () -> "arrived at " + there + ": " + (there == null ? 0 : PhaseOneTests.in(nether).size()) + ", he is " + a + " " + a.order + ", in the roster " + host().entry(a.soldierId).state)
          .run(() -> { leave(p); p = null; });

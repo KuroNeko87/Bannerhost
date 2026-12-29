@@ -28,5 +28,17 @@
     "sounds": [
       "bannerhost:horn/charge"
     ]
+  },
+  "horn.retreat": {
+    "subtitle": "subtitles.bannerhost.horn.retreat",
+    "sounds": [
+      "bannerhost:horn/retreat"
+    ]
+  },
+  "horn.regroup": {
+    "subtitle": "subtitles.bannerhost.horn.regroup",
+    "sounds": [
+      "bannerhost:horn/regroup"
+    ]
   }
 }

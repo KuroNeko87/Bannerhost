@@ -28,7 +28,11 @@ public enum HornCall {
     /** One short, one long. */
     GO,
     /** Three rapid, ascending blasts. */
-    CHARGE;
+    CHARGE,
+    /** Two long, descending blasts. */
+    RETREAT,
+    /** Short, short, long. */
+    REGROUP;
 
     public final DeferredHolder<SoundEvent, SoundEvent> sound;
 

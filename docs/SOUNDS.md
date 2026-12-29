@@ -9,8 +9,8 @@ Every order has a horn call of its own, so it can be told by ear. Each call is o
 | Hold position | One short, low blast | Guard here | `bannerhost:horn.hold` | Built |
 | Advance | One short, one long blast | Go there | `bannerhost:horn.go` | Built |
 | Charge | Three rapid, ascending blasts | Attack this enemy | `bannerhost:horn.charge` | Built |
-| Retreat | Two long, descending blasts | No such order yet | | Planned |
-| Regroup | Short, short, long | No such order yet | | Planned |
+| Retreat | Two long, descending blasts | Fall back | `bannerhost:horn.retreat` | Built |
+| Regroup | Short, short, long | Back to your places | `bannerhost:horn.regroup` | Built |
 | Reinforcements | Deep, sustained blast | No such event yet | | Planned |
 | Victory | Triumphant melodic call | No such event yet | | Planned |
 

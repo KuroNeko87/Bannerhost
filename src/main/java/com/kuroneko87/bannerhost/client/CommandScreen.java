@@ -18,7 +18,7 @@ import java.util.Locale;
 public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
     private static final int ROW = 20, TOP = 32, LIST = 186, INK = 0xFF2B2118, PALE = 0xFF6B5636;
 
-    public CommandScreen(CommandMenu m, Inventory inv, Component title) { super(m, inv, title); imageWidth = 312; imageHeight = 216; }
+    public CommandScreen(CommandMenu m, Inventory inv, Component title) { super(m, inv, title); imageWidth = 312; imageHeight = 234; }
 
     private void press(int id) { if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id); }
     private void button(String key, int id, int x, int y, int w, boolean closes) {
@@ -37,13 +37,14 @@ public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
         int x = LIST + 8, w = 56, x2 = x + w + 2;
         button("follow", CommandMenu.FOLLOW, x, 18, w, true); button("guard", CommandMenu.GUARD, x2, 18, w, true);
         button("go", CommandMenu.GO, x, 36, w, true); button("attack", CommandMenu.ATTACK, x2, 36, w, true);
+        button("retreat", CommandMenu.RETREAT, x, 54, w, true); button("regroup", CommandMenu.REGROUP, x2, 54, w, true);
         for (var f : Formation.values()) {
             int i = (f.ordinal() + Formation.values().length - 1) % Formation.values().length; // "none" comes last
-            addRenderableWidget(Button.builder(name(f), b -> press(CommandMenu.FORMATION + f.ordinal())).bounds(leftPos + (i % 2 == 0 ? x : x2), topPos + 68 + i / 2 * 18, w, 16)
+            addRenderableWidget(Button.builder(name(f), b -> press(CommandMenu.FORMATION + f.ordinal())).bounds(leftPos + (i % 2 == 0 ? x : x2), topPos + 86 + i / 2 * 18, w, 16)
                     .tooltip(Tooltip.create(Component.translatable("bannerhost.formation." + f.name().toLowerCase(Locale.ROOT) + ".tip"))).build());
         }
-        button("engage", CommandMenu.ENGAGE, x, 136, w, false); button("hold", CommandMenu.HOLD, x2, 136, w, false);
-        button("none", CommandMenu.NONE, x, 172, w * 2 + 2, false); button("leave", CommandMenu.JOIN, x, 190, w * 2 + 2, false);
+        button("engage", CommandMenu.ENGAGE, x, 154, w, false); button("hold", CommandMenu.HOLD, x2, 154, w, false);
+        button("none", CommandMenu.NONE, x, 190, w * 2 + 2, false); button("leave", CommandMenu.JOIN, x, 208, w * 2 + 2, false);
     }
 
     private int row(double mx, double my) {
@@ -98,9 +99,9 @@ public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
             g.drawString(font, font.plainSubstrByWidth(text.getString(), LIST - 24 - 54), 52, y, PALE, false);
         }
         g.drawString(font, Component.translatable("bannerhost.screen.orders"), LIST + 8, 6, INK, false);
-        g.drawString(font, Component.translatable("bannerhost.command_screen.formation"), LIST + 8, 57, INK, false);
-        g.drawString(font, Component.translatable("bannerhost.command_screen.fighting"), LIST + 8, 125, INK, false);
-        g.drawString(font, Component.translatable("bannerhost.command_screen.selection"), LIST + 8, 161, INK, false);
+        g.drawString(font, Component.translatable("bannerhost.command_screen.formation"), LIST + 8, 75, INK, false);
+        g.drawString(font, Component.translatable("bannerhost.command_screen.fighting"), LIST + 8, 143, INK, false);
+        g.drawString(font, Component.translatable("bannerhost.command_screen.selection"), LIST + 8, 179, INK, false);
     }
 
     @Override public void render(GuiGraphics g, int mx, int my, float partial) { super.render(g, mx, my, partial); }

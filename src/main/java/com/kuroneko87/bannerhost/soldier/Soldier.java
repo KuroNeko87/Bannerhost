@@ -151,6 +151,7 @@ public class Soldier extends PathfinderMob {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (classGeneration != ClassRegistry.generation()) refreshClass();
+        if (breakingOff && (arrived() || cornered())) breakingOff = false;
         var t = getTarget();
         if (t != null && !keeps(t)) setTarget(null);
         if (getTarget() == null && (tickCount + getId()) % 5 == 0) chooseTarget();
@@ -198,6 +199,7 @@ public class Soldier extends PathfinderMob {
         double range = getAttributeValue(Attributes.FOLLOW_RANGE);
         long now = level().getGameTime();
         waitingFor = null;
+        if (breakingOff) return;
         if (focus != null && (!focus.isAlive() || focus.level() != level() || distanceToSqr(focus) > 96 * 96 || !Allegiance.mayHarm(this, focus))) focus = null;
         if (focus != null && canAttack(focus) && unreachable.getOrDefault(focus, 0L) < now) {
             if (Engagement.hasRoom(focus, this)) { setTarget(focus); return; }
@@ -241,6 +243,7 @@ public class Soldier extends PathfinderMob {
 
     @Override
     public void setTarget(@Nullable LivingEntity e) {
+        if (breakingOff && e != null) return;
         super.setTarget(e);
         if (getTarget() != null) { waitingFor = null; Engagement.join(getTarget(), this); }
     }
@@ -252,9 +255,8 @@ public class Soldier extends PathfinderMob {
 
     /** Under orders a soldier does not chase enemies across the map. */
     private boolean inLeash(LivingEntity e) { return e == focus || mayGo(e.position()); }
-    /** Where and when he last saw the player he follows. */
+    /** Where he last saw the player he follows. */
     @Nullable public Vec3 leaderPos;
-    public long leaderSeen;
 
     /** Nobody walks into another dimension by accident. Followers are taken there by Travel. */
     @Override public boolean canChangeDimensions(Level from, Level to) { return false; }
@@ -265,6 +267,7 @@ public class Soldier extends PathfinderMob {
     public void guardHere() { command(Order.guard(level().dimension().location().toString(), blockPosition())); }
     public void command(Order o) {
         if (focus != null) { provokers.remove(focus.getUUID()); if (getTarget() == focus) setTarget(null); focus = null; }
+        breakingOff = false;
         leaveRanks();
         var host = HostStore.get();
         var e = host == null ? null : host.entry(soldierId);
@@ -288,8 +291,40 @@ public class Soldier extends PathfinderMob {
     public void leaveRanks() { slot = null; holding = false; }
     private boolean ranked() { return slot != null && level().getGameTime() >= outOfRanks; }
 
+    /** He leaves the fight and looks at no enemy until he is where his order wants him. */
+    private boolean breakingOff;
+    private long brokeOffAt, checkedAt;
+    @Nullable private Vec3 checked;
+    public boolean breakingOff() { return breakingOff; }
+    /** Comes after the order that says where to. */
+    public void breakOff() {
+        controller.interrupt(CombatAction.Interruption.ORDER);
+        focus = null; waitingFor = null; setTarget(null);
+        breakingOff = true; brokeOffAt = checkedAt = level().getGameTime(); checked = position();
+    }
+    private boolean arrived() {
+        long now = level().getGameTime();
+        if (now - brokeOffAt < 10) return false; // the squad gives out the places first
+        if (now - brokeOffAt > 1200) return true;
+        if (slot != null) return slot.distanceToSqr(position()) < 4;
+        return switch (order.kind()) {
+            case FREE -> true;
+            case GUARD -> !here() || order.pos().distToCenterSqr(position()) < 9;
+            case FOLLOW -> { var p = level().getPlayerByUUID(order.leader()); yield p == null || distanceToSqr(p) < 36; }
+        };
+    }
+    /** Whoever has been hit and gets no further turns round and defends himself. */
+    private boolean cornered() {
+        long now = level().getGameTime();
+        if (now - checkedAt < 30) return false;
+        boolean stuck = checked != null && checked.distanceToSqr(position()) < 1;
+        checked = position(); checkedAt = now;
+        return stuck && getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < 40;
+    }
+
     public void attack(LivingEntity e) {
         if (e == this || !canAttack(e)) return;
+        breakingOff = false;
         focus = e;
         unreachable.remove(e);
         // A calm monster becomes his enemy by this order.
@@ -559,7 +594,7 @@ public class Soldier extends PathfinderMob {
         PostGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
         @Override public boolean canUse() { return order.kind() == Order.Kind.GUARD && !ranked() && here() && getTarget() == null && order.pos().distToCenterSqr(position()) > 2.25; }
         @Override public void start() { repath = 0; }
-        @Override public void tick() { if (--repath <= 0) { repath = 20; var p = order.pos(); getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 1); } }
+        @Override public void tick() { if (--repath <= 0) { repath = 20; var p = order.pos(); getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, breakingOff ? 1.35 : 1); } }
         @Override public void stop() { getNavigation().stop(); }
     }
 
@@ -571,7 +606,7 @@ public class Soldier extends PathfinderMob {
         @Override public boolean canUse() { var p = leader(); return p != null && !ranked() && getTarget() == null && distanceToSqr(p) > 25; }
         @Override public boolean canContinueToUse() { var p = leader(); return p != null && !ranked() && getTarget() == null && distanceToSqr(p) > 9; }
         @Override public void start() { repath = 0; }
-        @Override public void tick() { var p = leader(); if (p == null) return; getLookControl().setLookAt(p, 10, 40); if (--repath <= 0) { repath = 10; getNavigation().moveTo(p, distanceToSqr(p) > 144 ? 1.35 : 1.1); } }
+        @Override public void tick() { var p = leader(); if (p == null) return; getLookControl().setLookAt(p, 10, 40); if (--repath <= 0) { repath = 10; getNavigation().moveTo(p, breakingOff || distanceToSqr(p) > 144 ? 1.35 : 1.1); } }
         @Override public void stop() { getNavigation().stop(); }
     }
 }
