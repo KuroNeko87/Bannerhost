@@ -18,7 +18,7 @@ import javax.annotation.Nullable;
 /** All squads of one player at a glance. The client presses numbered buttons, the server decides what they mean. */
 public final class CommandMenu extends AbstractContainerMenu {
     /** Select 1 to 8, form 11 to 18 (10 takes the picked ones out of their squads), formations from 20. */
-    public static final int NONE = 0, SELECT = 0, JOIN = 10, FORMATION = 20, ENGAGE = 30, HOLD = 31, FOLLOW = 40, GUARD = 41, GO = 42, ATTACK = 43, RETREAT = 44, REGROUP = 45;
+    public static final int NONE = 0, SELECT = 0, JOIN = 10, FORMATION = 20, ENGAGE = 30, HOLD = 31, FOLLOW = 40, GUARD = 41, GO = 42, ATTACK = 43, RETREAT = 44, REGROUP = 45, FLANK = 46;
     /** Numbers for each squad, then one for the picked soldiers. */
     public static final int COUNT = 0, HERE = 1, HEALTH = 2, FORM = 3, STATE = 4, WIDTH = 5, PICKED = Squad.MOST * WIDTH;
     public static final int SELECTED = 1, HOLDS = 2;
@@ -53,6 +53,7 @@ public final class CommandMenu extends AbstractContainerMenu {
         else if (b == RETREAT) CommandHornItem.retreat(p);
         else if (b == REGROUP) CommandHornItem.sound(p, "regroup", Command::regroup);
         else if (b == GO) { var to = Command.spot(p); if (to == null) p.displayClientMessage(Component.translatable("bannerhost.horn.no_place"), true); else CommandHornItem.goTo(p, to); }
+        else if (b == FLANK) { var e = Command.enemy(p); if (e == null) p.displayClientMessage(Component.translatable("bannerhost.horn.no_enemy"), true); else CommandHornItem.sound(p, "flank", x -> Command.flank(x, e)); }
         else if (b == ATTACK) { var e = Command.enemy(p); if (e == null) p.displayClientMessage(Component.translatable("bannerhost.horn.no_enemy"), true); else CommandHornItem.sound(p, "attack", x -> Command.attack(x, e)); }
         else return false;
         return true;

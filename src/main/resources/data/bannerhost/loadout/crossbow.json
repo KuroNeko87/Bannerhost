@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:crossbowman"
+  ],
+  "items": [
+    "minecraft:crossbow"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "type": "items",
+      "item": "minecraft:string",
+      "count": 2
+    },
+    {
+      "type": "items",
+      "item": "minecraft:stick",
+      "count": 3
+    },
+    {
+      "type": "coins",
+      "price": 1,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

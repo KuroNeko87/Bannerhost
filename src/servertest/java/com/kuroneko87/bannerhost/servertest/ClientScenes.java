@@ -84,6 +84,10 @@ final class ClientScenes {
               s.setItemSlot(EquipmentSlot.HEAD, item(set + "_helmet")); s.setItemSlot(EquipmentSlot.CHEST, item(set + "_chestplate")); s.setItemSlot(EquipmentSlot.LEGS, item(set + "_leggings")); s.setItemSlot(EquipmentSlot.FEET, item(set + "_boots")); } }).pause(30);
         picture(t, "armoured_line");
 
+        t.section("client archers").run(() -> { scene(); a = soldier(at, 1, 0.3, "t:red", "bannerhost:crossbowman", "minecraft:crossbow", null); b = soldier(at, -0.6, 1.8, "t:red", "bannerhost:longbowman", "minecraft:bow", null); hold(a); hold(b); m = dummy(at, 0, 12); m.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 12.5); }).until(100, () -> a.isUsingItem() && b.isUsingItem()).pause(8);
+        picture(t, "loading_and_drawing"); t.until(100, () -> net.minecraft.world.item.CrossbowItem.isCharged(a.getMainHandItem())).pause(4); picture(t, "crossbow_aimed");
+        t.until(100, () -> !hits(a, m).isEmpty()).check("the crossbowman hits", () -> !hits(a, m).isEmpty(), () -> hits(a, m).size() + " hits");
+
         // Four strangers beside a board, then its list, then the one who was hired.
         t.section("client board").run(() -> { scene(); board = HostTests.board(viewer, at.offset(0, 0, 1), null, 90); })
          .run(() -> { for (int i = 0; i < 8; i++) { var s = soldier(at, i < 4 ? 0 : -2, 3.2 + i % 4 * 1.1, "t:red", "bannerhost:militia", null, null); s.setNoAi(true); s.setLook(i * 2 + i / 4); s.setYRot(-90); s.setYHeadRot(-90); s.setYBodyRot(-90); } }).pause(30);

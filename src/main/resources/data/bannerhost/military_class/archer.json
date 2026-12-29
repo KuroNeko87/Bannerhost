@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "tier": 2,
+  "fallback": "bannerhost:militia",
+  "attributes": {
+    "minecraft:generic.max_health": 2
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:bows"
+      ]
+    }
+  },
+  "ranged": {
+    "draw_time": 0.9,
+    "spread": 1.2,
+    "range": 24
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:militia",
+    "bannerhost:archer",
+    "bannerhost:longbowman",
+    "bannerhost:crossbowman"
+  ],
+  "items": [
+    "minecraft:leather_helmet",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_leggings",
+    "minecraft:leather_boots"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:leather",
+      "count": 24
+    },
+    {
+      "type": "coins",
+      "price": 1,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

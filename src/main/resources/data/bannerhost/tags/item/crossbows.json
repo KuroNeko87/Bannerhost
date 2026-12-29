@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:crossbow",
+    "#minecraft:enchantable/crossbow",
+    {
+      "id": "#c:tools/crossbow",
+      "required": false
+    }
+  ]
+}

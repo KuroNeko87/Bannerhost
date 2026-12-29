@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "tier": 3,
+  "fallback": "bannerhost:archer",
+  "attributes": {
+    "minecraft:generic.max_health": 7
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:crossbows"
+      ]
+    }
+  },
+  "projectile_damage_taken": 0.85,
+  "ranged": {
+    "damage": 1.2,
+    "spread": 0.8,
+    "range": 24
+  }
+}

@@ -94,6 +94,8 @@ public final class ServerTests {
             case "worldgen" -> PlaceTests.world(script);
             case "places" -> PlaceTests.add(script);
             case "squads" -> SquadTests.add(script);
+            case "shooting" -> TacticsTests.shooting(script);
+            case "tactics" -> TacticsTests.add(script);
             case "mods" -> { if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script); if (CompatManager.has("spell_casting")) SpellTests.add(script); }
             case "phase1" -> PhaseOneTests.add(script);
             case "travel_stress" -> PhaseOneTests.stress(script, 60);
@@ -145,6 +147,7 @@ public final class ServerTests {
         PhaseOneTests.add(script);
         PlaceTests.add(script);
         SquadTests.add(script);
+        TacticsTests.add(script);
         MonsterTests.add(script);
         if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
         if (CompatManager.has("spell_casting")) SpellTests.add(script);

@@ -27,7 +27,7 @@ final class PlaceTests {
 
     static void add(Script t) {
         t.section("places in the world");
-        for (var name : List.of("outpost_spearmen", "outpost_swordsmen", "muster_hall")) for (var turn : name.equals("muster_hall") ? Rotation.values() : new Rotation[]{Rotation.NONE, Rotation.CLOCKWISE_90}) {
+        for (var name : List.of("outpost_spearmen", "outpost_swordsmen", "outpost_archers", "muster_hall")) for (var turn : name.equals("muster_hall") ? Rotation.values() : new Rotation[]{Rotation.NONE, Rotation.CLOCKWISE_90}) {
             t.run(() -> { at = nextSite(); leave(p); p = enter("Visitor", 30);
                   var c = server.createCommandSourceStack().withSuppressedOutput();
                   server.getCommands().performPrefixedCommand(c, "place template bannerhost:" + name + " " + at.getX() + " " + (at.getY() - 1) + " " + at.getZ() + " " + turn.getSerializedName());

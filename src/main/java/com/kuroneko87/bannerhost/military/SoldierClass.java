@@ -16,7 +16,7 @@ import java.util.Optional;
 /** A military class as read from data. Attributes are bonuses on top of real equipment, not fixed statistics. */
 public record SoldierClass(int schema, List<String> requiredMods, List<String> requiredCapabilities, Optional<ResourceLocation> fallback,
                            Map<ResourceLocation, Double> attributes, List<SpellUse> spells, String castCost, int tier,
-                           Map<String, Gear> equipment, int experiencePerHit, float projectileDamage) {
+                           Map<String, Gear> equipment, int experiencePerHit, float projectileDamage, Ranged ranged) {
     public static final Codec<SoldierClass> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, 1).fieldOf("schema").forGetter(SoldierClass::schema),
             StrictField.of(Codec.STRING.listOf(), "required_mods", List.of()).forGetter(SoldierClass::requiredMods),
@@ -28,8 +28,19 @@ public record SoldierClass(int schema, List<String> requiredMods, List<String> r
             StrictField.of(Codec.intRange(1, 100), "tier", 1).forGetter(SoldierClass::tier),
             StrictField.of(Codec.unboundedMap(StrictField.oneOf("mainhand", "offhand", "head", "chest", "legs", "feet"), Gear.CODEC), "equipment", Map.of()).forGetter(SoldierClass::equipment),
             StrictField.of(Codec.intRange(0, 1000), "experience_per_hit", 3).forGetter(SoldierClass::experiencePerHit),
-            StrictField.of(Codec.floatRange(0, 10), "projectile_damage_taken", 1F).forGetter(SoldierClass::projectileDamage)
+            StrictField.of(Codec.floatRange(0, 10), "projectile_damage_taken", 1F).forGetter(SoldierClass::projectileDamage),
+            StrictField.of(Ranged.CODEC, "ranged", Ranged.PLAIN).forGetter(SoldierClass::ranged)
     ).apply(i, SoldierClass::new));
+
+    /** Skill with bow and crossbow. Damage and drawing time are factors, spread is Minecraft's own measure of inaccuracy, range is in blocks. */
+    public record Ranged(float damage, float drawTime, float spread, float range) {
+        public static final Ranged PLAIN = new Ranged(1, 1, 2, 20);
+        static final Codec<Ranged> CODEC = RecordCodecBuilder.create(i -> i.group(
+                StrictField.of(Codec.floatRange(0, 100), "damage", 1F).forGetter(Ranged::damage),
+                StrictField.of(Codec.floatRange(0.1F, 10), "draw_time", 1F).forGetter(Ranged::drawTime),
+                StrictField.of(Codec.floatRange(0, 20), "spread", 2F).forGetter(Ranged::spread),
+                StrictField.of(Codec.floatRange(4, 48), "range", 20F).forGetter(Ranged::range)).apply(i, Ranged::new));
+    }
 
     /** What may go into one slot. An empty "allow" means anything that is not denied. */
     public record Gear(List<String> allow, List<String> deny) {

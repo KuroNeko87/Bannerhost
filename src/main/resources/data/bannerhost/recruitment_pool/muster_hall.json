@@ -21,6 +21,14 @@
     {
       "recruitment": "bannerhost:man_at_arms",
       "weight": 1
+    },
+    {
+      "recruitment": "bannerhost:militia_with_bow",
+      "weight": 3
+    },
+    {
+      "recruitment": "bannerhost:archer",
+      "weight": 1
     }
   ]
 }

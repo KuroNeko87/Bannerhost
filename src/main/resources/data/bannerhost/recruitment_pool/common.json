@@ -12,6 +12,10 @@
     {
       "recruitment": "bannerhost:militia_with_sword",
       "weight": 1
+    },
+    {
+      "recruitment": "bannerhost:militia_with_bow",
+      "weight": 2
     }
   ]
 }

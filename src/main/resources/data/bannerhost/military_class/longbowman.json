@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "tier": 3,
+  "fallback": "bannerhost:archer",
+  "attributes": {
+    "minecraft:generic.max_health": 5,
+    "minecraft:generic.follow_range": 10
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:bows"
+      ]
+    }
+  },
+  "ranged": {
+    "damage": 1.5,
+    "draw_time": 0.9,
+    "spread": 0.7,
+    "range": 32
+  }
+}

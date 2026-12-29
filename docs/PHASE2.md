@@ -1,4 +1,4 @@
-# Phase 2: squads and formations
+# Squads, formations and tactics
 
 **State: first part built, tested on servers and confirmed in play in a copy of the full modpack.**
 
@@ -8,7 +8,7 @@
 |---|---|
 | Squads | Up to 8 numbered squads per player, saved with the world. A soldier belongs to one squad or none |
 | Selection | Whole squads, soldiers picked by hand, or both. With nothing selected everybody in earshot obeys, as before. The selected are outlined for their commander while he holds the horn |
-| Orders | Follow, guard here, go there (up to 64 blocks away through the screen), attack this enemy, retreat, regroup |
+| Orders | Follow, guard here, go there (up to 64 blocks away through the screen), attack this enemy, flank this enemy, retreat, regroup |
 | Formations | Line, column, wedge, square, loose, or none |
 | Fighting | Engage: leave the ranks for enemies nearby and return. Hold: stay in line and fight only what comes close |
 | Squad screen | Strength, health, formation and order of all squads, and all buttons. Key G with the horn in hand, can be changed in the controls |
@@ -26,7 +26,7 @@
 
 A squad obeys as a whole when one of its soldiers hears the horn.
 
-Retreat and regroup have their buttons on the squad screen.
+Retreat, regroup and flank have their buttons on the squad screen.
 
 ## Retreat and regroup
 
@@ -35,10 +35,21 @@ Retreat and regroup have their buttons on the squad screen.
 | Retreat | The rally point of the Muster Banner, if it is in this dimension and within `army.rally_range` (48 blocks) of the player. Otherwise the player | They stand guard there, facing the enemies they left |
 | Regroup | Everybody's own place in the squad, also for one who had been sent elsewhere | The squad goes on with the order it had |
 
-- Both end every fight at once. On the way nobody looks for an enemy or strikes back.
+- A retreat under attack is covered: archers and casters stay and shoot until the others are well behind them, an enemy is upon them, or `combat.cover_seconds` (8) have passed. A second call takes them along at once. 0 switches it off.
+- Both end every other fight at once. On the way nobody looks for an enemy or strikes back.
 - Whoever is hit and gets no further for a second and a half turns round and defends himself.
 - Once in place they fight as before, so a pursuer meets the line.
 - Soldiers without a squad retreat too. On regroup they return to their post or their leader.
+
+## Flank
+
+Look at an enemy and press Flank.
+
+- One squad goes round him at a distance of about 13 blocks and attacks from the side, a little from behind. It takes the side it is closer to.
+- Of several squads the one with the lowest number attacks from the front, the others take both sides in turns. The wings wait for each other and for the front, then all strike at the same moment. After 20 seconds they attack in any case.
+- On the way they look at no enemy. Whoever is hit and gets no further attacks at once. Any other order calls the plan off.
+- A soldier who strikes from behind at an enemy busy with somebody else does 25% more damage, `combat.extra_damage_from_behind`. This is only for soldiers of Bannerhost.
+- The order uses the call for Attack. A plan is not saved: after a restart everybody follows his standing order.
 
 ## How it behaves
 
@@ -73,8 +84,17 @@ Server, Forge 47.4.28, Java 21.
 
 Version 0.4.0 on NeoForge 21.1.269, Java 21: everything, standalone, 229 of 229, 65 of them for squads. In a real client 27 of 27 pictures.
 
+Version 0.5.0, with archers, covering fire and flank attacks:
+
+| Run | Result |
+|---|---|
+| Everything, standalone | 268 of 268, 35 of them for tactics |
+| Everything beside 84 jars from the 1.21.1 pack | 326 of 327. The miss: Weapon Leveling overwrote the damage of arrows. Corrected, and the 35 tactics tests pass beside the same jars |
+| Real client, pictures | 19 of 19. Drawing, loading, aiming and both screens inspected |
+
 ## Open
 
 - Squads belong to the owner. Other commanders can still order soldiers one by one or all together, not as squads.
-- Archers do not cover a retreat. Coordination between squads, such as flanking or covering fire, morale and formation bonuses are not built.
+- The way round an enemy is a straight line to a point beside him. In narrow country a wing may not get there and attacks after 20 seconds from where it is.
+- Morale, patrols, garrisons and command rights for squads follow in the [roadmap](ROADMAP.md).
 - The open points of [Phase 1](PHASE1.md) remain, among them the Sellsword's missing abilities and untested transfers of ownership in multiplayer.

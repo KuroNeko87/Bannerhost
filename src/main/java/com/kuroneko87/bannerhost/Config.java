@@ -13,9 +13,9 @@ public final class Config {
     public enum Immunity { FOLLOW_WEAPON_MOD, VANILLA, IGNORE }
 
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, HORN_AUDIBLE, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE;
+    public static final ModConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, HORN_AUDIBLE, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE, COVER;
     public static final ModConfigSpec.EnumValue<Immunity> IMMUNITY;
-    public static final ModConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF;
+    public static final ModConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF, FROM_BEHIND;
     public static final ModConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS, TRAVEL, BOUNTY_CREDIT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS, MONSTER_ALLOW, MONSTER_DENY, TRAVEL_DENY;
 
@@ -41,6 +41,8 @@ public final class Config {
         IMMUNITY = b.comment("Invulnerability after a hit, only for hits by soldiers. FOLLOW_WEAPON_MOD does what Better Combat is set to, and vanilla behaviour without it.").defineEnum("damage_immunity", Immunity.FOLLOW_WEAPON_MOD);
         BOSS_DAMAGE = b.comment("Damage of soldiers against entities in the tag bannerhost:bosses.").defineInRange("boss_damage_multiplier", 1.0, 0, 100);
         CROWD_FALLOFF = b.comment("Damage lost for each further soldier on the same target. 0.05 means 5% less each, never below 25%.").defineInRange("crowd_damage_falloff", 0.0, 0, 1);
+        FROM_BEHIND = b.comment("Extra damage when a soldier strikes from behind at an enemy who is busy with somebody else. 0.25 means 25% more. 0 switches it off.").defineInRange("extra_damage_from_behind", 0.25, 0, 10);
+        COVER = b.comment("On a retreat archers and casters stand and shoot until the others have passed them, at most this many seconds. 0 means everybody falls back at once.").defineInRange("cover_seconds", 8, 0, 60);
         REFUSED_MODIFIERS = b.comment("Attribute modifiers whose name starts with one of these are removed from soldiers. Without this, Dungeon Difficulty would strengthen them for good.")
                 .defineListAllowEmpty(List.of("refused_modifiers"), () -> List.of("dungeon_difficulty:"), o -> o instanceof String);
         b.pop().comment("Whether monsters attack soldiers that did nothing to them.").push("monsters");

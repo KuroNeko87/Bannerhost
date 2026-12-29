@@ -26,15 +26,37 @@ public final class SoldierScreen extends AbstractContainerScreen<SoldierMenu> {
         int x = leftPos + 180, y = topPos + 18;
         follow = addRenderableWidget(Button.builder(Component.translatable("bannerhost.screen.follow"), b -> press(SoldierMenu.FOLLOW)).bounds(x, y, 58, 18).build());
         guard = addRenderableWidget(Button.builder(Component.translatable("bannerhost.screen.guard"), b -> press(SoldierMenu.GUARD)).bounds(x + 61, y, 58, 18).build());
-        for (int i = 0; i < Math.min(SHOWN, menu.offers.size()); i++) {
+        offers.clear();
+        for (int i = 0; i < menu.offers.size(); i++) {
             var o = menu.offers.get(i); int id = SoldierMenu.OFFERS + i;
             var tip = Component.empty().append(o.price());
             if (o.reason() != null) tip.append("\n").append(o.reason());
-            var b = Button.builder(Component.translatable("bannerhost.screen." + o.kind().name().toLowerCase(java.util.Locale.ROOT), o.title()), z -> press(id)).bounds(x, y + 36 + i * 21, 119, 18).tooltip(Tooltip.create(tip)).build();
+            var b = Button.builder(Component.translatable("bannerhost.screen." + o.kind().name().toLowerCase(java.util.Locale.ROOT), o.title()), z -> press(id)).bounds(x, y, 119, 18).tooltip(Tooltip.create(tip)).build();
             b.active = o.reason() == null;
-            addRenderableWidget(b);
+            offers.add(addRenderableWidget(b));
         }
+        up = down = null;
+        if (menu.offers.size() > SHOWN) {
+            up = addRenderableWidget(Button.builder(Component.literal("\u25B2"), b -> scroll(-1)).bounds(x + 89, y + 21, 14, 14).tooltip(Tooltip.create(Component.translatable("bannerhost.screen.more"))).build());
+            down = addRenderableWidget(Button.builder(Component.literal("\u25BC"), b -> scroll(1)).bounds(x + 105, y + 21, 14, 14).tooltip(Tooltip.create(Component.translatable("bannerhost.screen.more"))).build());
+        }
+        scroll(0);
         dismiss = addRenderableWidget(Button.builder(Component.translatable("bannerhost.screen.dismiss"), b -> press(SoldierMenu.DISMISS)).bounds(x, topPos + imageHeight - 24, 119, 18).build());
+    }
+
+    private final java.util.List<Button> offers = new java.util.ArrayList<>();
+    @javax.annotation.Nullable private Button up, down;
+    private int first;
+    /** Shows six offers at a time, also when a pack has many. */
+    private void scroll(int by) {
+        int last = Math.max(0, offers.size() - SHOWN);
+        first = Math.max(0, Math.min(last, first + by));
+        for (int i = 0; i < offers.size(); i++) { var b = offers.get(i); b.visible = i >= first && i < first + SHOWN; b.setY(topPos + 54 + (i - first) * 21); }
+        if (up != null) { up.active = first > 0; down.active = first < last; }
+    }
+    @Override public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (mx < leftPos + 178 || dy == 0) return super.mouseScrolled(mx, my, dx, dy);
+        scroll(dy > 0 ? -1 : 1); return true;
     }
 
     @Override

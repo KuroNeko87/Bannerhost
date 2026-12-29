@@ -2,7 +2,7 @@
 
 Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.21.1, NeoForge. The branch `main` has the version for 1.20.1, Forge.
 
-**Status: playable foundation finished (Phase 1), squads and formations in testing (Phase 2). Not meant for real worlds yet.**
+**Status: recruitment, squads, formations and tactics work. Morale, army management and further integrations follow. Not meant for real worlds yet.** The way to 1.0 is in the [roadmap](docs/ROADMAP.md).
 
 - One configurable soldier type. Classes, equipment and spells come from data packs.
 - Works alone. Better Combat, Spartan Weaponry and the RPG Series (Spell Engine) are optional.
@@ -11,6 +11,8 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 
 | Document | Contents |
 |---|---|
+| [ROADMAP.md](docs/ROADMAP.md) | Milestones to 1.0 and when each is finished |
+| [CLASSES.md](docs/CLASSES.md) | Classes, promotions, and how packs change them |
 | [PHASE0.md](docs/PHASE0.md) | What has been proven, and what has not |
 | [DECISIONS.md](docs/DECISIONS.md) | Decisions and their reasons |
 | [COMPATIBILITY.md](docs/COMPATIBILITY.md) | Epic Knights, bounties, loot and progression |
@@ -18,7 +20,7 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [PHASE1.md](docs/PHASE1.md) | The playable foundation |
 | [PORT_1_21_1.md](docs/PORT_1_21_1.md) | State of the 1.21.1 version |
 | [SOUNDS.md](docs/SOUNDS.md) | Horn calls and rules for replacing them |
-| [PHASE2.md](docs/PHASE2.md) | Squads and formations, current phase |
+| [PHASE2.md](docs/PHASE2.md) | Squads, formations and tactics |
 | [THIRD_PARTY.md](docs/THIRD_PARTY.md) | Licenses, checksums and source revisions |
 
 ## Playing

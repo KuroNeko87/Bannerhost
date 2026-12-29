@@ -4,6 +4,7 @@ package com.kuroneko87.bannerhost.host;
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.allegiance.Stance;
+import com.kuroneko87.bannerhost.combat.Engagement;
 import com.kuroneko87.bannerhost.item.CommandHornItem;
 import com.kuroneko87.bannerhost.military.Formation;
 import com.kuroneko87.bannerhost.net.Net;
@@ -32,7 +33,7 @@ public final class Command {
     /** Selected squads and soldiers picked by hand. Lasts until the player leaves. */
     private static final class Selection { int squads; final Set<UUID> picked = new LinkedHashSet<>(); int shown; }
     private static final Map<UUID, Selection> SELECTED = new HashMap<>();
-    static void clear() { SELECTED.clear(); }
+    static void clear() { SELECTED.clear(); Flanks.clear(); }
     static void forget(UUID player) { SELECTED.remove(player); }
     private static Selection of(ServerPlayer p) { return SELECTED.computeIfAbsent(p.getUUID(), k -> new Selection()); }
 
@@ -140,8 +141,12 @@ public final class Command {
         var foes = all.stream().map(Soldier::getTarget).filter(Objects::nonNull).distinct().toList();
         var from = foes.isEmpty() ? all : foes;
         double x = from.stream().mapToDouble(LivingEntity::getX).average().orElse(0) - to.getX() - 0.5, z = from.stream().mapToDouble(LivingEntity::getZ).average().orElse(0) - to.getZ() - 0.5;
+        // Pressed by an enemy, archers and casters cover the others. A second call takes them along at once.
+        var cover = foes.isEmpty() || Config.COVER.get() == 0 ? List.<Soldier>of() : all.stream().filter(s -> s.fightsAs() != Engagement.Kind.MELEE && !s.covering() && !s.breakingOff()).toList();
+        var others = all.stream().filter(s -> !cover.contains(s)).toList();
         int n = go(p, host, c, to, x * x + z * z < 4 ? p.getYRot() : (float) Math.toDegrees(Math.atan2(-x, z)));
-        all.forEach(Soldier::breakOff);
+        others.forEach(Soldier::breakOff);
+        if (others.isEmpty()) cover.forEach(Soldier::breakOff); else cover.forEach(s -> s.cover(others, Vec3.atBottomCenterOf(to)));
         return n;
     }
     /** Everybody leaves his enemy and returns to his place. Whoever was sent away from his squad comes back to it. */
@@ -164,6 +169,22 @@ public final class Command {
         var c = called(p, host);
         c.squads.values().forEach(all -> all.forEach(s -> s.attack(e)));
         c.singles.forEach(s -> s.attack(e));
+        return c.count();
+    }
+    /**
+     * One squad goes round the enemy and falls on his side. Of several the first attacks from the front while the others
+     * take both sides. Soldiers without a squad go with the first.
+     */
+    public static int flank(ServerPlayer p, LivingEntity e) {
+        var host = HostStore.get(); if (host == null || !mayAttack(p, e)) return 0;
+        var c = called(p, host);
+        var groups = new ArrayList<List<Soldier>>(c.squads.values());
+        if (!c.singles.isEmpty()) { if (groups.isEmpty()) groups.add(c.singles); else { var one = new ArrayList<>(groups.get(0)); one.addAll(c.singles); groups.set(0, one); } }
+        groups.removeIf(List::isEmpty);
+        if (groups.isEmpty()) return 0;
+        var front = groups.size() > 1 ? groups.remove(0) : List.<Soldier>of();
+        front.forEach(s -> s.attack(e));
+        Flanks.begin(p.position(), e, front, groups);
         return c.count();
     }
     /** Enemies, and monsters that are still calm. Nobody can be sent against a villager, an animal or another player's people at peace. */
@@ -220,6 +241,7 @@ public final class Command {
 
     /** While a player holds the horn, the soldiers who would obey are outlined for him alone. */
     static void tick(MinecraftServer server, HostStore host) {
+        if (server.getTickCount() % 5 == 0) Flanks.tick();
         if (server.getTickCount() % 10 != 0) return;
         for (var p : server.getPlayerList().getPlayers()) {
             var sel = SELECTED.get(p.getUUID());

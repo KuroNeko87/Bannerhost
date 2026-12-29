@@ -24,7 +24,7 @@ import java.util.UUID;
 
 /** Wind-up, hit, recovery. Everything is decided on the server; clients only receive "play this swing". */
 public final class MeleeAction implements CombatAction {
-    private static final ResourceLocation SWING = Bannerhost.id("swing");
+    private static final ResourceLocation SWING = Bannerhost.id("swing"), BEHIND = Bannerhost.id("from_behind");
 
     /** The last swing, kept for tests and debugging. */
     public record Report(String source, String animation, int interval, int windup, boolean offhand, List<LivingEntity> hit) {}
@@ -106,9 +106,13 @@ public final class MeleeAction implements CombatAction {
                     boolean ignore = switch (Config.IMMUNITY.get()) { case FOLLOW_WEAPON_MOD -> profile.ignoreInvulnerability(); case VANILLA -> false; case IGNORE -> true; };
                     if (ignore) e.invulnerableTime = 0;
                     ItemStack weapon = s.getMainHandItem();
+                    double more = offGuard(s, e) ? Config.FROM_BEHIND.get() : 0;
+                    if (more > 0) attack.addTransientModifier(new AttributeModifier(BEHIND, more, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                    try {
                     // doHurtTarget covers everything enchantments do.
                     // hurtEnemy adds what mobs normally skip: durability and weapon traits.
                     if (s.doHurtTarget(e) && !weapon.isEmpty() && weapon.getItem().hurtEnemy(weapon, e, s)) weapon.getItem().postHurtEnemy(weapon, e, s);
+                    } finally { attack.removeModifier(BEHIND); }
                 }
             } finally { attack.removeModifier(SWING); }
             return null;
@@ -146,6 +150,13 @@ public final class MeleeAction implements CombatAction {
             case "NOT_MOUNTED" -> !s.isPassenger();
             default -> true;
         };
+    }
+
+    /** Busy with somebody else, and struck from behind his shoulders. */
+    static boolean offGuard(Soldier s, LivingEntity e) {
+        if (e instanceof net.minecraft.world.entity.Mob m ? m.getTarget() == null || m.getTarget() == s : !(e instanceof net.minecraft.world.entity.player.Player)) return false;
+        var f = Vec3.directionFromRotation(0, e.yBodyRot);
+        return f.x * (s.getX() - e.getX()) + f.z * (s.getZ() - e.getZ()) < 0;
     }
 
     private static boolean open(Soldier s, Vec3 eye, LivingEntity e) {

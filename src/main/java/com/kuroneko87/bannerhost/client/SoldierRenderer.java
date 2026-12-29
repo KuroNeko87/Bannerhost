@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /** Sixteen skins drawn for Bannerhost. A resource pack can replace them. */
@@ -71,6 +72,8 @@ public final class SoldierRenderer extends HumanoidMobRenderer<Soldier, SoldierR
         @Override
         public void setupAnim(Soldier s, float walk, float speed, float age, float yaw, float pitch) {
             if (s.isUsingItem() && s.getUseItem().getItem() instanceof BowItem) rightArmPose = ArmPose.BOW_AND_ARROW;
+            else if (s.getMainHandItem().getItem() instanceof CrossbowItem && s.isUsingItem()) rightArmPose = ArmPose.CROSSBOW_CHARGE;
+            else if (s.getMainHandItem().getItem() instanceof CrossbowItem && CrossbowItem.isCharged(s.getMainHandItem())) rightArmPose = ArmPose.CROSSBOW_HOLD;
             else rightArmPose = s.getMainHandItem().isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
             leftArmPose = s.isBlocking() ? ArmPose.BLOCK : s.getOffhandItem().isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
             super.setupAnim(s, walk, speed, age, yaw, pitch);

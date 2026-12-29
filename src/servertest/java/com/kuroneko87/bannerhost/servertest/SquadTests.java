@@ -114,7 +114,7 @@ final class SquadTests {
 
          .run(() -> foe.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 14)).until(300, () -> first.subList(0, 5).stream().filter(s -> s.getTarget() == foe && s.distanceTo(foe) < 5).count() >= 3)
          .run(() -> { go(level, at.offset(0, 0, 2)); goal = at.offset(-20, 0, -14); host().rally(p.getUUID(), Order.guard(level.dimension().location().toString(), goal)); worst = 0; look(0); }).check("a retreat goes to the rally point", () -> Command.toRally(p) && Command.retreat(p) == 6 && squad(1).order.pos().equals(goal), () -> squad(1).order);
-        for (int i = 0; i < 40; i++) t.run(() -> { if (first.stream().anyMatch(s -> s.getTarget() != null)) worst++; first.get(0).hurt(level.damageSources().mobAttack(foe), 0.01F); }).pause(1);
+        for (int i = 0; i < 40; i++) t.run(() -> { if (first.stream().limit(5).anyMatch(s -> s.getTarget() != null)) worst++; first.get(0).hurt(level.damageSources().mobAttack(foe), 0.01F); }).pause(1);
         t.check("nobody turns round on the way, not even when hit", () -> worst == 0 && first.get(0).distanceTo(foe) > 8, () -> worst + " times, " + first.get(0).distanceTo(foe))
          .until(400, () -> lined(first)).check("they line up there", () -> lined(first) && first.stream().allMatch(s -> s.distanceToSqr(goal.getCenter()) < 64), () -> offs(first))
          .check("with their faces to the enemy", () -> { double x = foe.getX() - goal.getX(), z = foe.getZ() - goal.getZ(); var f = Vec3.directionFromRotation(0, squad(1).facing); return (f.x * x + f.z * z) / Math.hypot(x, z) > 0.9; }, () -> squad(1).facing)

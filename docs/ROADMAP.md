@@ -1,0 +1,76 @@
+# Roadmap to 1.0
+
+Approved on 2026-12-29. The scope of 1.0 is frozen: new ideas go to the list at the end, not into a milestone.
+
+**Goal of 1.0:** a complete, polished way to recruit, promote and command soldiers, alone or in a modpack, without micromanagement. A world started with the beta keeps working.
+
+A milestone is finished when all its criteria are met and recorded, with the test that shows it. Automatic tests run during development. The maintainer plays once per milestone, not after every change.
+
+## 0.5 Tactics
+
+State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
+
+| Criterion | Shown by |
+|---|---|
+| Militia can become archers, archers longbowmen or crossbowmen. All three can be equipped, and archers hired | Server tests, client pictures |
+| Bow and crossbow skill is set in the class files: damage, drawing time, spread, range | Server tests at several distances |
+| On a retreat archers and casters cover the others and then follow | Server tests |
+| A squad can attack from the side, several squads from several sides at the same moment | Server tests |
+| All earlier tests still pass | Complete suite |
+
+## 0.6 Morale and the original's foundations
+
+| Criterion | Shown by |
+|---|---|
+| Soldiers have morale that depends on comrades, enemies, losses, wounds, experience and their commander. They waver, break, flee and can be rallied | Server tests |
+| Every influence and threshold can be set, and morale can be switched off | Server tests with changed settings |
+| The Sellsword's leap and his blows that ignore armour | Server tests |
+| Every rule of the original is listed as kept, changed or left out, with the reason | Document |
+| A victory has its horn call | Server and client tests |
+
+## 0.7 Army management
+
+| Criterion | Shown by |
+|---|---|
+| A roster screen shows every soldier with class, health, squad, order and place, and gives access to equipment and promotion | Client pictures, server tests |
+| Squads are persistent control groups with names and quick keys | Server tests over a restart |
+| Squads patrol a route and garrison a place without being told again, also after a restart and after their chunks were unloaded | Server tests |
+| Other players can be given command of single squads, with rights that the owner chooses and can take back | Server tests with several players |
+| All of it works without a command line | Play by hand |
+
+## 0.8 Integrations
+
+| Criterion | Shown by |
+|---|---|
+| Battlemages, healers and paladins of the RPG Series can be recruited and promoted, fight with their spells, and fall back to an ordinary class when the mods are missing | Tests with and without the mods, in the full pack |
+| Every spell that a delivered class uses has been cast by a soldier in a test. Other spells stay candidates | List of tested spells |
+| Curios on soldiers count and survive saving | Server tests |
+| One currency mod can pay for recruits, promotions and equipment | Transaction and crash tests |
+| Two-handed weapons are recognised without Better Combat | Server tests |
+| Recruitment pools, prices, equipment rules and tactics can be changed in data or settings, and each has an example | Documents and tests |
+
+## 0.9 Beta
+
+No new features.
+
+| Criterion | Shown by |
+|---|---|
+| Two or more real players on a dedicated server: hiring, transfer of ownership, command rights, squads, travel | Play by hand |
+| Soldiers from worlds of 0.4 and later load without loss. From here on every change of the save format comes with a migration and a test | Saved worlds of earlier versions |
+| Each supported mod can be added and removed without losing soldiers | Server tests |
+| Complete suite alone, with the supported mods, and in the full pack | Test reports |
+| 10, 25, 50, 100 and 200 soldiers measured standing, marching and fighting. 100 fighting within 8 ms is the goal, not a condition | Published figures |
+| Balance judged after a longer game in the pack | Play by hand |
+
+## 1.0 Release
+
+| Criterion | Shown by |
+|---|---|
+| Wiki with player guide, class and equipment reference, settings, and a guide for modpack makers | Published pages |
+| No known fault that loses soldiers, equipment or worlds. All other known faults are listed | Issue list |
+| License questions settled, sources and credits complete | [LICENSING.md](LICENSING.md), [THIRD_PARTY.md](THIRD_PARTY.md) |
+| Release pages, change log and jar built from a tagged revision | Release |
+
+## After 1.0
+
+Wages, food upkeep and further supply systems are planned for 1.1. Later: cavalry, siege warfare, NPC kingdoms and armies, Iron's Spells, Ars Nouveau and other magic mods, further currency mods, recruiters, training grounds, archery ranges and academies.

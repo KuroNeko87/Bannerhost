@@ -2,6 +2,16 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-29, roadmap and tactics
+
+- Approved: the milestones 0.5 to 1.0 in [ROADMAP.md](ROADMAP.md) with a frozen scope. Wages, food, supply, cavalry, sieges, NPC kingdoms and further magic mods come after 1.0.
+- Performance figures are goals to measure against, not conditions for a release.
+- Archers, longbowmen and crossbowmen are ordinary class files. Skill with ranged weapons is part of the class, not of the weapon, so any bow of any mod can be used.
+- Arrows stay free. Ammunition belongs to the supply systems after 1.0.
+- Range is reached by faster arrows, whose damage is corrected for the speed. A class with more range is not stronger because of it.
+- Flanking has an effect of its own, more damage from behind, because monsters have no weak side by themselves. It applies to soldiers only and can be set to 0.
+- Flank uses the horn call for Attack. The approved list of calls has none for it.
+
 ## 2026-12-29, retreat and regroup
 
 - The port is validated beside the complete 1.21.1 modpack. The test program is no longer run for every change, only at milestones.
