@@ -252,9 +252,8 @@ public class Soldier extends PathfinderMob {
 
     /** Under orders a soldier does not chase enemies across the map. */
     private boolean inLeash(LivingEntity e) { return e == focus || mayGo(e.position()); }
-    /** Where and when he last saw the player he follows. */
+    /** Where he last saw the player he follows. */
     @Nullable public Vec3 leaderPos;
-    public long leaderSeen;
 
     /** Nobody walks into another dimension by accident. Followers are taken there by Travel. */
     @Override public boolean canChangeDimensions() { return false; }

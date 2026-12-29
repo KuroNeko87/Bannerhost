@@ -4,7 +4,7 @@ license="GPL-3.0-only"
 issueTrackerURL="https://github.com/KuroNeko87/bannerhost/issues"
 [[mods]]
 modId="bannerhost"
-version="0.2.1"
+version="0.2.2"
 displayName="Bannerhost"
 authors="KuroNeko87"
 credits="Inspired by Mine & Blade: Commander by Nerd-Boy"

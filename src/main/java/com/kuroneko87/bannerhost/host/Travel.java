@@ -42,6 +42,16 @@ public final class Travel {
     private final Map<UUID, Passage> passages = new LinkedHashMap<>();
     private final Map<UUID, Party> parties = new HashMap<>();
 
+    /**
+     * Where a follower last was beside his leader. Kept here and not in his body: when the leader leaves, a chunk next to
+     * him can be put to sleep in the same moment, and its soldiers wake up as new bodies.
+     */
+    private static final class Near {
+        final UUID leader; final ServerLevel level; final Vec3 he, me; final long at; boolean fetched;
+        Near(UUID leader, ServerLevel level, Vec3 he, Vec3 me, long at) { this.leader = leader; this.level = level; this.he = he; this.me = me; this.at = at; }
+    }
+    private final Map<UUID, Near> near = new HashMap<>();
+
     Travel(HostStore host) { this.host = host; }
 
     void tick(MinecraftServer server) {
@@ -50,13 +60,22 @@ public final class Travel {
             if (s.order.kind() != Order.Kind.FOLLOW || passages.containsKey(s.soldierId) || !s.isAlive()) continue;
             var p = server.getPlayerList().getPlayer(s.order.leader());
             if (p == null || !p.isAlive()) continue;
-            if (p.level() == s.level()) { s.leaderPos = p.position(); s.leaderSeen = now; continue; }
+            if (p.level() == s.level()) { s.leaderPos = p.position(); near.put(s.soldierId, new Near(p.getUUID(), p.serverLevel(), p.position(), s.position(), now)); continue; }
             var party = parties.computeIfAbsent(p.getUUID(), k -> new Party());
             if (!wanted(s, p, now)) { stay(s, party); continue; }
             party.open++;
             // One after the other, as through a door.
             passages.put(s.soldierId, new Passage(s, p.getUUID(), now + 20 + 4L * party.open, now + PATIENCE));
             ((ServerLevel) s.level()).getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(s.blockPosition()), 3, s.blockPosition());
+        }
+        for (var i = near.entrySet().iterator(); i.hasNext(); ) {
+            var x = i.next(); var n = x.getValue();
+            if (now - n.at > (n.fetched ? PATIENCE : 40)) { i.remove(); continue; }
+            var p = server.getPlayerList().getPlayer(n.leader);
+            if (n.fetched || p == null || !p.isAlive() || p.level() == n.level || host.live(x.getKey()) != null || !close(n, p)) continue;
+            // Asleep over there. Wake him, then he comes like the others.
+            n.fetched = true;
+            n.level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(BlockPos.containing(n.me)), 3, BlockPos.containing(n.me));
         }
         for (var i = passages.values().iterator(); i.hasNext(); ) {
             var x = i.next(); var s = x.soldier; var party = parties.computeIfAbsent(x.leader, k -> new Party());
@@ -87,16 +106,20 @@ public final class Travel {
         });
     }
 
-    private static boolean wanted(Soldier s, ServerPlayer p, long now) {
-        if (!Config.TRAVEL.get() || s.leaderPos == null || now - s.leaderSeen > 40) return false;
+    private boolean wanted(Soldier s, ServerPlayer p, long now) {
+        var n = near.get(s.soldierId);
+        return n != null && n.leader.equals(p.getUUID()) && n.level == s.level() && (n.fetched || now - n.at <= 40) && close(n, p);
+    }
+    private static boolean close(Near n, ServerPlayer p) {
         double r = Config.TRAVEL_RANGE.get();
-        return s.leaderPos.distanceToSqr(s.position()) <= r * r && !Config.TRAVEL_DENY.get().contains(p.level().dimension().location().toString());
+        return Config.TRAVEL.get() && n.he.distanceToSqr(n.me) <= r * r && !Config.TRAVEL_DENY.get().contains(p.level().dimension().location().toString());
     }
 
-    private void stay(Soldier s, Party party) { party.stayed++; s.guardHere(); }
+    private void stay(Soldier s, Party party) { near.remove(s.soldierId); party.stayed++; s.guardHere(); }
 
     /** A leader who died comes back without his followers, wherever he wakes up. */
     void leaderDied(UUID player) {
+        near.values().removeIf(n -> n.leader.equals(player));
         for (var s : List.copyOf(host.loaded())) if (s.order.kind() == Order.Kind.FOLLOW && player.equals(s.order.leader())) s.guardHere();
     }
 
@@ -112,7 +135,7 @@ public final class Travel {
         });
         if (!(e instanceof Soldier there)) return false; // another mod forbade it
         there.setPortalCooldown(200);
-        there.leaderSeen = to.getServer().getTickCount(); there.leaderPos = there.position();
+        near.remove(there.soldierId); there.leaderPos = there.position();
         host.travelled(there, from);
         return true;
     }
