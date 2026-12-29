@@ -2,7 +2,14 @@
 package com.kuroneko87.bannerhost.combat;
 
 import com.kuroneko87.bannerhost.Bannerhost;
+import com.kuroneko87.bannerhost.military.ClassRegistry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.net.Net;
@@ -24,7 +31,8 @@ import java.util.UUID;
 
 /** Wind-up, hit, recovery. Everything is decided on the server; clients only receive "play this swing". */
 public final class MeleeAction implements CombatAction {
-    private static final ResourceLocation SWING = Bannerhost.id("swing"), BEHIND = Bannerhost.id("from_behind");
+    public static final ResourceKey<DamageType> THROUGH_ARMOR = ResourceKey.create(Registries.DAMAGE_TYPE, Bannerhost.id("through_armor"));
+    private static final ResourceLocation SWING = Bannerhost.id("swing"), BEHIND = Bannerhost.id("from_behind"), KEEN = Bannerhost.id("class_ability"), BRACE = Bannerhost.id("brace"), PART = Bannerhost.id("through_armor");
 
     /** The last swing, kept for tests and debugging. */
     public record Report(String source, String animation, int interval, int windup, boolean offhand, List<LivingEntity> hit) {}
@@ -32,7 +40,10 @@ public final class MeleeAction implements CombatAction {
     public int swings;
 
     private int combo, age, windup, interval;
-    private long readyAt;
+    private long readyAt, leapAt;
+    private boolean heavy;
+    /** For tests. */
+    public int leaps, braced, heavyBlows;
     private boolean offhand;
     private WeaponProfile profile;
     private WeaponProfile.Swing swing;
@@ -59,11 +70,13 @@ public final class MeleeAction implements CombatAction {
         if (usable.isEmpty()) usable = profile.swings();
         swing = usable.get(step % usable.size());
         combo++;
-        double speed = Math.max(0.1, withHand(s, () -> s.getAttributeValue(Attributes.ATTACK_SPEED))) * (dual ? 1.2 : 1);
+        double speed = Math.max(0.1, withHand(s, () -> s.getAttributeValue(Attributes.ATTACK_SPEED))) * (dual ? 1.2 : 1) * (1 + s.rank().proficiency());
         interval = Math.max(profile.minInterval(), (int) Math.round(20 / speed));
         windup = Math.max(1, (int) Math.round(interval * swing.windup()));
         age = 0;
         swings++;
+        int every = able(s).heavyBlow().every();
+        heavy = every > 0 && swings % every == 0;
         face(s, enemy);
         s.swing(offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         if (swing.animation() != null) Net.animate(s, swing.animation(), Net.Kind.SWING, offhand, interval);
@@ -95,9 +108,10 @@ public final class MeleeAction implements CombatAction {
         }
         hit.sort(Comparator.comparingDouble(e -> e.distanceToSqr(s)));
         boolean single = profile.source().equals("native");
-        List<LivingEntity> targets = single ? hit.stream().filter(e -> e == enemy).toList() : hit;
+        var able = able(s);
+        List<LivingEntity> targets = single && !heavy ? hit.stream().filter(e -> e == enemy).toList() : hit;
         // Same rule Better Combat applies to players: up to half damage lost when hitting five or more.
-        double spread = single ? 1 : 1 - 0.5 / 4 * Math.min(4, Math.max(0, targets.size() - 1));
+        double spread = single && !heavy ? 1 : 1 - 0.5 / 4 * Math.min(4, Math.max(0, targets.size() - 1));
         withHand(s, () -> {
             var attack = s.getAttribute(Attributes.ATTACK_DAMAGE);
             attack.addTransientModifier(new AttributeModifier(SWING, swing.damage() * spread - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -106,17 +120,27 @@ public final class MeleeAction implements CombatAction {
                     boolean ignore = switch (Config.IMMUNITY.get()) { case FOLLOW_WEAPON_MOD -> profile.ignoreInvulnerability(); case VANILLA -> false; case IGNORE -> true; };
                     if (ignore) e.invulnerableTime = 0;
                     ItemStack weapon = s.getMainHandItem();
+                    if (heavy) { attack.addTransientModifier(new AttributeModifier(KEEN, able.heavyBlow().damage(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); beatDown(s, e); }
+                    boolean brace = able.brace().damage() > 0 && comesAt(s, e);
+                    if (brace) { braced++; attack.addTransientModifier(new AttributeModifier(BRACE, able.brace().damage(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); }
+                    float through = able.armorIgnored(); double all = attack.getValue();
+                    // That part of the blow is dealt separately, so the whole is as strong as before.
+                    if (through > 0) attack.addTransientModifier(new AttributeModifier(PART, -Math.min(1, through / all), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
                     double more = offGuard(s, e) ? Config.FROM_BEHIND.get() : 0;
                     if (more > 0) attack.addTransientModifier(new AttributeModifier(BEHIND, more, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
                     try {
                     // doHurtTarget covers everything enchantments do.
                     // hurtEnemy adds what mobs normally skip: durability and weapon traits.
-                    if (s.doHurtTarget(e) && !weapon.isEmpty() && weapon.getItem().hurtEnemy(weapon, e, s)) weapon.getItem().postHurtEnemy(weapon, e, s);
-                    } finally { attack.removeModifier(BEHIND); }
+                    boolean landed = s.doHurtTarget(e);
+                    if (landed && !weapon.isEmpty() && weapon.getItem().hurtEnemy(weapon, e, s)) weapon.getItem().postHurtEnemy(weapon, e, s);
+                    if (landed && through > 0 && e.isAlive()) through(s, e, (float) Math.min(through, all));
+                    if (landed && brace && able.brace().slowTicks() > 0) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, able.brace().slowTicks(), 1), s);
+                    } finally { attack.removeModifier(BEHIND); attack.removeModifier(KEEN); attack.removeModifier(BRACE); attack.removeModifier(PART); }
                 }
             } finally { attack.removeModifier(SWING); }
             return null;
         });
+        if (heavy) heavyBlows++;
         last = new Report(profile.source(), swing.animation(), interval, windup, offhand, targets);
     }
 
@@ -150,6 +174,40 @@ public final class MeleeAction implements CombatAction {
             case "NOT_MOUNTED" -> !s.isPassenger();
             default -> true;
         };
+    }
+
+    private static com.kuroneko87.bannerhost.military.SoldierClass.Abilities able(Soldier s) { return ClassRegistry.get(s.activeClass()).abilities(); }
+
+    /** The part that armour does not stop. It must not use up the pause after a hit. */
+    private static void through(Soldier s, LivingEntity e, float amount) {
+        int pause = e.invulnerableTime; e.invulnerableTime = 0;
+        e.hurt(new DamageSource(s.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(THROUGH_ARMOR), s), amount);
+        e.invulnerableTime = pause;
+    }
+
+    /** He keeps his place and the enemy runs into the point. */
+    private static boolean comesAt(Soldier s, LivingEntity e) {
+        var slot = s.slot();
+        if (slot != null ? slot.distanceToSqr(s.position()) > 4 : !s.getNavigation().isDone()) return false;
+        double dx = s.getX() - e.getX(), dz = s.getZ() - e.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+        return d > 0.1 && ((e.getX() - e.xo) * dx + (e.getZ() - e.zo) * dz) / d > 0.05;
+    }
+
+    private static void beatDown(Soldier s, LivingEntity e) {
+        if (!e.isBlocking()) return;
+        if (e instanceof net.minecraft.world.entity.player.Player p) p.disableShield();
+        else { e.stopUsingItem(); if (e instanceof Soldier x) x.stun(20); }
+    }
+
+    /** The Sellsword's jump at an enemy just out of his reach. */
+    @Override public void passiveTick(Soldier s) {
+        var leap = able(s).leap(); var e = s.getTarget(); long now = s.level().getGameTime();
+        if (leap.to() <= 0 || e == null || now < leapAt || !s.onGround() || s.isStunned() || s.controller.current() != null || !s.getMainHandItem().isEmpty() && BowAction.shoots(s.getMainHandItem())) return;
+        double dx = e.getX() - s.getX(), dz = e.getZ() - s.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+        if (d < leap.from() || d > leap.to() || Math.abs(e.getY() - s.getY()) > 2 || !s.hasLineOfSight(e) || s.getRandom().nextInt(5) != 0) return;
+        double v = Math.min(0.9, 0.12 + d * 0.13);
+        s.setDeltaMovement(dx / d * v, 0.4, dz / d * v); s.hasImpulse = true;
+        leapAt = now + leap.cooldown(); leaps++;
     }
 
     /** Busy with somebody else, and struck from behind his shoulders. */

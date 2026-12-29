@@ -20,7 +20,7 @@ public final class CommandMenu extends AbstractContainerMenu {
     /** Select 1 to 8, form 11 to 18 (10 takes the picked ones out of their squads), formations from 20. */
     public static final int NONE = 0, SELECT = 0, JOIN = 10, FORMATION = 20, ENGAGE = 30, HOLD = 31, FOLLOW = 40, GUARD = 41, GO = 42, ATTACK = 43, RETREAT = 44, REGROUP = 45, FLANK = 46;
     /** Numbers for each squad, then one for the picked soldiers. */
-    public static final int COUNT = 0, HERE = 1, HEALTH = 2, FORM = 3, STATE = 4, WIDTH = 5, PICKED = Squad.MOST * WIDTH;
+    public static final int COUNT = 0, HERE = 1, HEALTH = 2, FORM = 3, STATE = 4, FLEEING = 5, WIDTH = 6, PICKED = Squad.MOST * WIDTH;
     public static final int SELECTED = 1, HOLDS = 2;
 
     public final ContainerData data;
@@ -65,10 +65,10 @@ public final class CommandMenu extends AbstractContainerMenu {
         Numbers(ServerPlayer p) { this.p = p; }
         @Override public int get(int i) {
             long t = p.level().getGameTime();
-            if (t - at >= 10 || at == Long.MIN_VALUE) { at = t; for (int n = 1; n <= Squad.MOST; n++) { var s = Command.strength(p, n); System.arraycopy(s, 0, now, (n - 1) * WIDTH, 3); } }
+            if (t - at >= 10 || at == Long.MIN_VALUE) { at = t; for (int n = 1; n <= Squad.MOST; n++) { var s = Command.strength(p, n); System.arraycopy(s, 0, now, (n - 1) * WIDTH, 3); now[(n - 1) * WIDTH + FLEEING] = s[3]; } }
             if (i == PICKED) return Command.picked(p);
             int n = i / WIDTH + 1; var host = HostStore.get();
-            if (host == null || i % WIDTH < FORM) return now[i];
+            if (host == null || i % WIDTH < FORM || i % WIDTH == FLEEING) return now[i];
             var q = host.squad(p.getUUID(), n);
             return i % WIDTH == FORM ? q.formation.ordinal() : (Command.selected(p, n) ? SELECTED : 0) | (q.hold ? HOLDS : 0) | q.order.kind().ordinal() << 2;
         }

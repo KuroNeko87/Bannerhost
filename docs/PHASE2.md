@@ -92,9 +92,23 @@ Version 0.5.0, with archers, covering fire and flank attacks:
 | Everything beside 84 jars from the 1.21.1 pack | 326 of 327. The miss: Weapon Leveling overwrote the damage of arrows. Corrected, and the 35 tactics tests pass beside the same jars |
 | Real client, pictures | 19 of 19. Drawing, loading, aiming and both screens inspected |
 
+Version 0.6.0, with the class tree, ranks and morale:
+
+| Run | Result |
+|---|---|
+| Everything, standalone | 306 of 307. A fleeing soldier sometimes hesitated. Corrected, the 38 tests for the tree, ranks and morale then passed three times in a row |
+| Everything beside 84 jars from the 1.21.1 pack | 368 of 369. The miss was a test that expected exact numbers although the pack gives monsters a little more health |
+| Better Combat 2.4.0 | Knows spear, pike and halberd, with their reach of 4, 5 and 3.75 blocks |
+| Real client, pictures | 21 of 21 |
+
+| Whole server, average for each tick | Fighting | Vanilla zombies against iron golems |
+|---|---|---|
+| 50 against 50 | 3.4 ms | 3.3 ms |
+| 100 against 100 | 5.4 ms | 6.0 ms |
+
 ## Open
 
 - Squads belong to the owner. Other commanders can still order soldiers one by one or all together, not as squads.
 - The way round an enemy is a straight line to a point beside him. In narrow country a wing may not get there and attacks after 20 seconds from where it is.
-- Morale, patrols, garrisons and command rights for squads follow in the [roadmap](ROADMAP.md).
-- The open points of [Phase 1](PHASE1.md) remain, among them the Sellsword's missing abilities and untested transfers of ownership in multiplayer.
+- Patrols, garrisons and command rights for squads follow in the [roadmap](ROADMAP.md).
+- The open points of [Phase 1](PHASE1.md) remain, among them untested transfers of ownership in multiplayer.

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "service": 900,
+  "morale": 20,
+  "discipline": 0.45,
+  "cohesion": 0.5,
+  "proficiency": 0.1
+}

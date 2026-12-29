@@ -5,7 +5,6 @@ import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.allegiance.Stance;
 import com.kuroneko87.bannerhost.host.*;
-import com.kuroneko87.bannerhost.military.SoldierClass;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -59,7 +58,7 @@ public final class HostCommands {
     private static int list(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var all = mine(c.getSource().getPlayerOrException());
         say(c, "count", all.size());
-        for (var e : all.subList(0, Math.min(20, all.size()))) say(c, "entry", e.name, SoldierClass.name(ResourceLocation.parse(e.type)), Math.round(e.health), Math.round(e.maxHealth), e.experience,
+        for (var e : all.subList(0, Math.min(20, all.size()))) say(c, "entry", e.name, com.kuroneko87.bannerhost.military.Rank.title(ResourceLocation.parse(e.type), e.service), Math.round(e.health), Math.round(e.maxHealth), e.experience,
                 Component.translatable("bannerhost.state." + e.state.name().toLowerCase(Locale.ROOT)), e.pos.toShortString());
         return all.size();
     }

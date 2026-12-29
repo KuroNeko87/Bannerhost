@@ -24,8 +24,9 @@ import java.util.*;
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = Bannerhost.ID)
 public final class ClassRegistry extends SimpleJsonResourceReloadListener {
+    /** What a soldier counts as when nothing else is known. Not the first class of the tree, which is the recruit: soldiers of older worlds must not lose anything. */
     public static final ResourceLocation DEFAULT = Bannerhost.id("militia");
-    private static final SoldierClass BUILT_IN = new SoldierClass(1, List.of(), List.of(), Optional.empty(), Map.of(), List.of(), "free", 1, Map.of(), 3, 1F, SoldierClass.Ranged.PLAIN);
+    private static final SoldierClass BUILT_IN = new SoldierClass(1, List.of(), List.of(), Optional.empty(), Map.of(), List.of(), "free", 1, Map.of(), 3, 1F, SoldierClass.Ranged.PLAIN, SoldierClass.Abilities.NONE);
 
     private static volatile Map<ResourceLocation, SoldierClass> classes = Map.of();
     private static volatile int generation;
@@ -40,6 +41,8 @@ public final class ClassRegistry extends SimpleJsonResourceReloadListener {
         e.addListener(JsonRegistry.RECRUITMENTS.listener());
         e.addListener(JsonRegistry.POOLS.listener());
         e.addListener(JsonRegistry.LOADOUTS.listener());
+        e.addListener(JsonRegistry.RANKS.listener());
+        e.addListener(JsonRegistry.MORALE.listener());
     }
 
     @Override

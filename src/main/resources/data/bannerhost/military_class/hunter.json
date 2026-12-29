@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "tier": 2,
+  "fallback": "bannerhost:militia",
+  "experience_per_hit": 5,
+  "ranged": {
+    "draw_time": 0.95,
+    "spread": 1.6,
+    "range": 22
+  }
+}

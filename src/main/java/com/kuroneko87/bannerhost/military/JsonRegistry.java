@@ -19,6 +19,8 @@ public final class JsonRegistry<T> {
     public static final JsonRegistry<Recruitment> RECRUITMENTS = new JsonRegistry<>("recruitment", Recruitment.CODEC);
     public static final JsonRegistry<RecruitmentPool> POOLS = new JsonRegistry<>("recruitment_pool", RecruitmentPool.CODEC);
     public static final JsonRegistry<Loadout> LOADOUTS = new JsonRegistry<>("loadout", Loadout.CODEC);
+    public static final JsonRegistry<Rank> RANKS = new JsonRegistry<>("military_rank", Rank.CODEC);
+    public static final JsonRegistry<MoraleRules> MORALE = new JsonRegistry<>("morale", MoraleRules.CODEC);
 
     private final String folder;
     private final Codec<T> codec;

@@ -3,7 +3,19 @@
   "places": 6,
   "entries": [
     {
-      "recruitment": "bannerhost:militia",
+      "recruitment": "bannerhost:recruit",
+      "weight": 8
+    },
+    {
+      "recruitment": "bannerhost:recruit_with_spear",
+      "weight": 4
+    },
+    {
+      "recruitment": "bannerhost:recruit_with_sword",
+      "weight": 4
+    },
+    {
+      "recruitment": "bannerhost:recruit_with_bow",
       "weight": 4
     },
     {
@@ -15,19 +27,35 @@
       "weight": 3
     },
     {
-      "recruitment": "bannerhost:spearman",
-      "weight": 1
-    },
-    {
-      "recruitment": "bannerhost:man_at_arms",
-      "weight": 1
-    },
-    {
-      "recruitment": "bannerhost:militia_with_bow",
+      "recruitment": "bannerhost:hunter_with_bow",
       "weight": 3
     },
     {
+      "recruitment": "bannerhost:spearman",
+      "weight": 2
+    },
+    {
+      "recruitment": "bannerhost:man_at_arms",
+      "weight": 2
+    },
+    {
       "recruitment": "bannerhost:archer",
+      "weight": 2
+    },
+    {
+      "recruitment": "bannerhost:crossbowman",
+      "weight": 1
+    },
+    {
+      "recruitment": "bannerhost:veteran_spearman",
+      "weight": 1
+    },
+    {
+      "recruitment": "bannerhost:veteran_man_at_arms",
+      "weight": 1
+    },
+    {
+      "recruitment": "bannerhost:veteran_archer",
       "weight": 1
     }
   ]

@@ -48,7 +48,7 @@ public final class BowAction implements CombatAction {
     @Override public void begin(Soldier s, @Nullable LivingEntity e) {
         enemy = e; age = 0; loaded = false;
         var weapon = s.getMainHandItem();
-        draw = Math.max(1, Math.round((weapon.getItem() instanceof CrossbowItem ? CrossbowItem.getChargeDuration(weapon, s) : 20) * skill(s).drawTime()));
+        draw = Math.max(1, Math.round((weapon.getItem() instanceof CrossbowItem ? CrossbowItem.getChargeDuration(weapon, s) : 20) * skill(s).drawTime() * (1 - s.rank().proficiency())));
         s.startUsingItem(InteractionHand.MAIN_HAND);
     }
 
@@ -81,7 +81,7 @@ public final class BowAction implements CombatAction {
         // Minecraft multiplies damage by the speed at the hit. This takes it out again, so only skill and weapon count.
         double factor = skill.damage() * (crossbow ? CROSSBOW_DAMAGE : 1) * BOW_SPEED / aim.speed(), damage = arrow.getBaseDamage() * factor;
         arrow.setBaseDamage(damage);
-        arrow.shoot(dx, aim.high(), dz, (float) speed, skill.spread());
+        arrow.shoot(dx, aim.high(), dz, (float) speed, skill.spread() * (1 - s.rank().proficiency()));
         s.level().addFreshEntity(arrow);
         // Weapon Leveling puts the value of the weapon in its place at this moment. The skill counts all the same.
         if (Math.abs(arrow.getBaseDamage() - damage) > 0.001) arrow.setBaseDamage(arrow.getBaseDamage() * factor);

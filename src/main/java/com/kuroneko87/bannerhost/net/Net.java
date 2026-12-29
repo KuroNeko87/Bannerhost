@@ -18,7 +18,7 @@ import java.util.List;
 /** The only thing a client can send is that it wants the command screen. Its buttons are ordinary menu buttons. */
 public final class Net {
     private Net() {}
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
 
     /** SWING is stretched to a length, CAST lasts while the soldier casts, RELEASE plays once. */
     public enum Kind { SWING, CAST, RELEASE }

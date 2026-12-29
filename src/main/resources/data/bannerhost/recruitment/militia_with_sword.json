@@ -4,7 +4,7 @@
   "costs": [
     {
       "type": "coins",
-      "price": 18,
+      "price": 21,
       "values": {
         "minecraft:gold_nugget": 1,
         "minecraft:gold_ingot": 9,

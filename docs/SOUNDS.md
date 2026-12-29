@@ -12,7 +12,7 @@ Every order has a horn call of its own, so it can be told by ear. Each call is o
 | Retreat | Two long, descending blasts | Fall back | `bannerhost:horn.retreat` | Built |
 | Regroup | Short, short, long | Back to your places | `bannerhost:horn.regroup` | Built |
 | Reinforcements | Deep, sustained blast | No such event yet | | Planned |
-| Victory | Triumphant melodic call | No such event yet | | Planned |
+| Victory | Triumphant melodic call | A fight is won, see [MORALE.md](MORALE.md#victory) | `bannerhost:horn.victory` | Built |
 
 Not every planned call has to be used in the end. A planned call is added together with the order or event that it belongs to.
 

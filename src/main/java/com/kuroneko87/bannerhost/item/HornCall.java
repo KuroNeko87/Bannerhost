@@ -32,7 +32,9 @@ public enum HornCall {
     /** Two long, descending blasts. */
     RETREAT,
     /** Short, short, long. */
-    REGROUP;
+    REGROUP,
+    /** A triumphant melody, when a fight is won. */
+    VICTORY;
 
     public final DeferredHolder<SoundEvent, SoundEvent> sound;
 

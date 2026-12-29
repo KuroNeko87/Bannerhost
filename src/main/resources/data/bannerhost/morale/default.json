@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "around": {
+    "range": 16,
+    "ally": 3,
+    "ally_most": 30,
+    "enemy": -5,
+    "enemy_most": -60,
+    "leader": 10,
+    "formation": 5,
+    "below_half_health": -10,
+    "below_quarter_health": -25
+  },
+  "events": {
+    "kill": 10,
+    "kill_nearby": 3,
+    "death_nearby": -8,
+    "leader_death": -30,
+    "rally": 40,
+    "victory": 15,
+    "food": 3,
+    "bad_food": -30
+  },
+  "limits": {
+    "eager": 50,
+    "shaken": -30,
+    "breaks": -60,
+    "recovers": -25,
+    "seconds_per_point": 5
+  },
+  "effects": {
+    "damage": 1,
+    "armor": 1,
+    "speed": 0.05,
+    "experience": 1
+  }
+}

@@ -10,13 +10,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 
-/** One kind of person who looks for service: class, what he brings, and what he costs with it. */
-public record Recruitment(int schema, ResourceLocation type, List<Cost> costs, List<ResourceLocation> equipment) {
+/** One kind of person who looks for service: class, what he brings, how long he has served, and what he costs with it. */
+public record Recruitment(int schema, ResourceLocation type, List<Cost> costs, List<ResourceLocation> equipment, int service) {
     public static final Codec<Recruitment> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, 1).fieldOf("schema").forGetter(Recruitment::schema),
             ResourceLocation.CODEC.fieldOf("class").forGetter(Recruitment::type),
             StrictField.of(Cost.CODEC.listOf(), "costs", List.of()).forGetter(Recruitment::costs),
-            StrictField.of(ResourceLocation.CODEC.listOf(), "equipment", List.of()).forGetter(Recruitment::equipment)).apply(i, Recruitment::new));
+            StrictField.of(ResourceLocation.CODEC.listOf(), "equipment", List.of()).forGetter(Recruitment::equipment),
+            StrictField.of(Codec.intRange(0, 1_000_000), "service", 0).forGetter(Recruitment::service)).apply(i, Recruitment::new));
 
     /** Not offered at all without the mods that the class or the equipment needs. */
     public boolean available() { return ClassRegistry.available(type) && equipment.stream().allMatch(BuiltInRegistries.ITEM::containsKey); }

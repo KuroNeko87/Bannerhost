@@ -18,14 +18,21 @@ State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
 | A squad can attack from the side, several squads from several sides at the same moment | Server tests |
 | All earlier tests still pass | Complete suite |
 
-## 0.6 Morale and the original's foundations
+## 0.6 The class tree, ranks and morale
+
+State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
 
 | Criterion | Shown by |
 |---|---|
-| Soldiers have morale that depends on comrades, enemies, losses, wounds, experience and their commander. They waver, break, flee and can be rallied | Server tests |
-| Every influence and threshold can be set, and morale can be switched off | Server tests with changed settings |
+| A path leads from the Recruit to every class. Infantry and ranged branches, heavy and assault infantry, pikes and halberds with roles of their own | Server tests, [CLASSES.md](CLASSES.md) |
+| Veteran and Elite ranks, earned by lifetime service that promotions do not spend | Server tests |
+| Soldiers of earlier versions keep identity, class, equipment and experience | Server test with the old save format |
+| Ranks mainly improve morale, discipline, cohesion and proficiency | Data |
+| Boards offer recruits, muster halls sometimes trained men and veterans | Server tests |
+| Soldiers have morale that depends on comrades, enemies, losses, wounds, rank and their commander. They waver, break, flee and can be rallied | Server tests, [MORALE.md](MORALE.md) |
+| Every influence and threshold can be set, and morale can be switched off | Data, server tests with changed settings |
 | The Sellsword's leap and his blows that ignore armour | Server tests |
-| Every rule of the original is listed as kept, changed or left out, with the reason | Document |
+| Every rule of the original is listed as kept, changed or left out, with the reason | [ORIGINAL.md](ORIGINAL.md) |
 | A victory has its horn call | Server and client tests |
 
 ## 0.7 Army management
@@ -44,6 +51,7 @@ State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
 |---|---|
 | Battlemages, healers and paladins of the RPG Series can be recruited and promoted, fight with their spells, and fall back to an ordinary class when the mods are missing | Tests with and without the mods, in the full pack |
 | Every spell that a delivered class uses has been cast by a soldier in a test. Other spells stay candidates | List of tested spells |
+| Other mods extend the class tree by branches in data files that only load with the mod: Epic Knights and Spartan Weaponry for equipment, the RPG Series for magic, healing and further shooting | Tests with and without the mods |
 | Curios on soldiers count and survive saving | Server tests |
 | One currency mod can pay for recruits, promotions and equipment | Transaction and crash tests |
 | Two-handed weapons are recognised without Better Combat | Server tests |
@@ -73,4 +81,4 @@ No new features.
 
 ## After 1.0
 
-Wages, food upkeep and further supply systems are planned for 1.1. Later: cavalry, siege warfare, NPC kingdoms and armies, Iron's Spells, Ars Nouveau and other magic mods, further currency mods, recruiters, training grounds, archery ranges and academies.
+Wages, food upkeep and further supply systems are planned for 1.1. Later: cavalry, for example as a branch from Man at Arms, siege warfare, NPC kingdoms and armies, Iron's Spells, Ars Nouveau and other magic mods, further currency mods, recruiters, training grounds, archery ranges and academies.

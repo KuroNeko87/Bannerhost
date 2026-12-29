@@ -62,7 +62,7 @@ public final class HostStore {
         if (active != null && active.dirty) active.write();
         active = null;
         Allegiance.clear();
-        Command.clear();
+        Command.clear(); Battles.clear(); com.kuroneko87.bannerhost.soldier.Morale.clear();
         com.kuroneko87.bannerhost.combat.Engagement.clear();
         com.kuroneko87.bannerhost.combat.EnemyScan.clear();
         com.kuroneko87.bannerhost.combat.Standby.clear();
@@ -271,6 +271,7 @@ public final class HostStore {
         travel.tick(server);
         ranks.tick(server);
         Command.tick(server, this);
+        Battles.tick(server, this);
         for (var i = missing.iterator(); i.hasNext(); ) if (i.next().tick()) i.remove();
     }
 

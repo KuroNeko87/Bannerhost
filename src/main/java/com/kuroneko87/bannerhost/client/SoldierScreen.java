@@ -3,6 +3,7 @@ package com.kuroneko87.bannerhost.client;
 
 import com.kuroneko87.bannerhost.host.Order;
 import com.kuroneko87.bannerhost.menu.SoldierMenu;
+import com.kuroneko87.bannerhost.soldier.Morale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -87,9 +88,14 @@ public final class SoldierScreen extends AbstractContainerScreen<SoldierMenu> {
         int ink = 0xFF2B2118;
         g.drawString(font, title, 8, 6, ink, false);
         g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, ink, false);
-        var d = menu.data; int y = 20;
-        for (var line : new Component[]{menu.className(), Component.translatable("bannerhost.screen.health", d.get(SoldierMenu.HEALTH), d.get(SoldierMenu.MAX_HEALTH)), Component.translatable("bannerhost.screen.attack", d.get(SoldierMenu.ATTACK) / 10.0),
-                Component.translatable("bannerhost.screen.armor", d.get(SoldierMenu.ARMOR)), Component.translatable("bannerhost.screen.experience", d.get(SoldierMenu.EXPERIENCE))}) { g.drawString(font, font.plainSubstrByWidth(line.getString(), 74), 100, y, ink, false); y += 11; }
+        var d = menu.data; int y = 18;
+        for (var line : font.split(menu.className(), 74)) { g.drawString(font, line, 100, y, ink, false); y += 9; }
+        y++;
+        var mood = Morale.Mood.values()[Math.floorMod(d.get(SoldierMenu.MOOD), Morale.Mood.values().length)];
+        for (var line : new Component[]{Component.translatable("bannerhost.screen.health", d.get(SoldierMenu.HEALTH), d.get(SoldierMenu.MAX_HEALTH)), Component.translatable("bannerhost.screen.attack", d.get(SoldierMenu.ATTACK) / 10.0),
+                Component.translatable("bannerhost.screen.armor", d.get(SoldierMenu.ARMOR)), Component.translatable("bannerhost.screen.experience", d.get(SoldierMenu.EXPERIENCE)), Component.translatable("bannerhost.screen.service", d.get(SoldierMenu.SERVICE))}) { g.drawString(font, font.plainSubstrByWidth(line.getString(), 74), 100, y, ink, false); y += 9; }
+        int color = switch (mood) { case EAGER -> 0xFF3E6A28; case STEADY -> ink; case SHAKEN -> 0xFF8F5A12; case BROKEN -> 0xFF9A2A20; };
+        g.drawString(font, font.plainSubstrByWidth(Component.translatable("bannerhost.mood." + mood.name().toLowerCase(java.util.Locale.ROOT), d.get(SoldierMenu.MORALE)).getString(), 74), 100, y, color, false);
         g.drawString(font, Component.translatable("bannerhost.screen.orders"), 180, 6, ink, false);
         if (!menu.offers.isEmpty()) g.drawString(font, Component.translatable("bannerhost.screen.offers"), 180, 43, ink, false);
     }

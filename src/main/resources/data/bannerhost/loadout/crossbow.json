@@ -1,7 +1,8 @@
 {
   "schema": 1,
   "classes": [
-    "bannerhost:crossbowman"
+    "bannerhost:crossbowman",
+    "bannerhost:arbalestier"
   ],
   "items": [
     "minecraft:crossbow"

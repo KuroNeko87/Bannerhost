@@ -7,7 +7,7 @@ import com.kuroneko87.bannerhost.host.HostStore;
 import com.kuroneko87.bannerhost.host.Order;
 import com.kuroneko87.bannerhost.host.RosterEntry;
 import com.kuroneko87.bannerhost.military.ClassRegistry;
-import com.kuroneko87.bannerhost.military.SoldierClass;
+import com.kuroneko87.bannerhost.military.Rank;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import com.kuroneko87.bannerhost.net.Write;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -53,17 +53,17 @@ public final class SoldierMenu extends AbstractContainerMenu {
     public static void describe(Soldier s, List<Market.Offer> offers, RegistryFriendlyByteBuf b) {
         b.writeVarInt(s.getId());
         Write.list(b, offers, (x, o) -> { x.writeEnum(o.kind()); x.writeResourceLocation(o.id()); Write.text(x, o.title()); Write.text(x, o.price()); Write.maybe(x, o.reason()); });
-        Write.text(b, SoldierClass.name(s.intendedClass()));
+        Write.text(b, Rank.title(s.intendedClass(), s.service));
     }
 
     /** Client side. */
     public SoldierMenu(int id, Inventory inv, RegistryFriendlyByteBuf b) {
         this(id, inv, inv.player.level().getEntity(b.readVarInt()) instanceof Soldier s ? s : null,
                 Write.list(b, x -> new Market.Offer(x.readEnum(Market.Kind.class), x.readResourceLocation(), Write.text(x), Write.text(x), Write.maybe(x))),
-                new SimpleContainer(OWN), new SimpleContainerData(7));
+                new SimpleContainer(OWN), new SimpleContainerData(10));
         className = Write.text(b);
     }
-    private SoldierMenu(int id, Inventory inv, Soldier s, List<Market.Offer> offers) { this(id, inv, s, offers, new Carried(s), new Numbers(s)); ((Numbers) data).menu = this; className = SoldierClass.name(s.intendedClass()); }
+    private SoldierMenu(int id, Inventory inv, Soldier s, List<Market.Offer> offers) { this(id, inv, s, offers, new Carried(s), new Numbers(s)); ((Numbers) data).menu = this; className = Rank.title(s.intendedClass(), s.service); }
 
     private SoldierMenu(int id, Inventory inv, @Nullable Soldier s, List<Market.Offer> offers, Container gear, ContainerData data) {
         super(Bannerhost.SOLDIER_MENU.get(), id);
@@ -160,7 +160,7 @@ public final class SoldierMenu extends AbstractContainerMenu {
         @Override public void clearContent() { for (int i = 0; i < OWN; i++) setItem(i, ItemStack.EMPTY); }
     }
 
-    public static final int EXPERIENCE = 0, HEALTH = 1, MAX_HEALTH = 2, ARMOR = 3, ORDER = 4, REALLY = 5, ATTACK = 6;
+    public static final int EXPERIENCE = 0, HEALTH = 1, MAX_HEALTH = 2, ARMOR = 3, ORDER = 4, REALLY = 5, ATTACK = 6, SERVICE = 7, MORALE = 8, MOOD = 9;
     private static final class Numbers implements ContainerData {
         private final Soldier s; private SoldierMenu menu;
         Numbers(Soldier s) { this.s = s; }
@@ -168,11 +168,12 @@ public final class SoldierMenu extends AbstractContainerMenu {
             return switch (i) {
                 case EXPERIENCE -> Math.min(32000, s.experience); case HEALTH -> (int) Math.ceil(s.getHealth()); case MAX_HEALTH -> Math.round(s.getMaxHealth()); case ARMOR -> s.getArmorValue();
                 case ORDER -> s.order.kind().ordinal(); case REALLY -> menu != null && s.level().getGameTime() <= menu.dismissUntil ? 1 : 0;
-                case ATTACK -> (int) Math.round(s.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 10); default -> 0;
+                case ATTACK -> (int) Math.round(s.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 10);
+                case SERVICE -> Math.min(32000, s.service); case MORALE -> s.morale.value(); case MOOD -> s.morale.mood().ordinal(); default -> 0;
             };
         }
         @Override public void set(int i, int v) {}
-        @Override public int getCount() { return 7; }
+        @Override public int getCount() { return 10; }
     }
 
     public Component className() { return className; }

@@ -1,7 +1,9 @@
 {
   "schema": 1,
   "classes": [
+    "bannerhost:recruit",
     "bannerhost:militia",
+    "bannerhost:hunter",
     "bannerhost:archer",
     "bannerhost:longbowman"
   ],

@@ -1,5 +1,6 @@
 {
   "schema": 1,
-  "tier": 1,
-  "experience_per_hit": 5
+  "tier": 2,
+  "experience_per_hit": 5,
+  "fallback": "bannerhost:recruit"
 }

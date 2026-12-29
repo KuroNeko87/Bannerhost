@@ -56,11 +56,14 @@ public final class Bannerhost {
             () -> EntityType.Builder.<Soldier>of(Soldier::new, MobCategory.MISC)
                     .sized(0.6F, 1.8F).clientTrackingRange(8).build(ID + ":soldier"));
 
-    /** Standalone long weapons, so Spearman and Pikeman need no other mod. */
+    /** Standalone long weapons, so Spearman, Pikeman and Halberdier need no other mod. */
     public static final DeferredHolder<Item, Item> IRON_SPEAR = ITEMS.register("iron_spear",
             () -> new PolearmItem(Tiers.IRON, 3, -2.8F, 1.0, new Item.Properties()));
     public static final DeferredHolder<Item, Item> IRON_PIKE = ITEMS.register("iron_pike",
             () -> new PolearmItem(Tiers.IRON, 4, -3.1F, 2.0, new Item.Properties()));
+    /** Shorter than a pike and harder. */
+    public static final DeferredHolder<Item, Item> IRON_HALBERD = ITEMS.register("iron_halberd",
+            () -> new PolearmItem(Tiers.IRON, 6, -3.2F, 0.75, new Item.Properties()));
 
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);

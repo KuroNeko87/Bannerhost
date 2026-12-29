@@ -14,6 +14,7 @@ import com.kuroneko87.bannerhost.host.HostStore;
 import com.kuroneko87.bannerhost.host.Order;
 import com.kuroneko87.bannerhost.menu.SoldierMenu;
 import com.kuroneko87.bannerhost.military.ClassRegistry;
+import com.kuroneko87.bannerhost.military.Rank;
 import com.kuroneko87.bannerhost.military.SoldierClass;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -70,6 +71,10 @@ public class Soldier extends PathfinderMob {
     private ResourceLocation activeClass = ClassRegistry.DEFAULT;
     private int classGeneration = -1;
     public int experience;
+    /** All he has ever learned. Promotions do not spend it, and it alone decides his rank. */
+    public int service;
+    public final Morale morale = new Morale(this);
+    public Rank rank() { return Rank.of(service); }
 
     /** Gear whose mod is missing, kept as raw data and written back unchanged. */
     private final Map<String, ListTag> quarantine = new HashMap<>();
@@ -111,6 +116,7 @@ public class Soldier extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new FightGoal());
         goalSelector.addGoal(1, new RoundGoal());
+        goalSelector.addGoal(1, new FleeGoal());
         goalSelector.addGoal(2, new StandbyGoal());
         goalSelector.addGoal(3, new RankGoal());
         goalSelector.addGoal(4, new FollowGoal());
@@ -151,6 +157,8 @@ public class Soldier extends PathfinderMob {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (classGeneration != ClassRegistry.generation()) refreshClass();
+        morale.tick();
+        if (morale.fleeing()) { if (!morale.atBay() && getTarget() == null && cornered()) morale.bay(); else if (!morale.atBay() && getTarget() != null) setTarget(null); }
         if (breakingOff && (arrived() || cornered())) breakingOff = false;
         if (round != null && (!roundFoe.isAlive() || cornered())) { var foe = roundFoe; round = null; if (foe.isAlive()) attack(foe); }
         if (covering() && tickCount % 5 == 0 && covered()) breakOff();
@@ -201,7 +209,7 @@ public class Soldier extends PathfinderMob {
         double range = getAttributeValue(Attributes.FOLLOW_RANGE);
         long now = level().getGameTime();
         waitingFor = null;
-        if (breakingOff || round != null) return;
+        if (breakingOff || round != null || running()) return;
         if (focus != null && (!focus.isAlive() || focus.level() != level() || distanceToSqr(focus) > 96 * 96 || !Allegiance.mayHarm(this, focus))) focus = null;
         if (focus != null && canAttack(focus) && unreachable.getOrDefault(focus, 0L) < now) {
             if (Engagement.hasRoom(focus, this)) { setTarget(focus); return; }
@@ -247,7 +255,7 @@ public class Soldier extends PathfinderMob {
 
     @Override
     public void setTarget(@Nullable LivingEntity e) {
-        if ((breakingOff || round != null) && e != null) return;
+        if ((breakingOff || round != null || running()) && e != null) return;
         super.setTarget(e);
         if (getTarget() != null) { waitingFor = null; Engagement.join(getTarget(), this); }
     }
@@ -293,7 +301,15 @@ public class Soldier extends PathfinderMob {
     @Nullable public LivingEntity focus() { return focus; }
     public void takeRank(Vec3 at, double fx, double fz, boolean hold) { slot = at; frontX = fx; frontZ = fz; holding = hold; }
     public void leaveRanks() { slot = null; holding = false; }
-    private boolean ranked() { return slot != null && !covering() && round == null && level().getGameTime() >= outOfRanks; }
+    private boolean ranked() { return slot != null && !morale.fleeing() && !covering() && round == null && level().getGameTime() >= outOfRanks; }
+
+    /** His courage is gone. Whatever he was told has to wait. */
+    private boolean running() { return morale.fleeing() && !morale.atBay(); }
+    void dropEverything() {
+        controller.interrupt(CombatAction.Interruption.ORDER);
+        focus = null; waitingFor = null; round = null; coverUntil = 0; breakingOff = false; setTarget(null);
+        checkedAt = level().getGameTime(); checked = position();
+    }
 
     /** He leaves the fight and looks at no enemy until he is where his order wants him. */
     private boolean breakingOff;
@@ -302,6 +318,7 @@ public class Soldier extends PathfinderMob {
     public boolean breakingOff() { return breakingOff; }
     /** Comes after the order that says where to. */
     public void breakOff() {
+        if (morale.fleeing()) return;
         controller.interrupt(CombatAction.Interruption.ORDER);
         focus = null; waitingFor = null; setTarget(null); round = null; coverUntil = 0;
         breakingOff = true; brokeOffAt = checkedAt = level().getGameTime(); checked = position();
@@ -335,6 +352,7 @@ public class Soldier extends PathfinderMob {
     public boolean covering() { return coverUntil > 0; }
     /** Comes after the order that says where to. */
     public void cover(List<Soldier> whom, Vec3 to) {
+        if (morale.fleeing()) return;
         focus = null; coverUntil = level().getGameTime() + Config.COVER.get() * 20L; comrades = whom; refuge = to; shotsBefore = shots();
         getNavigation().stop();
     }
@@ -354,7 +372,7 @@ public class Soldier extends PathfinderMob {
     @Nullable public Vec3 goingRound() { return round; }
     @Nullable public LivingEntity goingRoundWhom() { return round == null ? null : roundFoe; }
     public void goRound(LivingEntity foe, Vec3 by) {
-        if (foe == this || !canAttack(foe)) return;
+        if (foe == this || !canAttack(foe) || morale.fleeing()) return;
         if (round == null) {
             controller.interrupt(CombatAction.Interruption.ORDER);
             breakingOff = false; coverUntil = 0; focus = null; waitingFor = null; setTarget(null);
@@ -364,7 +382,7 @@ public class Soldier extends PathfinderMob {
     }
 
     public void attack(LivingEntity e) {
-        if (e == this || !canAttack(e)) return;
+        if (e == this || !canAttack(e) || morale.fleeing()) return;
         breakingOff = false; round = null; coverUntil = 0;
         focus = e;
         unreachable.remove(e);
@@ -378,7 +396,15 @@ public class Soldier extends PathfinderMob {
 
     // ---- service ----
 
-    public void gainExperience(int amount) { experience = Math.min(1_000_000, experience + amount); }
+    public void gainExperience(int amount) {
+        var before = Rank.idFor(service);
+        experience = Math.min(1_000_000, experience + amount); service = Math.min(1_000_000, service + amount);
+        var now = Rank.idFor(service);
+        if (now == null || now.equals(before)) return;
+        playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
+        var p = standing.owner == null || getServer() == null ? null : getServer().getPlayerList().getPlayer(standing.owner);
+        if (p != null) p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("bannerhost.rank.reached", getName(), Rank.title(intendedClass, service)));
+    }
 
     /** Puts an item into the pack, or on the ground when the pack is full. */
     public void receive(ItemStack stack) { var rest = pack.addItem(stack.copy()); if (!rest.isEmpty()) spawnAtLocation(rest); }
@@ -435,7 +461,18 @@ public class Soldier extends PathfinderMob {
 
     @Override
     protected InteractionResult mobInteract(Player p, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || p.isSecondaryUseActive()) return InteractionResult.PASS;
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (p.isSecondaryUseActive()) {
+            // Sneaking and holding food: a meal.
+            var meal = p.getItemInHand(hand);
+            if (meal.getFoodProperties(this) == null) return InteractionResult.PASS;
+            if (level().isClientSide) return InteractionResult.CONSUME;
+            if (!standing.mayCommand(p.getUUID()) || !morale.eat(meal)) return InteractionResult.CONSUME;
+            var rest = meal.getFoodProperties(this).usingConvertsTo().map(ItemStack::copy).orElse(ItemStack.EMPTY);
+            meal.consume(1, p);
+            if (!rest.isEmpty() && !p.hasInfiniteMaterials() && !p.getInventory().add(rest)) p.drop(rest, false);
+            return InteractionResult.CONSUME;
+        }
         if (level().isClientSide) return InteractionResult.CONSUME;
         if (!standing.mayCommand(p.getUUID())) return InteractionResult.PASS;
         if (com.kuroneko87.bannerhost.host.Command.holdsHorn(p)) {
@@ -488,7 +525,8 @@ public class Soldier extends PathfinderMob {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("DataVersion", 1);
+        tag.putInt("DataVersion", 2);
+        tag.putInt("Service", service); tag.putFloat("Morale", morale.carried());
         tag.putUUID("SoldierId", soldierId);
         tag.putString("Class", intendedClass.toString());
         tag.putInt("Experience", experience);
@@ -531,6 +569,9 @@ public class Soldier extends PathfinderMob {
         if (tag.hasUUID("SoldierId")) soldierId = tag.getUUID("SoldierId");
         if (tag.contains("Class")) intendedClass = ResourceLocation.parse(tag.getString("Class"));
         experience = tag.getInt("Experience");
+        // Before version 2 nobody counted. He gets what he must have learned to become what he is.
+        service = tag.contains("Service") ? tag.getInt("Service") : tag.contains("Class") ? Rank.past(intendedClass, experience) : 0;
+        morale.carried(tag.contains("Morale") ? tag.getFloat("Morale") : rank().morale());
         if (tag.contains("Look")) setLook(tag.getInt("Look"));
         standing.load(tag.getCompound("Standing"));
         pack.fromTag(tag.getList("Pack", Tag.TAG_COMPOUND), registryAccess());
@@ -624,14 +665,28 @@ public class Soldier extends PathfinderMob {
             if (--repath > 0) return;
             repath = d > 12 ? 10 : 5;
             // The path leads to a block, so the last step is made without it.
-            getNavigation().moveTo(to.x, to.y, to.z, d > 5 ? 1.45 : d > 2 ? 1.25 : 1.05);
+            getNavigation().moveTo(to.x, to.y, to.z, (d > 5 ? 1.45 : d > 2 ? 1.25 : 1.05) * (1 + rank().cohesion() * 0.2));
             var path = getNavigation().getPath();
             failed = path == null || !path.canReach() ? failed + 1 : 0;
-            if (failed >= 6) { failed = 0; outOfRanks = level().getGameTime() + 100; }
+            if (failed >= 6) { failed = 0; outOfRanks = level().getGameTime() + Math.round(100 / (1 + rank().cohesion())); }
         }
     }
 
-    private boolean busy() { return covering() || round != null; }
+    private boolean busy() { return morale.fleeing() || covering() || round != null; }
+
+    /** Runs to the rally point, to his leader, or just away. */
+    private final class FleeGoal extends Goal {
+        private int repath; @Nullable private Vec3 to;
+        FleeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return running() && !isStunned(); }
+        @Override public void start() { repath = 0; to = null; }
+        @Override public void stop() { getNavigation().stop(); }
+        @Override public void tick() {
+            if (--repath > 0 && !(getNavigation().isDone() && to != null && distanceToSqr(to) > 9)) return;
+            repath = 15; to = morale.refuge();
+            if (to != null && distanceToSqr(to) > 9) getNavigation().moveTo(to.x, to.y, to.z, 1.4);
+        }
+    }
 
     /** Goes round the enemy without looking at him. */
     private final class RoundGoal extends Goal {

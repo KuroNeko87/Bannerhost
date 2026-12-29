@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "from": "bannerhost:militia",
-  "to": "bannerhost:archer",
+  "from": "bannerhost:spearman",
+  "to": "bannerhost:halberdier",
   "experience": 100,
   "costs": [
     {
       "type": "coins",
-      "price": 3,
+      "price": 4,
       "values": {
         "minecraft:gold_nugget": 1,
         "minecraft:gold_ingot": 9,

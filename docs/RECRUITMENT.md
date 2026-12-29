@@ -43,6 +43,8 @@ A pool. `places` and `minutes_per_recruit` are optional:
 
 Entries whose class or equipment needs an absent mod are skipped. A price can also be made of `items` or `levels`.
 
+Boards mostly offer recruits. A muster hall sometimes has trained soldiers, and rarely a veteran at a high price.
+
 Bannerhost has five pools: `common` for crafted boards, `spearmen`, `swordsmen`, `archers` and `muster_hall`. A board with another pool, as a structure or a map would use it:
 
 ```

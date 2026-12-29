@@ -1,10 +1,13 @@
 {
   "schema": 1,
   "classes": [
+    "bannerhost:recruit",
     "bannerhost:militia",
+    "bannerhost:hunter",
     "bannerhost:archer",
+    "bannerhost:crossbowman",
     "bannerhost:longbowman",
-    "bannerhost:crossbowman"
+    "bannerhost:arbalestier"
   ],
   "items": [
     "minecraft:leather_helmet",

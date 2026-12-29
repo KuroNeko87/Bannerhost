@@ -110,16 +110,16 @@ final class HostTests {
         t.section("recruitment board").run(() -> { at = nextSite(); leave(p); p = enter("Recruiter", 0); p.getAbilities().invulnerable = true; p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 180, 0); board = board(p, at, null); })
          .check("stands with all four parts, front to the player", () -> parts(at) == 4 && board != null && board.front() == Direction.SOUTH, () -> parts(at) + " parts")
          .check("lists four people with different names and faces", () -> { var c = board.candidates(); return c.size() == 4 && c.stream().map(RecruitmentBoard.Candidate::name).distinct().count() == 4 && c.stream().map(RecruitmentBoard.Candidate::look).distinct().count() == 4; }, () -> board.candidates().stream().map(c -> c.name() + "/" + c.look() + "/" + c.recruitment().getPath()).toList())
-         .run(() -> { who = want(board, "militia"); known = board.find(who); click(p, at.above()); })
+         .run(() -> { who = want(board, "recruit"); known = board.find(who); click(p, at.above()); })
          .check("a click on any part opens it", () -> p.containerMenu instanceof BoardMenu m && m.notices.size() == 4 && m.notices.get(0).reason() != null, () -> p.containerMenu.getClass().getSimpleName())
          .run(() -> press(p, 0)).check("without gold nobody comes", () -> army(p).isEmpty() && board.find(who) != null, () -> army(p).size())
          .pause(5).run(() -> { p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 1)); click(p, at); for (int i = 0; i < 5; i++) press(p, 0); })
          .check("a recruit costs 2 nuggets, however often the button is pressed", () -> army(p).size() == 1 && money(p) == 7 && board.find(who) == null && board.candidates().size() == 3, () -> army(p).size() + " soldiers, gold " + money(p) + ", notices " + board.candidates().size())
-         .check("it is the person from the notice", () -> { a = army(p).get(0); return a.getName().getString().equals(known.name()) && a.look() == known.look() && a.intendedClass().equals(MILITIA) && a.getMainHandItem().isEmpty(); }, () -> a.getName().getString() + ", look " + a.look() + ", " + a.intendedClass())
+         .check("it is the person from the notice", () -> { a = army(p).get(0); return a.getName().getString().equals(known.name()) && a.look() == known.look() && a.intendedClass().getPath().equals("recruit") && a.getMainHandItem().isEmpty(); }, () -> a.getName().getString() + ", look " + a.look() + ", " + a.intendedClass())
          .check("who starts out of sight, 9 or more blocks away", () -> { double d = Math.sqrt(a.distanceToSqr(Vec3.atCenterOf(at))); return d > 9 && d < 21; }, () -> a.blockPosition().subtract(at).toShortString())
          .until(300, () -> a.distanceToSqr(Vec3.atCenterOf(at)) < 30 && a.getZ() > at.getZ()).check("and walks up to the board", () -> a.distanceToSqr(Vec3.atCenterOf(at)) < 30 && a.getZ() > at.getZ(), () -> a.blockPosition().subtract(at).toShortString())
          .check("is in the roster", () -> { var e = host().entry(a.soldierId); return e != null && e.state == RosterEntry.State.ACTIVE && host().owned(p.getUUID()) == 1; }, () -> host().owned(p.getUUID()))
-         .run(() -> { int before = Config.MAX_SOLDIERS.get(); who = want(board, "militia"); ServerTests.tweak(Config.MAX_SOLDIERS, 1); refused = Market.recruit(p, board, who); ServerTests.tweak(Config.MAX_SOLDIERS, before); })
+         .run(() -> { int before = Config.MAX_SOLDIERS.get(); who = want(board, "recruit"); ServerTests.tweak(Config.MAX_SOLDIERS, 1); refused = Market.recruit(p, board, who); ServerTests.tweak(Config.MAX_SOLDIERS, before); })
          .check("the limit holds", () -> refused != null && army(p).size() == 1 && money(p) == 7, () -> army(p).size())
          .run(() -> { q = enter("Rival", 2); q.getInventory().add(new ItemStack(Items.GOLD_INGOT, 5)); click(p, at); click(q, at); q.containerMenu.clickMenuButton(q, 0); press(p, 0); })
          .check("two players cannot hire the same person", () -> army(q).size() == 1 && army(p).size() == 1 && money(p) == 7, () -> army(q).size() + " and " + army(p).size())
@@ -143,14 +143,14 @@ final class HostTests {
          .run(() -> { level.setBlockAndUpdate(at.offset(1, 1, 0), Blocks.STONE.defaultBlockState()); board = board(p, at, null); }).check("needs room for all of it", () -> board == null && parts(at) == 0, () -> parts(at))
          .check("the recipe takes its materials from tags", () -> { var x = level.getRecipeManager().byKey(Bannerhost.id("recruitment_board")).orElseThrow().value(); return x.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.GOLD_INGOT))) && x.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.BIRCH_PLANKS))); }, () -> "")
          .run(() -> { at = nextSite(); p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0); for (int x = -3; x <= 4; x++) for (int z = -1; z <= 5; z++) for (int y = 0; y <= 3; y++) if (x == -3 || x == 4 || z == -1 || z == 5 || y == 3) level.setBlockAndUpdate(at.offset(x, y, z), Blocks.STONE.defaultBlockState());
-              board = board(p, at, null); p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 5)); who = want(board, "militia"); refused = Market.recruit(p, board, who); })
+              board = board(p, at, null); p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 5)); who = want(board, "recruit"); refused = Market.recruit(p, board, who); })
          .check("in a closed room the recruit starts inside it", () -> refused == null && army(p).size() == 1 && army(p).get(0).distanceToSqr(Vec3.atCenterOf(at)) < 30 && army(p).get(0).getZ() < at.getZ() + 5, () -> refused + " " + army(p).size())
-         .run(() -> { for (int x = -2; x <= 3; x++) for (int z = 1; z <= 4; z++) level.setBlockAndUpdate(at.offset(x, 1, z), Blocks.STONE.defaultBlockState()); who = want(board, "militia"); gen = money(p); refused = Market.recruit(p, board, who); })
+         .run(() -> { for (int x = -2; x <= 3; x++) for (int z = 1; z <= 4; z++) level.setBlockAndUpdate(at.offset(x, 1, z), Blocks.STONE.defaultBlockState()); who = want(board, "recruit"); gen = money(p); refused = Market.recruit(p, board, who); })
          .check("no room, no charge", () -> refused != null && army(p).size() == 1 && money(p) == gen && board.find(who) != null, () -> army(p).size());
 
         t.section("rally point").run(() -> { at = nextSite(); leave(p); p = enter("Marshal", 0); p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 180, 0); board = board(p, at, null);
               a = soldier(at, 6, 6, "x", "bannerhost:militia", null, null); b = soldier(at, 7, 6, "x", "bannerhost:militia", null, null); m = null; for (var s : List.of(a, b)) { s.standing.faction = null; s.standing.owner = p.getUUID(); s.guardHere(); } }).pause(2)
-         .run(() -> { var i = new ItemStack(Bannerhost.MUSTER_BANNER.get()); useOn(p, i, at.offset(-20, -1, 10)); gen = i.getCount(); p.getInventory().add(new ItemStack(Items.GOLD_NUGGET, 2)); who = want(board, "militia"); known = board.find(who); refused = Market.recruit(p, board, who); })
+         .run(() -> { var i = new ItemStack(Bannerhost.MUSTER_BANNER.get()); useOn(p, i, at.offset(-20, -1, 10)); gen = i.getCount(); p.getInventory().add(new ItemStack(Items.GOLD_NUGGET, 2)); who = want(board, "recruit"); known = board.find(who); refused = Market.recruit(p, board, who); })
          .until(500, () -> army(p).size() == 3 && army(p).stream().allMatch(s -> s.distanceToSqr(Vec3.atCenterOf(at.offset(-20, 0, 10))) < 16))
          .check("soldiers and a new recruit gather at the banner, which is not used up", () -> gen == 1 && refused == null && army(p).size() == 3 && army(p).stream().allMatch(s -> s.distanceToSqr(Vec3.atCenterOf(at.offset(-20, 0, 10))) < 16), () -> army(p).stream().map(s -> s.blockPosition().subtract(at).toShortString()).toList())
          .run(() -> { host().rally(p.getUUID(), null); }).check("and it can be given up", () -> host().rally(p.getUUID()) == null, () -> "");
@@ -276,7 +276,7 @@ final class HostTests {
               a = soldier(at, 6, 0, "x", "bannerhost:militia", null, null); a.soldierId = VETERAN; a.standing.faction = null; a.standing.owner = p.getUUID(); a.experience = 100; a.guardHere(); }).pause(5)
          .run(() -> { server.saveEverything(false, true, true); }).pause(40)
          .run(() -> { // everything is on disk. Now two purchases and a promotion...
-             t.report(Market.recruit(p, board, want(board, "militia")) == null, "recruit hired", "");
+             t.report(Market.recruit(p, board, want(board, "recruit")) == null, "recruit hired", "");
              t.report(Market.accept(p, a, Market.Kind.LOADOUT, Bannerhost.id("sword_and_shield")) == null, "loadout bought", "");
              t.report(Market.accept(p, a, Market.Kind.PROMOTE, Bannerhost.id("militia_to_man_at_arms")) == null, "promoted", "gold " + money(p));
          }).pause(3).run(() -> { // ...and only a part of it is written before the crash

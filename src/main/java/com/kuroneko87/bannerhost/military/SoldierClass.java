@@ -16,7 +16,7 @@ import java.util.Optional;
 /** A military class as read from data. Attributes are bonuses on top of real equipment, not fixed statistics. */
 public record SoldierClass(int schema, List<String> requiredMods, List<String> requiredCapabilities, Optional<ResourceLocation> fallback,
                            Map<ResourceLocation, Double> attributes, List<SpellUse> spells, String castCost, int tier,
-                           Map<String, Gear> equipment, int experiencePerHit, float projectileDamage, Ranged ranged) {
+                           Map<String, Gear> equipment, int experiencePerHit, float projectileDamage, Ranged ranged, Abilities abilities) {
     public static final Codec<SoldierClass> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, 1).fieldOf("schema").forGetter(SoldierClass::schema),
             StrictField.of(Codec.STRING.listOf(), "required_mods", List.of()).forGetter(SoldierClass::requiredMods),
@@ -29,8 +29,34 @@ public record SoldierClass(int schema, List<String> requiredMods, List<String> r
             StrictField.of(Codec.unboundedMap(StrictField.oneOf("mainhand", "offhand", "head", "chest", "legs", "feet"), Gear.CODEC), "equipment", Map.of()).forGetter(SoldierClass::equipment),
             StrictField.of(Codec.intRange(0, 1000), "experience_per_hit", 3).forGetter(SoldierClass::experiencePerHit),
             StrictField.of(Codec.floatRange(0, 10), "projectile_damage_taken", 1F).forGetter(SoldierClass::projectileDamage),
-            StrictField.of(Ranged.CODEC, "ranged", Ranged.PLAIN).forGetter(SoldierClass::ranged)
+            StrictField.of(Ranged.CODEC, "ranged", Ranged.PLAIN).forGetter(SoldierClass::ranged),
+            StrictField.of(Abilities.CODEC, "abilities", Abilities.NONE).forGetter(SoldierClass::abilities)
     ).apply(i, SoldierClass::new));
+
+    /** What only this class can do hand to hand. Zero or absent means not at all. */
+    public record Abilities(float armorIgnored, Leap leap, Brace brace, HeavyBlow heavyBlow) {
+        public static final Abilities NONE = new Abilities(0, new Leap(0, 0, 80), new Brace(0, 0), new HeavyBlow(0, 0));
+        static final Codec<Abilities> CODEC = RecordCodecBuilder.create(i -> i.group(
+                StrictField.of(Codec.floatRange(0, 100), "armor_ignored", 0F).forGetter(Abilities::armorIgnored),
+                StrictField.of(Leap.CODEC, "leap", new Leap(0, 0, 80)).forGetter(Abilities::leap),
+                StrictField.of(Brace.CODEC, "brace", new Brace(0, 0)).forGetter(Abilities::brace),
+                StrictField.of(HeavyBlow.CODEC, "heavy_blow", new HeavyBlow(0, 0)).forGetter(Abilities::heavyBlow)).apply(i, Abilities::new));
+    }
+    /** Jumps at an enemy between these distances, no more often than every so many ticks. */
+    public record Leap(float from, float to, int cooldown) {
+        static final Codec<Leap> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.floatRange(0, 16).fieldOf("from").forGetter(Leap::from), Codec.floatRange(0, 16).fieldOf("to").forGetter(Leap::to),
+                StrictField.of(Codec.intRange(1, 12000), "cooldown", 80).forGetter(Leap::cooldown)).apply(i, Leap::new));
+    }
+    /** More damage to an enemy who comes at him while he keeps his place, and the enemy is slowed. */
+    public record Brace(float damage, int slowTicks) {
+        static final Codec<Brace> CODEC = RecordCodecBuilder.create(i -> i.group(StrictField.of(Codec.floatRange(0, 100), "damage", 0F).forGetter(Brace::damage),
+                StrictField.of(Codec.intRange(0, 1200), "slow_ticks", 0).forGetter(Brace::slowTicks)).apply(i, Brace::new));
+    }
+    /** Every so many swings one that does more damage, hits everybody in front of him and beats a shield down. */
+    public record HeavyBlow(int every, float damage) {
+        static final Codec<HeavyBlow> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.intRange(0, 100).fieldOf("every").forGetter(HeavyBlow::every),
+                StrictField.of(Codec.floatRange(0, 100), "damage", 0F).forGetter(HeavyBlow::damage)).apply(i, HeavyBlow::new));
+    }
 
     /** Skill with bow and crossbow. Damage and drawing time are factors, spread is Minecraft's own measure of inaccuracy, range is in blocks. */
     public record Ranged(float damage, float drawTime, float spread, float range) {

@@ -97,7 +97,9 @@ public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
             g.drawString(font, here == count ? String.valueOf(count) : here + "/" + count, 24, y, INK, false);
             var text = Component.empty().append(name(form)).append((state & CommandMenu.HOLDS) != 0 ? ", " : "").append((state & CommandMenu.HOLDS) != 0 ? Component.translatable("bannerhost.command_screen.hold") : Component.empty())
                     .append(", ").append(Component.translatable("bannerhost.command_screen.order." + kind.name().toLowerCase(Locale.ROOT)));
-            g.drawString(font, font.plainSubstrByWidth(text.getString(), LIST - 24 - 54), 52, y, PALE, false);
+            int flee = menu.of(n, CommandMenu.FLEEING);
+            if (flee > 0) g.drawString(font, font.plainSubstrByWidth(Component.translatable("bannerhost.command_screen.fleeing", flee).getString(), LIST - 24 - 54), 52, y, 0xFF9A2A20, false);
+            else g.drawString(font, font.plainSubstrByWidth(text.getString(), LIST - 24 - 54), 52, y, PALE, false);
         }
         g.drawString(font, Component.translatable("bannerhost.screen.orders"), LIST + 8, 6, INK, false);
         g.drawString(font, Component.translatable("bannerhost.command_screen.formation"), LIST + 8, 93, INK, false);

@@ -164,7 +164,6 @@ Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when 
 - Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.
 - 121 of the pack's 286 kinds of weapon have not been seen striking in the full pack. Their values are read correctly.
 - In the full pack 53 kinds of monster have their own targeting code and ignore soldiers until struck, 9 more have our goal but did not hunt within 10 seconds, and 7 disappeared before they could be judged. See [COMPATIBILITY.md](COMPATIBILITY.md).
-- The Sellsword's leap and armour-ignoring damage from the original are missing.
 - Without Better Combat, two-handed weapons are not recognised as such.
 - After a crash just after a journey, a player whose own file was not saved wakes up in the old dimension, while his soldiers are in the new one.
 

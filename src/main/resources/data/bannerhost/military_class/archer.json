@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "tier": 2,
-  "fallback": "bannerhost:militia",
+  "tier": 3,
+  "fallback": "bannerhost:hunter",
   "attributes": {
     "minecraft:generic.max_health": 2
   },

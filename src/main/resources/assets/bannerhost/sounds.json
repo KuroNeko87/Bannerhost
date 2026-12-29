@@ -40,5 +40,11 @@
     "sounds": [
       "bannerhost:horn/regroup"
     ]
+  },
+  "horn.victory": {
+    "subtitle": "subtitles.bannerhost.horn.victory",
+    "sounds": [
+      "bannerhost:horn/victory"
+    ]
   }
 }

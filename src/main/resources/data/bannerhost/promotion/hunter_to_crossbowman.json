@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "from": "bannerhost:hunter",
+  "to": "bannerhost:crossbowman",
+  "experience": 100,
+  "costs": [
+    {
+      "type": "coins",
+      "price": 3,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

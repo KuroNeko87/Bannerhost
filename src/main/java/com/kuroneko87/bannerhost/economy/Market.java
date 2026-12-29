@@ -65,7 +65,7 @@ public final class Market {
         for (var c : b.candidates()) {
             var x = JsonRegistry.RECRUITMENTS.values().get(c.recruitment());
             var why = refusal(p, x);
-            out.add(new BoardMenu.Notice(c.id(), c.name(), c.look(), SoldierClass.name(x.type()), x.stacks(), price(x.costs()), why != null ? why : afford(p, x.costs())));
+            out.add(new BoardMenu.Notice(c.id(), c.name(), c.look(), Rank.title(x.type(), x.service()), x.stacks(), price(x.costs()), why != null ? why : afford(p, x.costs())));
         }
         return out;
     }
@@ -92,6 +92,7 @@ public final class Market {
             s.setCustomName(Component.literal(c.name()));
             s.setLook(c.look());
             s.setIntendedClass(offer.type());
+            s.service = offer.service();
             s.setHealth(s.getMaxHealth());
             offer.stacks().forEach(s::receive);
             s.equipFromPack();

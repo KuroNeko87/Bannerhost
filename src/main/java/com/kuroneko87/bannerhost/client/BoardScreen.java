@@ -65,7 +65,9 @@ public final class BoardScreen extends AbstractContainerScreen<BoardMenu> {
             var n = menu.notices.get(i); int a = x(i), b = y(i), room = W - 42 - 17 * Math.min(2, n.equipment().size());
             g.drawString(font, font.plainSubstrByWidth(n.name(), W - 42), a + 36, b + 6, INK, false);
             g.drawString(font, font.plainSubstrByWidth(n.type().getString(), room), a + 36, b + 18, PALE, false);
-            g.drawString(font, font.plainSubstrByWidth(n.price().getString(), W - 56), a + 7, b + H - 16, INK, false);
+            // A long price takes two lines.
+            var price = font.split(n.price(), W - 48); int lines = Math.min(2, price.size());
+            for (int k = 0; k < lines; k++) g.drawString(font, price.get(k), a + 7, b + H - 16 - (lines - 1 - k) * 9 + (lines - 1) * 3, INK, false);
         }
         if (menu.notices.isEmpty()) g.drawCenteredString(font, Component.translatable("bannerhost.board.empty"), imageWidth / 2, TOP + H / 2 - 4, LIGHT);
         g.drawCenteredString(font, Component.translatable("bannerhost.board.next", menu.minutes), imageWidth / 2, imageHeight - 12, LIGHT);

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "tier": 3,
+  "tier": 4,
   "fallback": "bannerhost:man_at_arms",
   "attributes": {
     "minecraft:generic.max_health": 10,
@@ -23,6 +23,14 @@
         "#c:shields",
         "minecraft:shield"
       ]
+    }
+  },
+  "abilities": {
+    "armor_ignored": 2,
+    "leap": {
+      "from": 2.5,
+      "to": 6,
+      "cooldown": 80
     }
   }
 }

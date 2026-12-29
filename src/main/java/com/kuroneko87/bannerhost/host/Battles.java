@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package com.kuroneko87.bannerhost.host;
+
+import com.kuroneko87.bannerhost.Config;
+import com.kuroneko87.bannerhost.allegiance.Allegiance;
+import com.kuroneko87.bannerhost.allegiance.Stance;
+import com.kuroneko87.bannerhost.item.HornCall;
+import com.kuroneko87.bannerhost.military.MoraleRules;
+import com.kuroneko87.bannerhost.soldier.Soldier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import javax.annotation.Nullable;
+
+import java.util.*;
+
+/** What deaths mean to those who see them, and when a fight has been won. */
+public final class Battles {
+    private Battles() {}
+    private static final int OVER = 100;
+
+    private static final class Battle { int kills, losses; long last; final Set<UUID> men = new HashSet<>(); }
+    private static final Map<UUID, Battle> BATTLES = new HashMap<>();
+    static void clear() { BATTLES.clear(); }
+
+    /** @param by who gets the kill, if it was a soldier */
+    public static void died(LivingEntity e, @Nullable Soldier by) {
+        var host = HostStore.get(); if (host == null || e.level().isClientSide) return;
+        var ev = MoraleRules.get().events(); double r = MoraleRules.get().around().range(); long now = e.level().getGameTime();
+        if (by != null && by.isAlive() && Allegiance.stance(by, e) == Stance.ENEMY) {
+            by.morale.change(ev.kill());
+            for (var s : near(host, by, r)) if (s != by && Allegiance.stance(s, by) == Stance.ALLY) s.morale.change(ev.killNearby());
+            if (by.standing.owner != null) { var b = BATTLES.computeIfAbsent(by.standing.owner, k -> new Battle()); b.kills++; b.last = now; b.men.add(by.soldierId); }
+        }
+        if (e instanceof Soldier dead) {
+            for (var s : near(host, dead, r)) if (s != dead && Allegiance.stance(s, dead) == Stance.ALLY) s.morale.change(ev.deathNearby());
+            if (dead.standing.owner != null) { var b = BATTLES.computeIfAbsent(dead.standing.owner, k -> new Battle()); b.losses++; b.last = now; }
+        }
+        if (e instanceof Player p) for (var s : near(host, p, r * 2)) if (p.getUUID().equals(s.standing.owner)) s.morale.change(ev.leaderDeath());
+    }
+    private static List<Soldier> near(HostStore host, LivingEntity at, double r) { return host.loaded().stream().filter(s -> s.level() == at.level() && s.isAlive() && s.distanceToSqr(at) <= r * r).toList(); }
+
+    static void tick(MinecraftServer server, HostStore host) {
+        if (BATTLES.isEmpty() || server.getTickCount() % 20 != 0) return;
+        long now = server.overworld().getGameTime();
+        for (var i = BATTLES.entrySet().iterator(); i.hasNext(); ) {
+            var x = i.next(); var b = x.getValue();
+            var men = b.men.stream().map(host::live).filter(s -> s != null && s.isAlive()).toList();
+            if (men.stream().anyMatch(s -> s.getTarget() != null || s.waitingFor() != null)) b.last = now;
+            if (now - b.last < OVER) continue;
+            i.remove();
+            int least = Config.VICTORY.get();
+            if (least == 0 || b.kills < least || b.losses * 2 >= b.kills) continue;
+            for (var s : men) s.morale.change(MoraleRules.get().events().victory());
+            var p = server.getPlayerList().getPlayer(x.getKey());
+            if (p == null || men.stream().noneMatch(s -> s.level() == p.level() && s.distanceToSqr(p) < 64 * 64)) continue;
+            HornCall.VICTORY.sound(p);
+            p.displayClientMessage(b.losses == 0 ? Component.translatable("bannerhost.victory", b.kills) : Component.translatable("bannerhost.victory.losses", b.kills, b.losses), false);
+        }
+    }
+}

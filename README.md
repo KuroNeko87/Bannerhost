@@ -2,7 +2,7 @@
 
 Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.21.1, NeoForge. The branch `main` has the version for 1.20.1, Forge.
 
-**Status: recruitment, squads, formations and tactics work. Morale, army management and further integrations follow. Not meant for real worlds yet.** The way to 1.0 is in the [roadmap](docs/ROADMAP.md).
+**Status: recruitment, a class tree with ranks, morale, squads and tactics work. Army management and further integrations follow. Not meant for real worlds yet.** The way to 1.0 is in the [roadmap](docs/ROADMAP.md).
 
 - One configurable soldier type. Classes, equipment and spells come from data packs.
 - Works alone. Better Combat, Spartan Weaponry and the RPG Series (Spell Engine) are optional.
@@ -13,6 +13,8 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 |---|---|
 | [ROADMAP.md](docs/ROADMAP.md) | Milestones to 1.0 and when each is finished |
 | [CLASSES.md](docs/CLASSES.md) | Classes, promotions, and how packs change them |
+| [MORALE.md](docs/MORALE.md) | Courage, flight, rallying, food and victory |
+| [ORIGINAL.md](docs/ORIGINAL.md) | Every rule of Mine & Blade: Commander and what became of it |
 | [PHASE0.md](docs/PHASE0.md) | What has been proven, and what has not |
 | [DECISIONS.md](docs/DECISIONS.md) | Decisions and their reasons |
 | [COMPATIBILITY.md](docs/COMPATIBILITY.md) | Epic Knights, bounties, loot and progression |
@@ -26,7 +28,7 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 ## Playing
 
 1. Find a recruitment outpost or a muster hall, or craft and place a **Recruitment Board**: planks, any banner, 2 paper and a gold ingot. A board lists people who look for service. Hire one, and he or she comes walking to you.
-2. Right-click your soldier to give him equipment, orders and, after 100 experience, a promotion.
+2. Right-click your soldier to give him equipment, orders and, after 40 experience, a promotion.
 3. Craft a **Command Horn**. Use it to call soldiers to follow, sneak and use it to make them guard, use it on a block to send them there, or use it while looking at an enemy to attack. With the horn in hand, G opens the squads: up to 8, each with its own formation.
 4. Monsters attack soldiers. Creepers do so only if `creepers_attack_soldiers` is on in `serverconfig/bannerhost-server.toml`.
 5. Use a **Muster Banner** on the ground to name a rally point. Your soldiers nearby gather there, and so do new recruits. Sneak and use it to give the point up.

@@ -142,7 +142,7 @@ public final class Command {
         var from = foes.isEmpty() ? all : foes;
         double x = from.stream().mapToDouble(LivingEntity::getX).average().orElse(0) - to.getX() - 0.5, z = from.stream().mapToDouble(LivingEntity::getZ).average().orElse(0) - to.getZ() - 0.5;
         // Pressed by an enemy, archers and casters cover the others. A second call takes them along at once.
-        var cover = foes.isEmpty() || Config.COVER.get() == 0 ? List.<Soldier>of() : all.stream().filter(s -> s.fightsAs() != Engagement.Kind.MELEE && !s.covering() && !s.breakingOff()).toList();
+        var cover = foes.isEmpty() || Config.COVER.get() == 0 ? List.<Soldier>of() : all.stream().filter(s -> s.fightsAs() != Engagement.Kind.MELEE && !s.covering() && !s.breakingOff() && !s.morale.fleeing()).toList();
         var others = all.stream().filter(s -> !cover.contains(s)).toList();
         int n = go(p, host, c, to, x * x + z * z < 4 ? p.getYRot() : (float) Math.toDegrees(Math.atan2(-x, z)));
         others.forEach(Soldier::breakOff);
@@ -158,7 +158,8 @@ public final class Command {
             else give(host, q, all, q.order.kind() == Order.Kind.FREE ? me : q.order);
         });
         for (var s : c.singles) s.command(s.order.kind() == Order.Kind.FREE ? me : s.order);
-        everybody(c).forEach(Soldier::breakOff);
+        // Whoever has lost his courage finds it again first.
+        everybody(c).forEach(s -> { s.morale.rally(); s.breakOff(); });
         return c.count();
     }
     private static List<Soldier> everybody(Called c) { var all = new ArrayList<>(c.singles); c.squads.values().forEach(all::addAll); return all; }
@@ -260,13 +261,13 @@ public final class Command {
 
     // ---- numbers for the screen ----
 
-    /** Soldiers, how many of them are here, and their health in percent. */
+    /** Soldiers, how many of them are here, their health in percent, and how many run from a fight. */
     public static int[] strength(ServerPlayer p, int number) {
-        var host = HostStore.get(); int n = 0, here = 0; double health = 0, full = 0;
+        var host = HostStore.get(); int n = 0, here = 0, flee = 0; double health = 0, full = 0;
         if (host != null) for (var e : host.roster()) if (e.alive() && e.squad == number && p.getUUID().equals(e.standing.owner)) {
             n++; health += e.health; full += e.maxHealth;
-            var s = host.live(e.id); if (s != null && s.level() == p.level()) here++;
+            var s = host.live(e.id); if (s != null && s.level() == p.level()) { here++; if (s.morale.fleeing()) flee++; }
         }
-        return new int[]{n, here, full == 0 ? 0 : (int) Math.round(health / full * 100)};
+        return new int[]{n, here, full == 0 ? 0 : (int) Math.round(health / full * 100), flee};
     }
 }

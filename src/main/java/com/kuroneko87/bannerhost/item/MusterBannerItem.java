@@ -36,6 +36,7 @@ public final class MusterBannerItem extends Item {
         double r = Config.RALLY_RANGE.get(); var center = Vec3.atCenterOf(to);
         var called = host.loaded().stream().filter(s -> s.level() == level && s.isAlive() && s.distanceToSqr(center) <= r * r && p.getUUID().equals(s.standing.owner)).sorted(Comparator.comparingInt(Entity::getId)).toList();
         int i = 0;
+        for (Soldier s : called) s.morale.rally();
         for (Soldier s : called) s.command(Order.guard(d, Places.around(level, to, i++)));
         HornCall.RALLY.sound(p);
         p.displayClientMessage(Component.translatable("bannerhost.rally.set", called.size()), true);

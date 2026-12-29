@@ -23,6 +23,8 @@ public final class RosterEntry {
     public BlockPos pos = BlockPos.ZERO;
     public State state = State.ACTIVE;
     public int experience;
+    /** All he has ever learned, never spent. Decides his rank. */
+    public int service;
     /** Number of the owner's squad, 0 for none. */
     public int squad;
     public float health, maxHealth;
@@ -34,8 +36,8 @@ public final class RosterEntry {
     /** @return whether anything a menu would show has changed */
     boolean refresh(Soldier s) {
         var p = s.blockPosition(); var d = s.level().dimension().location().toString(); var n = s.getName().getString(); var c = s.intendedClass().toString();
-        boolean same = p.equals(pos) && d.equals(dimension) && n.equals(name) && c.equals(type) && experience == s.experience && health == s.getHealth() && maxHealth == s.getMaxHealth();
-        pos = p.immutable(); dimension = d; name = n; type = c; experience = s.experience; health = s.getHealth(); maxHealth = s.getMaxHealth();
+        boolean same = p.equals(pos) && d.equals(dimension) && n.equals(name) && c.equals(type) && experience == s.experience && service == s.service && health == s.getHealth() && maxHealth == s.getMaxHealth();
+        pos = p.immutable(); dimension = d; name = n; type = c; experience = s.experience; service = s.service; health = s.getHealth(); maxHealth = s.getMaxHealth();
         return !same;
     }
 
@@ -45,7 +47,7 @@ public final class RosterEntry {
         var st = new CompoundTag(); standing.save(st); t.put("Standing", st);
         t.put("Order", order.save());
         t.putString("Name", name); t.putString("Class", type); t.putString("Dimension", dimension); t.putLong("Pos", pos.asLong());
-        t.putString("State", state.name()); t.putInt("Experience", experience); t.putFloat("Health", health); t.putFloat("MaxHealth", maxHealth); t.putInt("Squad", squad);
+        t.putString("State", state.name()); t.putInt("Experience", experience); t.putInt("Service", service); t.putFloat("Health", health); t.putFloat("MaxHealth", maxHealth); t.putInt("Squad", squad);
         return t;
     }
 
@@ -56,7 +58,7 @@ public final class RosterEntry {
         e.name = t.getString("Name"); e.type = t.getString("Class"); e.dimension = t.getString("Dimension"); e.pos = BlockPos.of(t.getLong("Pos"));
         try { e.state = State.valueOf(t.getString("State")); } catch (IllegalArgumentException x) { e.state = State.MISSING; }
         if (e.state == State.ACTIVE) e.state = State.UNLOADED; // nobody is loaded when the file is read
-        e.experience = t.getInt("Experience"); e.health = t.getFloat("Health"); e.maxHealth = t.getFloat("MaxHealth"); e.squad = t.getInt("Squad");
+        e.experience = t.getInt("Experience"); e.service = t.getInt("Service"); e.health = t.getFloat("Health"); e.maxHealth = t.getFloat("MaxHealth"); e.squad = t.getInt("Squad");
         return e;
     }
 }

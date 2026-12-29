@@ -7,7 +7,9 @@
     "bannerhost:sellsword",
     "bannerhost:pikeman",
     "bannerhost:longbowman",
-    "bannerhost:crossbowman"
+    "bannerhost:crossbowman",
+    "bannerhost:halberdier",
+    "bannerhost:arbalestier"
   ],
   "items": [
     "minecraft:iron_helmet",

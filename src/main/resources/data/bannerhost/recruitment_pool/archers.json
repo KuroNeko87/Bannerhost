@@ -2,16 +2,16 @@
   "schema": 1,
   "entries": [
     {
-      "recruitment": "bannerhost:militia",
-      "weight": 2
-    },
-    {
-      "recruitment": "bannerhost:militia_with_bow",
+      "recruitment": "bannerhost:recruit",
       "weight": 4
     },
     {
-      "recruitment": "bannerhost:archer",
-      "weight": 2
+      "recruitment": "bannerhost:recruit_with_bow",
+      "weight": 5
+    },
+    {
+      "recruitment": "bannerhost:hunter_with_bow",
+      "weight": 1
     }
   ]
 }

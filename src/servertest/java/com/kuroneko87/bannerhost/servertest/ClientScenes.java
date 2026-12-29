@@ -69,7 +69,7 @@ final class ClientScenes {
     static void add(Script t) {
         t.section("client scenes").run(() -> level.setDayTime(6000));
         var weapons = new LinkedHashMap<String, String>();
-        weapons.put("minecraft:iron_sword", "minecraft:shield"); weapons.put("bannerhost:iron_pike", null);
+        weapons.put("minecraft:iron_sword", "minecraft:shield"); weapons.put("bannerhost:iron_pike", null); weapons.put("bannerhost:iron_halberd", null);
         for (var w : new String[]{first("spartan_weaponry_unofficial:iron_greatsword"), first("magistuarmory:iron_zweihander"), first("magistuarmory:iron_bastardsword")}) if (w != null) weapons.put(w, null);
         weapons.forEach((w, off) -> {
             String name = w.substring(w.indexOf(':') + 1);
@@ -93,7 +93,7 @@ final class ClientScenes {
          .run(() -> { for (int i = 0; i < 8; i++) { var s = soldier(at, i < 4 ? 0 : -2, 3.2 + i % 4 * 1.1, "t:red", "bannerhost:militia", null, null); s.setNoAi(true); s.setLook(i * 2 + i / 4); s.setYRot(-90); s.setYHeadRot(-90); s.setYBodyRot(-90); } }).pause(30);
         picture(t, "recruits_and_board");
         t.run(() -> { scene(); board = HostTests.board(viewer, at, null); viewer.teleportTo(level, at.getX() + 1, at.getY(), at.getZ() + 3.2, 180, 8); }).pause(20); picture(t, "recruitment_board");
-        t.run(() -> { HostTests.want(board, "militia"); viewer.getInventory().clearContent(); viewer.setGameMode(GameType.SURVIVAL); viewer.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 2)); HostTests.click(viewer, at); }).pause(20);
+        t.run(() -> { HostTests.want(board, "recruit"); viewer.getInventory().clearContent(); viewer.setGameMode(GameType.SURVIVAL); viewer.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 2)); HostTests.click(viewer, at); }).pause(20);
         picture(t, "board_screen"); ask(t, "the board's screen is open", () -> eyes.screen().contains("BoardScreen"), () -> eyes.screen());
         t.run(() -> CLIENT.add(() -> eyes.press(0))).pause(25)
          .check("pressing Hire brings a soldier", () -> HostTests.army(viewer).size() == 1 && HostTests.money(viewer) == 16, () -> HostTests.army(viewer).size() + " soldiers, gold " + HostTests.money(viewer));
@@ -101,14 +101,14 @@ final class ClientScenes {
         t.run(() -> { viewer.closeContainer(); viewer.getInventory().clearContent(); }).pause(5);
 
         t.section("client screen")
-         .run(() -> { a = HostTests.army(viewer).get(0); a.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 1.5); a.guardHere(); a.experience = 100; a.setItemSlot(EquipmentSlot.MAINHAND, item("bannerhost:iron_spear")); a.setItemSlot(EquipmentSlot.CHEST, item("minecraft:iron_chestplate")); a.receive(item("minecraft:bread"));
+         .run(() -> { a = HostTests.army(viewer).get(0); a.teleportTo(at.getX() + 1.5, at.getY(), at.getZ() + 1.5); a.guardHere(); a.setIntendedClass(com.kuroneko87.bannerhost.Bannerhost.id("militia")); a.experience = 100; a.service = 300; a.setItemSlot(EquipmentSlot.MAINHAND, item("bannerhost:iron_spear")); a.setItemSlot(EquipmentSlot.CHEST, item("minecraft:iron_chestplate")); a.receive(item("minecraft:bread"));
               viewer.teleportTo(level, at.getX() + 5, at.getY() + 0.6, at.getZ() + 1.5, 90, 8); viewer.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 3)); viewer.setGameMode(GameType.SURVIVAL);
               com.kuroneko87.bannerhost.menu.SoldierMenu.open(viewer, a); }).pause(20);
         picture(t, "soldier_screen");
         ask(t, "the soldier's screen is open", () -> eyes.screen().contains("SoldierScreen"), () -> eyes.screen());
         t.pause(5).run(() -> CLIENT.add(() -> eyes.press(HostTests.offer((com.kuroneko87.bannerhost.menu.SoldierMenu) viewer.containerMenu, "militia_to_spearman")))).pause(25)
          .check("pressing the button promotes and takes 3 nuggets", () -> a.intendedClass().getPath().equals("spearman") && HostTests.money(viewer) == 24, () -> a.intendedClass() + ", gold " + HostTests.money(viewer));
-        ask(t, "and the screen shows the new class", () -> eyes.screen().endsWith(", " + com.kuroneko87.bannerhost.military.SoldierClass.name(a.intendedClass()).getString()), () -> eyes.screen());
+        ask(t, "and the screen shows the new class", () -> eyes.screen().endsWith(", " + com.kuroneko87.bannerhost.military.Rank.title(a.intendedClass(), a.service).getString()), () -> eyes.screen());
         picture(t, "after_promotion");
         t.pause(5).run(() -> { viewer.closeContainer(); viewer.setGameMode(GameType.CREATIVE); viewer.getInventory().clearContent(); }).pause(10);
 

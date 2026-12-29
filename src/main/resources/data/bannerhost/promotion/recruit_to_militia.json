@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "from": "bannerhost:recruit",
+  "to": "bannerhost:militia",
+  "experience": 40,
+  "costs": [
+    {
+      "type": "coins",
+      "price": 2,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "tier": 4,
+  "fallback": "bannerhost:crossbowman",
+  "attributes": {
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.follow_range": 6
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:crossbows"
+      ]
+    }
+  },
+  "projectile_damage_taken": 0.75,
+  "ranged": {
+    "damage": 1.5,
+    "draw_time": 0.95,
+    "spread": 0.6,
+    "range": 28
+  }
+}

@@ -2,6 +2,17 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-29, class tree, ranks and morale
+
+- Approved: a branching tree from the Recruit, ranks apart from classes, both before morale in 0.6. Inspired by troop trees of *Mount & Blade: Warband*, not copied from one.
+- A rank belongs to the soldier, not to the class. Otherwise every class, also those of other mods, would need three versions.
+- Ranks are earned by service, without payment, and give steadiness instead of health or damage.
+- The class for soldiers without a known class stays Militia. Older worlds must not turn anybody into a recruit.
+- Longbowman keeps his ID and is called Marksman. Militia can no longer become an archer directly, that way leads through the Hunter. Archers of older worlds stay archers.
+- Pikemen punish whoever comes at them, halberdiers break lines and shields. Polearms with a blade for blows are in the tag `bannerhost:halberds`.
+- Morale drifts back to rest instead of falling for ever, as in the original. Otherwise players would have to feed their armies, which is what 1.0 is meant to avoid.
+- The first horn call always stops a fleeing soldier. A rally that fails when it is needed most would be no help.
+
 ## 2026-12-29, roadmap and tactics
 
 - Approved: the milestones 0.5 to 1.0 in [ROADMAP.md](ROADMAP.md) with a frozen scope. Wages, food, supply, cavalry, sieges, NPC kingdoms and further magic mods come after 1.0.

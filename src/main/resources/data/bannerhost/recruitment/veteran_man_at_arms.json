@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "class": "bannerhost:man_at_arms",
+  "costs": [
+    {
+      "type": "coins",
+      "price": 72,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ],
+  "equipment": [
+    "minecraft:iron_sword",
+    "minecraft:shield",
+    "minecraft:iron_helmet",
+    "minecraft:iron_chestplate"
+  ],
+  "service": 300
+}

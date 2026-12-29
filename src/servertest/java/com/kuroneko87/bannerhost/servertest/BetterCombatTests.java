@@ -47,6 +47,10 @@ final class BetterCombatTests {
         });
 
         t.section("bc weapons");
+        for (var w : Map.of("iron_spear", List.of("spear", 4.0), "iron_pike", List.of("spear", 5.0), "iron_halberd", List.of("halberd", 3.75)).entrySet())
+            t.run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", "bannerhost:" + w.getKey(), null); hold(a); }).pause(2)
+             .check("Better Combat knows the " + w.getKey(), () -> { var p = WeaponProfiles.of(a.getMainHandItem(), a); return !p.source().equals("native") && w.getValue().get(0).equals(p.category()) && near(p.range(), (Double) w.getValue().get(1), 0.01) && !p.swings().isEmpty() && p.swings().stream().allMatch(s -> s.animation() != null); },
+                     () -> { var p = WeaponProfiles.of(a.getMainHandItem(), a); return p.source() + ", " + p.category() + ", range " + p.range() + ", two-handed " + p.twoHanded() + ", " + p.swings().stream().map(WeaponProfile.Swing::animation).toList(); });
         for (var id : List.of("minecraft:iron_sword", "minecraft:iron_axe", "spartan_weaponry_unofficial:iron_pike", "spartan_weaponry_unofficial:iron_halberd", "spartan_weaponry_unofficial:iron_greatsword", "spartan_weaponry_unofficial:iron_rapier", "spartan_weaponry_unofficial:iron_dagger", "bannerhost:iron_pike")) {
             if (!BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id))) { t.note(() -> id + " does not exist"); continue; }
             t.run(() -> { at = nextSite(); a = soldier(at, 0, 0, "t:red", "bannerhost:militia", id, null); hold(a); m = dummy(at, 0, 2); }).pause(160)

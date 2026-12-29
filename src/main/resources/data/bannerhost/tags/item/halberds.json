@@ -1,0 +1,150 @@
+{
+  "replace": false,
+  "values": [
+    "bannerhost:iron_halberd",
+    {
+      "id": "#spartan_weaponry_unofficial:halberd",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:glaive",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_billhook",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_fauchard",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_french_halberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_glaive",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_goedendag",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_partisan",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_scythe",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_swiss_halberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_two_handed_evening_star",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_voulge",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_welsh_guisarme",
+      "required": false
+    },
+    {
+      "id": "slavicarmory:steel_bardiche",
+      "required": false
+    }
+  ]
+}

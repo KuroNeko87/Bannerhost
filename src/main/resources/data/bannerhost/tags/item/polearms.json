@@ -3,6 +3,7 @@
   "values": [
     "bannerhost:iron_spear",
     "bannerhost:iron_pike",
+    "bannerhost:iron_halberd",
     {
       "id": "#spartan_weaponry_unofficial:spear",
       "required": false

@@ -4,6 +4,7 @@ package com.kuroneko87.bannerhost.allegiance;
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.combat.Engagement;
+import com.kuroneko87.bannerhost.combat.MeleeAction;
 import com.kuroneko87.bannerhost.military.ClassRegistry;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.registries.Registries;
@@ -61,14 +62,18 @@ public final class AllegianceEvents {
     /** Damage that really landed on an enemy is what soldiers learn from. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDamage(LivingDamageEvent.Post e) {
-        if (e.getNewDamage() > 0 && Allegiance.principal(e.getSource().getEntity()) instanceof Soldier s && Allegiance.stance(s, e.getEntity()) == Stance.ENEMY)
-            s.gainExperience(ClassRegistry.get(s.activeClass()).experiencePerHit());
+        if (e.getNewDamage() > 0 && !e.getSource().is(MeleeAction.THROUGH_ARMOR) && Allegiance.principal(e.getSource().getEntity()) instanceof Soldier s && Allegiance.stance(s, e.getEntity()) == Stance.ENEMY)
+            s.gainExperience(Math.max(0, ClassRegistry.get(s.activeClass()).experiencePerHit() + s.morale.learning()));
     }
 
     /** The owner of the soldier that made this kill, when online. */
     @Nullable private static ServerPlayer owner(DamageSource source) {
         return Allegiance.principal(source.getEntity()) instanceof Soldier s && s.standing.owner != null && s.getServer() != null ? s.getServer().getPlayerList().getPlayer(s.standing.owner) : null;
     }
+
+    /** Totems and other last rescues come first. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onFallen(LivingDeathEvent e) { com.kuroneko87.bannerhost.host.Battles.died(e.getEntity(), Allegiance.principal(e.getSource().getEntity()) instanceof Soldier s ? s : null); }
 
     /** By default the owner gets nothing from a soldier's kill, and only ordinary loot drops. */
     @SubscribeEvent(priority = EventPriority.LOW)

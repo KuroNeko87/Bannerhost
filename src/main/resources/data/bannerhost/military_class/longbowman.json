@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "tier": 3,
+  "tier": 4,
   "fallback": "bannerhost:archer",
   "attributes": {
     "minecraft:generic.max_health": 5,
