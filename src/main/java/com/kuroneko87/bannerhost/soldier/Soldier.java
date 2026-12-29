@@ -404,7 +404,7 @@ public class Soldier extends PathfinderMob {
         int most = Config.FROM_ONE.get();
         if (most > 0) {
             int had = learned.getOrDefault(e.getUUID(), 0);
-            amount = Math.min(amount, (int) (most * Morale.weight(e)) - had);
+            amount = Math.min(amount, Math.max(1, Math.round(most * Morale.weight(e))) - had);
             if (amount <= 0) return;
             learned.put(e.getUUID(), had + amount);
         }

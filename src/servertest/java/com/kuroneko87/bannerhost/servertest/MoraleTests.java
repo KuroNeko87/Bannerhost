@@ -98,6 +98,10 @@ final class MoraleTests {
          .run(() -> { s = man("recruit", "minecraft:iron_sword", null, 9, 0); s.service = 0; foe = small(9, 4); foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); foe.setHealth(1000); for (int i = 0; i < 100; i++) s.learnFrom(foe, 5); seen = s.service; x = small(9, 5); for (int i = 0; i < 100; i++) s.learnFrom(x, 5); })
          .check("one enemy teaches only so much, a big one more", () -> seen == 80 && s.service == 100, () -> seen + " and " + (s.service - seen)).run(() -> { foe.discard(); x.discard(); s.discard(); });
 
+        t.section("slimes").run(() -> { at = nextSite(); go(level, at.offset(60, 0, 0)); s = man("recruit", "minecraft:iron_sword", null, 0, 0); s.setNoAi(true); seen = 0;
+              for (int size : new int[]{4, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1}) { var e = EntityType.SLIME.create(level); e.setSize(size, true); e.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 3.5); for (int i = 0; i < 5; i++) s.learnFrom(e, 5); com.kuroneko87.bannerhost.host.Battles.died(e, s); } })
+         .check("a slime with all its pieces teaches little more than one enemy", () -> s.service >= 20 && s.service <= 40, () -> s.service).check("and is no heroic deed", () -> s.morale.carried() > 0 && s.morale.carried() <= 20, () -> s.morale.carried());
+
         t.section("breaking").run(() -> { at = nextSite(); host().rally(p.getUUID(), null); go(level, at.offset(0, 0, -30)); s = man("militia", "minecraft:iron_sword", null, 0, 0); s.guardHere(); scare(5, 7); s.morale.change(-30); s.setHealth(8); }).until(100, () -> s.morale.fleeing())
          .check("a wounded man alone against many breaks and runs", () -> s.morale.fleeing() && s.getTarget() == null, () -> s.morale.value()).pause(60)
          .check("away from the enemy", () -> foes.stream().allMatch(e -> e.distanceTo(s) > 11), () -> s.blockPosition().subtract(at).toShortString())

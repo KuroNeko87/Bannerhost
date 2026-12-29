@@ -5,14 +5,14 @@ Every soldier has morale from -100 to 100. Part of it he carries with him. It ch
 | Around him, within 16 blocks | |
 |---|---|
 | Each comrade | +3, at most +30 |
-| Each enemy | -5, big ones up to four times that, at most -80 |
+| Each enemy | -5, big ones up to four times that, creatures weaker than a zombie less, at most -80 |
 | His owner or a commander | +10 |
 | A place in the ranks | +5 |
 | Below half health, below a quarter | -10, -40 |
 
 | Event | |
 |---|---|
-| He kills an enemy, a comrade nearby does | +10, +3 |
+| He kills an enemy, a comrade nearby does | +10, +3, less for creatures weaker than a zombie |
 | A comrade dies nearby | -8 |
 | His owner dies nearby | -30 |
 | Rallied | +40, at most every 20 seconds |
@@ -43,7 +43,7 @@ Sneak and use food on a soldier. It heals him by its hunger points and cheers hi
 
 ## Victory
 
-When a player's soldiers have killed at least 8 enemies in one fight and lost fewer than half as many, the horn sounds a victory 5 seconds after the last enemy.
+When a player's soldiers have killed at least 8 enemies in one fight, small ones counting less, and lost fewer than half as many, the horn sounds a victory 5 seconds after the last enemy.
 
 ## Settings
 

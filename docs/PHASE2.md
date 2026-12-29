@@ -106,7 +106,7 @@ Version 0.6.0, with the class tree, ranks and morale:
 | 50 against 50 | 3.4 ms | 3.3 ms |
 | 100 against 100 | 5.4 ms | 6.0 ms |
 
-Version 0.6.1: everything standalone, 316 of 316. Not repeated beside the pack.
+Version 0.6.1: everything standalone, 316 of 316. Not repeated beside the pack. Version 0.6.2: only the affected tests, 69 of 69.
 
 ## Open
 

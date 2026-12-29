@@ -37,7 +37,7 @@ Spear, pike and halberd of Bannerhost have Better Combat definitions (`weapon_at
 
 ## Ranks
 
-Whatever his class, a soldier earns ranks by service. Service is all the experience he has ever gained. Promotions spend their price in experience, never service. What is left over stays. Ranks cost nothing and cannot be lost. One enemy of ordinary health gives a soldier at most 20 experience, a big one up to 80 (`morale.experience_from_one_enemy`). They stand before the class: Marksman, Veteran Marksman, Elite Marksman.
+Whatever his class, a soldier earns ranks by service. Service is all the experience he has ever gained. Promotions spend their price in experience, never service. What is left over stays. Ranks cost nothing and cannot be lost. One enemy of ordinary health gives a soldier at most 20 experience, a big one up to 80, a tiny slime 1 (`morale.experience_from_one_enemy`). They stand before the class: Marksman, Veteran Marksman, Elite Marksman.
 
 | | Veteran | Elite |
 |---|---|---|

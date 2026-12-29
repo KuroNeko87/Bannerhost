@@ -91,7 +91,8 @@ public final class Morale {
     }
     /** Up to the limit, whichever way it points. */
     private static float most(float sum, float limit) { return limit >= 0 ? Math.min(sum, limit) : Math.max(sum, limit); }
-    static float weight(LivingEntity e) { return (float) Math.max(1, Math.min(4, Math.sqrt(e.getMaxHealth() / 20))); }
+    /** What an enemy counts for: 1 at the health of a zombie, up to 4 for giants, next to nothing for a tiny slime. */
+    public static float weight(LivingEntity e) { float h = e.getMaxHealth() / 20; return h < 1 ? Math.max(0.05F, h) : (float) Math.min(4, Math.sqrt(h)); }
 
     private void mood(Mood m) {
         if (m == mood) return;

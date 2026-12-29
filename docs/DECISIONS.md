@@ -7,6 +7,7 @@ Newest first. "Approved" means approved by the project owner.
 - In a pack where one datapack entry named an item of a disabled mod, Minecraft dropped the tag `minecraft:swords`, and men at arms could hold no sword. Rules for swords and axes now fall back to the kind of item.
 - A soldier with empty hands takes a weapon from his pack when he has an enemy. This also replaces a weapon that broke.
 - Rank no longer reduces the fear of numbers and wounds, only of events. Before, an elite soldier could not break whatever happened.
+- Small creatures count for their health. A slime falls into some twenty pieces, each of which used to be a full enemy.
 - Experience from a single enemy is limited, and a promotion takes only its price.
 
 ## 2026-12-29, class tree, ranks and morale

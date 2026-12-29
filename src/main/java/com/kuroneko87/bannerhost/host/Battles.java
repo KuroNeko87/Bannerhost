@@ -6,6 +6,7 @@ import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.allegiance.Stance;
 import com.kuroneko87.bannerhost.item.HornCall;
 import com.kuroneko87.bannerhost.military.MoraleRules;
+import com.kuroneko87.bannerhost.soldier.Morale;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -20,7 +21,7 @@ public final class Battles {
     private Battles() {}
     private static final int OVER = 100;
 
-    private static final class Battle { int kills, losses; long last; final Set<UUID> men = new HashSet<>(); }
+    private static final class Battle { int kills, losses; float worth; long last; final Set<UUID> men = new HashSet<>(); }
     private static final Map<UUID, Battle> BATTLES = new HashMap<>();
     static void clear() { BATTLES.clear(); }
 
@@ -29,9 +30,10 @@ public final class Battles {
         var host = HostStore.get(); if (host == null || e.level().isClientSide) return;
         var ev = MoraleRules.get().events(); double r = MoraleRules.get().around().range(); long now = e.level().getGameTime();
         if (by != null && by.isAlive() && Allegiance.stance(by, e) == Stance.ENEMY) {
-            by.morale.change(ev.kill());
-            for (var s : near(host, by, r)) if (s != by && Allegiance.stance(s, by) == Stance.ALLY) s.morale.change(ev.killNearby());
-            if (by.standing.owner != null) { var b = BATTLES.computeIfAbsent(by.standing.owner, k -> new Battle()); b.kills++; b.last = now; b.men.add(by.soldierId); }
+            float worth = Math.min(1, Morale.weight(e));
+            by.morale.change(ev.kill() * worth);
+            for (var s : near(host, by, r)) if (s != by && Allegiance.stance(s, by) == Stance.ALLY) s.morale.change(ev.killNearby() * worth);
+            if (by.standing.owner != null) { var b = BATTLES.computeIfAbsent(by.standing.owner, k -> new Battle()); b.kills++; b.worth += worth; b.last = now; b.men.add(by.soldierId); }
         }
         if (e instanceof Soldier dead) {
             for (var s : near(host, dead, r)) if (s != dead && Allegiance.stance(s, dead) == Stance.ALLY) s.morale.change(ev.deathNearby());
@@ -51,7 +53,7 @@ public final class Battles {
             if (now - b.last < OVER) continue;
             i.remove();
             int least = Config.VICTORY.get();
-            if (least == 0 || b.kills < least || b.losses * 2 >= b.kills) continue;
+            if (least == 0 || b.worth < least || b.losses * 2 >= b.worth) continue;
             for (var s : men) s.morale.change(MoraleRules.get().events().victory());
             var p = server.getPlayerList().getPlayer(x.getKey());
             if (p == null || men.stream().noneMatch(s -> s.level() == p.level() && s.distanceToSqr(p) < 64 * 64)) continue;
