@@ -50,13 +50,18 @@ public final class Morale {
     public boolean atBay() { return atBay > s.level().getGameTime(); }
     private static float clamp(float v) { return Math.max(-100, Math.min(100, v)); }
 
-    /** Every loss is smaller for a disciplined man. */
-    public void change(float by) { if (Config.MORALE.get()) carried = clamp(carried + (by < 0 ? by * (1 - s.rank().discipline()) : by)); }
+    /** Every loss is smaller for a disciplined man. Luck lifts him only so far, or a winner would never run from anything. */
+    public void change(float by) {
+        if (!Config.MORALE.get()) return;
+        carried = clamp(by < 0 ? carried + by * (1 - s.rank().discipline()) : Math.max(carried, Math.min(carried + by, most())));
+    }
+    private float most() { return s.rank().morale() + MoraleRules.get().limits().lift(); }
 
     void tick() {
         if (!Config.MORALE.get()) { if (mood != Mood.STEADY || fleeing) { fleeing = false; mood(Mood.STEADY); } around = 0; return; }
         var rules = MoraleRules.get();
         float drift = rules.limits().drift(), rest = s.rank().morale();
+        carried = Math.min(carried, most());
         if (drift > 0 && s.tickCount % Math.max(1, Math.round(drift * 20)) == 0) carried = Math.abs(rest - carried) <= 1 ? rest : carried + Math.signum(rest - carried);
         if ((s.tickCount + s.getId()) % 20 == 0) look(rules);
     }
@@ -74,7 +79,7 @@ public final class Morale {
         }
         float bad = most(enemy, a.enemyMost()), share = s.getHealth() / s.getMaxHealth();
         if (share < 0.25F) bad += a.badlyWounded(); else if (share < 0.5F) bad += a.wounded();
-        around = most(ally, a.allyMost()) + (leader ? a.leader() : 0) + (s.slot() != null ? a.formation() * (1 + s.rank().cohesion()) : 0) + (bad < 0 ? bad * (1 - s.rank().discipline()) : bad);
+        around = most(ally, a.allyMost()) + (leader ? a.leader() : 0) + (s.slot() != null ? a.formation() * (1 + s.rank().cohesion()) : 0) + bad;
         if (enemies > 0) { threat = new Vec3(x / enemies, s.getY(), z / enemies); calmSince = now; }
         var l = rules.limits(); int v = value();
         if (fleeing) {
@@ -86,7 +91,7 @@ public final class Morale {
     }
     /** Up to the limit, whichever way it points. */
     private static float most(float sum, float limit) { return limit >= 0 ? Math.min(sum, limit) : Math.max(sum, limit); }
-    private static float weight(LivingEntity e) { return (float) Math.max(1, Math.min(4, Math.sqrt(e.getMaxHealth() / 20))); }
+    static float weight(LivingEntity e) { return (float) Math.max(1, Math.min(4, Math.sqrt(e.getMaxHealth() / 20))); }
 
     private void mood(Mood m) {
         if (m == mood) return;
@@ -126,7 +131,7 @@ public final class Morale {
         long now = s.level().getGameTime();
         if (now - rallied >= AGAIN) {
             // The first call always stops him, and for a while he holds out, whatever he faces.
-            rallied = now; firm = now + FIRM; carried = clamp(carried + MoraleRules.get().events().rally());
+            rallied = now; firm = now + FIRM; carried = clamp(Math.max(carried, Math.min(carried + MoraleRules.get().events().rally(), most())));
             boolean ran = fleeing; if (ran) stand();
             return ran;
         }
@@ -159,7 +164,7 @@ public final class Morale {
         if (f == null) return false;
         boolean bad = f.effects().stream().anyMatch(e -> e.effect().getEffect().value().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL);
         var ev = MoraleRules.get().events();
-        float limit = s.rank().morale() + 30; // a good meal cheers him up, but does not make a hero of him
+        float limit = most(); // a good meal cheers him up, but does not make a hero of him
         if (bad) change(ev.badFood());
         else if (s.getHealth() >= s.getMaxHealth() && carried >= limit) return false;
         else { s.heal(f.nutrition()); if (carried < limit) carried = clamp(Math.min(limit, carried + f.nutrition() * ev.food())); }

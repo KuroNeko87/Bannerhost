@@ -157,6 +157,8 @@ public class Soldier extends PathfinderMob {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (classGeneration != ClassRegistry.generation()) refreshClass();
+        // Empty-handed, because his weapon broke or he never took it up: he draws what he carries.
+        if (getMainHandItem().isEmpty() && getTarget() != null && tickCount % 20 == 0) equipFromPack();
         morale.tick();
         if (morale.fleeing()) { if (!morale.atBay() && getTarget() == null && cornered()) morale.bay(); else if (!morale.atBay() && getTarget() != null) setTarget(null); }
         if (breakingOff && (arrived() || cornered())) breakingOff = false;
@@ -396,6 +398,18 @@ public class Soldier extends PathfinderMob {
 
     // ---- service ----
 
+    /** What he has learned from each enemy lately. Hitting the same tough one for ever teaches nothing new. */
+    private final Map<UUID, Integer> learned = new LinkedHashMap<>() { @Override protected boolean removeEldestEntry(Map.Entry<UUID, Integer> e) { return size() > 64; } };
+    public void learnFrom(LivingEntity e, int amount) {
+        int most = Config.FROM_ONE.get();
+        if (most > 0) {
+            int had = learned.getOrDefault(e.getUUID(), 0);
+            amount = Math.min(amount, (int) (most * Morale.weight(e)) - had);
+            if (amount <= 0) return;
+            learned.put(e.getUUID(), had + amount);
+        }
+        gainExperience(amount);
+    }
     public void gainExperience(int amount) {
         var before = Rank.idFor(service);
         experience = Math.min(1_000_000, experience + amount); service = Math.min(1_000_000, service + amount);

@@ -5,10 +5,10 @@ Every soldier has morale from -100 to 100. Part of it he carries with him. It ch
 | Around him, within 16 blocks | |
 |---|---|
 | Each comrade | +3, at most +30 |
-| Each enemy | -5, big ones up to four times that, at most -60 |
+| Each enemy | -5, big ones up to four times that, at most -80 |
 | His owner or a commander | +10 |
 | A place in the ranks | +5 |
-| Below half health, below a quarter | -10, -25 |
+| Below half health, below a quarter | -10, -40 |
 
 | Event | |
 |---|---|
@@ -17,10 +17,10 @@ Every soldier has morale from -100 to 100. Part of it he carries with him. It ch
 | His owner dies nearby | -30 |
 | Rallied | +40, at most every 20 seconds |
 | A victory | +15 |
-| Food, for each point of hunger | +3, up to 30 above rest |
+| Food, for each point of hunger | +3 |
 | Rotten flesh and other bad food | -30 |
 
-Discipline makes everything bad smaller, see [ranks](CLASSES.md#ranks).
+Kills, food, rallies and victories lift him at most 25 above rest. Discipline makes every event that costs morale smaller, see [ranks](CLASSES.md#ranks). It does not make enemies fewer: an elite soldier alone against many stands while he is unhurt and runs when he is badly wounded.
 
 | Mood | Morale | What it does |
 |---|---|---|

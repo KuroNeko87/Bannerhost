@@ -13,7 +13,7 @@ public final class Config {
     public enum Immunity { FOLLOW_WEAPON_MOD, VANILLA, IGNORE }
 
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, HORN_AUDIBLE, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE, COVER, VICTORY;
+    public static final ModConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, HORN_AUDIBLE, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE, COVER, VICTORY, FROM_ONE;
     public static final ModConfigSpec.EnumValue<Immunity> IMMUNITY;
     public static final ModConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF, FROM_BEHIND;
     public static final ModConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS, TRAVEL, BOUNTY_CREDIT, MORALE, ROUT;
@@ -48,6 +48,7 @@ public final class Config {
         b.pop().comment("How brave soldiers are. The weights are data: data/bannerhost/morale/default.json. Ranks are in data/bannerhost/military_rank.").push("morale");
         MORALE = b.comment("Soldiers have morale. Without it they fight to the end, neither better nor worse for what happens around them.").define("enabled", true);
         ROUT = b.comment("Soldiers whose morale breaks run from the fight until they are rallied or safe.").define("soldiers_flee", true);
+        FROM_ONE = b.comment("The most experience one soldier can gain from one enemy of ordinary health. Enemies with more health give up to four times that. 0 means no limit.").defineInRange("experience_from_one_enemy", 20, 0, 1000000);
         VICTORY = b.comment("The horn announces a victory when a player's soldiers have killed at least this many enemies in one fight and lost fewer than half as many. 0 switches it off.").defineInRange("victory_kills", 8, 0, 10000);
         b.pop().comment("Whether monsters attack soldiers that did nothing to them.").push("monsters");
         MONSTERS = b.comment("Monsters that hunt players also hunt soldiers, after everything else they hunt.").define("attack_soldiers", true);

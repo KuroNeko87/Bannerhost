@@ -63,7 +63,7 @@ public final class AllegianceEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDamage(LivingDamageEvent.Post e) {
         if (e.getNewDamage() > 0 && !e.getSource().is(MeleeAction.THROUGH_ARMOR) && Allegiance.principal(e.getSource().getEntity()) instanceof Soldier s && Allegiance.stance(s, e.getEntity()) == Stance.ENEMY)
-            s.gainExperience(Math.max(0, ClassRegistry.get(s.activeClass()).experiencePerHit() + s.morale.learning()));
+            s.learnFrom(e.getEntity(), Math.max(0, ClassRegistry.get(s.activeClass()).experiencePerHit() + s.morale.learning()));
     }
 
     /** The owner of the soldier that made this kill, when online. */

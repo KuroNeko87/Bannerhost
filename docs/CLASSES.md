@@ -37,13 +37,13 @@ Spear, pike and halberd of Bannerhost have Better Combat definitions (`weapon_at
 
 ## Ranks
 
-Whatever his class, a soldier earns ranks by service. Service is all the experience he has ever gained. Promotions spend experience, never service. Ranks cost nothing and cannot be lost. They stand before the class: Marksman, Veteran Marksman, Elite Marksman.
+Whatever his class, a soldier earns ranks by service. Service is all the experience he has ever gained. Promotions spend their price in experience, never service. What is left over stays. Ranks cost nothing and cannot be lost. One enemy of ordinary health gives a soldier at most 20 experience, a big one up to 80 (`morale.experience_from_one_enemy`). They stand before the class: Marksman, Veteran Marksman, Elite Marksman.
 
 | | Veteran | Elite |
 |---|---|---|
 | Service | 300 | 900 |
 | Morale at rest | +10 | +20 |
-| Losses of morale | A quarter smaller | 45% smaller |
+| Morale lost by events, such as the death of a comrade | A quarter smaller | 45% smaller |
 | Keeping formation | Returns to his place faster, and draws more courage from it | The same, twice as much |
 | Fighting | 5% quicker, shots 5% closer together | 10% |
 
@@ -91,5 +91,7 @@ A rank is a file `data/<namespace>/military_rank/<name>.json`. A soldier has the
 Its name is the translation `rank.<namespace>.<name>`, for example `"Veteran %s"`. A pack can add ranks, change the thresholds, or replace a file by one with a service nobody reaches.
 
 A recruit on a board can have served already: `"service": 300` in his `recruitment` file.
+
+If another mod or datapack breaks the tag `minecraft:swords` or `minecraft:axes`, every sword and axe still counts as one for these rules.
 
 Promotions are in `promotion`, equipment for sale in `loadout`, recruits in `recruitment` and `recruitment_pool`. See [RECRUITMENT.md](RECRUITMENT.md). The soldier's screen shows six offers at a time and scrolls.

@@ -193,7 +193,7 @@ public final class HostStore {
         Bannerhost.LOG.info("Repairing {} of {} after a crash, paid: {}", t.kind, s.getName().getString(), t.paid);
         if (t.kind == Transaction.Kind.PROMOTE) {
             s.setIntendedClass(ResourceLocation.parse(t.detail.getString(t.paid ? "To" : "From")));
-            s.experience = t.paid ? 0 : t.detail.getInt("Experience");
+            s.experience = t.paid ? t.detail.getInt("Left") : t.detail.getInt("Experience");
         } else for (var x : t.detail.getList("Items", Tag.TAG_COMPOUND)) {
             var item = net.minecraft.world.item.ItemStack.parseOptional(server.registryAccess(), (CompoundTag) x);
             if (t.paid) s.receive(item); else s.surrender(item);

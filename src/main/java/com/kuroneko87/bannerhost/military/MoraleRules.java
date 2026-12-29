@@ -22,7 +22,7 @@ public record MoraleRules(int schema, Around around, Events events, Limits limit
 
     /** @param enemy for one of ordinary health. Bigger ones count up to four times. */
     public record Around(float range, float ally, float allyMost, float enemy, float enemyMost, float leader, float formation, float wounded, float badlyWounded) {
-        static final Around PLAIN = new Around(16, 3, 30, -5, -60, 10, 5, -10, -25);
+        static final Around PLAIN = new Around(16, 3, 30, -5, -80, 10, 5, -10, -40);
         static final Codec<Around> CODEC = RecordCodecBuilder.create(i -> i.group(
                 StrictField.of(Codec.floatRange(1, 32), "range", PLAIN.range).forGetter(Around::range),
                 StrictField.of(any(), "ally", PLAIN.ally).forGetter(Around::ally), StrictField.of(any(), "ally_most", PLAIN.allyMost).forGetter(Around::allyMost),
@@ -39,13 +39,15 @@ public record MoraleRules(int schema, Around around, Events events, Limits limit
                 StrictField.of(any(), "rally", PLAIN.rally).forGetter(Events::rally), StrictField.of(any(), "victory", PLAIN.victory).forGetter(Events::victory),
                 StrictField.of(any(), "food", PLAIN.food).forGetter(Events::food), StrictField.of(any(), "bad_food", PLAIN.badFood).forGetter(Events::badFood)).apply(i, Events::new));
     }
-    /** @param drift seconds in which what he carries moves one point back to rest. 0 means never */
-    public record Limits(float eager, float shaken, float breaks, float recovers, float drift) {
-        static final Limits PLAIN = new Limits(50, -30, -60, -25, 5);
+    /** @param drift seconds in which what he carries moves one point back to rest. 0 means never
+     * @param lift how far kills, meals, rallies and victories can raise him above rest */
+    public record Limits(float eager, float shaken, float breaks, float recovers, float drift, float lift) {
+        static final Limits PLAIN = new Limits(50, -30, -60, -25, 5, 25);
         static final Codec<Limits> CODEC = RecordCodecBuilder.create(i -> i.group(
                 StrictField.of(any(), "eager", PLAIN.eager).forGetter(Limits::eager), StrictField.of(any(), "shaken", PLAIN.shaken).forGetter(Limits::shaken),
                 StrictField.of(any(), "breaks", PLAIN.breaks).forGetter(Limits::breaks), StrictField.of(any(), "recovers", PLAIN.recovers).forGetter(Limits::recovers),
-                StrictField.of(Codec.floatRange(0, 100000), "seconds_per_point", PLAIN.drift).forGetter(Limits::drift)).apply(i, Limits::new));
+                StrictField.of(Codec.floatRange(0, 100000), "seconds_per_point", PLAIN.drift).forGetter(Limits::drift),
+                StrictField.of(Codec.floatRange(0, 200), "most_above_rest", PLAIN.lift).forGetter(Limits::lift)).apply(i, Limits::new));
     }
     /** Gained when eager and lost when shaken. Speed is a share. */
     public record Effects(float damage, float armor, float speed, int experience) {

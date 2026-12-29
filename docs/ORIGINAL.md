@@ -9,7 +9,7 @@
 | Six classes in two steps | Kept and extended | Same names and branches, plus Recruit, Hunter, Halberdier and the archers |
 | Costs of 2, 3 and 4 gold nuggets | Kept | The first step now leads from Recruit |
 | 100 experience for a promotion, 5 for each hit of militia, 3 for others | Kept | The step from Recruit needs 40 |
-| Promotion replaces the soldier, experience is lost | Changed | He stays the same person, and his service is never lost |
+| Promotion replaces the soldier, experience is lost | Changed | He stays the same person, pays only the price in experience, and his service is never lost |
 | Attack 4 to 9, armour 2 to 15 by class | Changed | Real equipment gives these numbers. Classes add health and abilities |
 | Knight and Pikeman take 25% less damage from projectiles | Kept | |
 | Sellsword: two weapons, a leap, 2 damage through armour | Kept | The leap reaches a little further and rests 4 seconds |

@@ -5,11 +5,11 @@
     "ally": 3,
     "ally_most": 30,
     "enemy": -5,
-    "enemy_most": -60,
+    "enemy_most": -80,
     "leader": 10,
     "formation": 5,
     "below_half_health": -10,
-    "below_quarter_health": -25
+    "below_quarter_health": -40
   },
   "events": {
     "kill": 10,
@@ -26,7 +26,8 @@
     "shaken": -30,
     "breaks": -60,
     "recovers": -25,
-    "seconds_per_point": 5
+    "seconds_per_point": 5,
+    "most_above_rest": 25
   },
   "effects": {
     "damage": 1,

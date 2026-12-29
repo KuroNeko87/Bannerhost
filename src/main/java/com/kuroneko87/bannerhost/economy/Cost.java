@@ -96,9 +96,21 @@ public interface Cost {
         private ItemMatch() {}
         public static boolean test(String what, ItemStack s) {
             if (s.isEmpty()) return false;
-            if (what.startsWith("#")) { var id = ResourceLocation.tryParse(what.substring(1)); return id != null && s.is(TagKey.create(Registries.ITEM, id)); }
+            if (what.startsWith("#")) { var id = ResourceLocation.tryParse(what.substring(1)); if (id == null) return false; var tag = TagKey.create(Registries.ITEM, id); return s.is(tag) || kind(tag, s); }
             var key = BuiltInRegistries.ITEM.getKey(s.getItem());
             return key != null && key.toString().equals(what);
+        }
+        /**
+         * One wrong entry from any mod or datapack makes Minecraft drop a whole tag, and nothing in the game is a sword
+         * any more. If not even the plainest one is, the kind of item decides.
+         */
+        private static boolean kind(TagKey<Item> tag, ItemStack s) {
+            var i = s.getItem();
+            return switch (tag.location().toString()) {
+                case "minecraft:swords" -> i instanceof net.minecraft.world.item.SwordItem && !new ItemStack(net.minecraft.world.item.Items.IRON_SWORD).is(tag);
+                case "minecraft:axes" -> i instanceof net.minecraft.world.item.AxeItem && !new ItemStack(net.minecraft.world.item.Items.IRON_AXE).is(tag);
+                default -> false;
+            };
         }
         public static Component name(String what) {
             var id = ResourceLocation.tryParse(what.startsWith("#") ? what.substring(1) : what);

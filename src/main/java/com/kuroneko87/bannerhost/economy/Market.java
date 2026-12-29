@@ -144,9 +144,9 @@ public final class Market {
             var x = JsonRegistry.PROMOTIONS.values().get(id);
             return buy(p, x.costs(), tx -> {
                 var d = new CompoundTag();
-                d.putString("From", s.intendedClass().toString()); d.putString("To", x.to().toString()); d.putInt("Experience", s.experience);
+                d.putString("From", s.intendedClass().toString()); d.putString("To", x.to().toString()); d.putInt("Experience", s.experience); d.putInt("Left", Math.max(0, s.experience - x.experience()));
                 s.setIntendedClass(x.to());
-                s.experience = 0;
+                s.experience = d.getInt("Left");
                 s.stowForbiddenGear();
                 s.purchases.add(tx);
                 return new Transaction(tx, p.getUUID(), s.soldierId, Transaction.Kind.PROMOTE, d, dimension(s), s.blockPosition());

@@ -2,6 +2,13 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-29, after the first play of 0.6
+
+- In a pack where one datapack entry named an item of a disabled mod, Minecraft dropped the tag `minecraft:swords`, and men at arms could hold no sword. Rules for swords and axes now fall back to the kind of item.
+- A soldier with empty hands takes a weapon from his pack when he has an enemy. This also replaces a weapon that broke.
+- Rank no longer reduces the fear of numbers and wounds, only of events. Before, an elite soldier could not break whatever happened.
+- Experience from a single enemy is limited, and a promotion takes only its price.
+
 ## 2026-12-29, class tree, ranks and morale
 
 - Approved: a branching tree from the Recruit, ranks apart from classes, both before morale in 0.6. Inspired by troop trees of *Mount & Blade: Warband*, not copied from one.
