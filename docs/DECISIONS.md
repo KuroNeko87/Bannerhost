@@ -2,6 +2,13 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-30, equipment for sale is optional
+
+- Approved: one setting takes equipment off sale and lets everybody arrive with stone and leather. In a pack built around forging, an army must not be a shortcut to iron.
+- It covers both ways at once. Without the second, hiring and dismissing a veteran would still be a way to buy a breastplate.
+- On by default, because the mod alone must offer a complete progression.
+- A stone spear was added. Spearmen would otherwise have had nothing simple to hold without another mod.
+
 ## 2026-12-30, integrations
 
 - Seven classes, not one for each school. A mage casts what his staff is good at, so changing the staff changes the mage, as with any other weapon.

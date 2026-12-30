@@ -17,5 +17,10 @@
     "minecraft:iron_helmet",
     "minecraft:iron_chestplate"
   ],
-  "service": 300
+  "service": 300,
+  "basic_equipment": [
+    "bannerhost:stone_spear",
+    "minecraft:leather_helmet",
+    "minecraft:leather_chestplate"
+  ]
 }

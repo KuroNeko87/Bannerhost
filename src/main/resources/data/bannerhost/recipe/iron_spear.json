@@ -16,5 +16,14 @@
   "result": {
     "id": "bannerhost:iron_spear",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "overgeared"
+      }
+    }
+  ]
 }

@@ -60,6 +60,8 @@ public final class Bannerhost {
     /** Standalone long weapons, so Spearman, Pikeman and Halberdier need no other mod. */
     public static final DeferredHolder<Item, Item> IRON_SPEAR = ITEMS.register("iron_spear",
             () -> new PolearmItem(Tiers.IRON, 3, -2.8F, 1.0, new Item.Properties()));
+    public static final DeferredHolder<Item, Item> STONE_SPEAR = ITEMS.register("stone_spear",
+            () -> new PolearmItem(Tiers.STONE, 3, -2.8F, 1.0, new Item.Properties()));
     public static final DeferredHolder<Item, Item> IRON_PIKE = ITEMS.register("iron_pike",
             () -> new PolearmItem(Tiers.IRON, 4, -3.1F, 2.0, new Item.Properties()));
     /** Shorter than a pike and harder. */

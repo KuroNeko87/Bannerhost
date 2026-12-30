@@ -55,6 +55,17 @@ final class IntegrationTests {
 
         t.check("and recruits stay the most frequent there", () -> hallShare() > 0.5, IntegrationTests::hallShare);
 
+        t.section("without equipment for sale").run(() -> { at = nextSite(); leave(p); p = enter("Smith", 1); tweak(Config.SELL_EQUIPMENT, false); s = PhaseOneTests.mine(0, 2, Order.FREE); s.setIntendedClass(Bannerhost.id("man_at_arms")); s.experience = 200; p.getInventory().add(new ItemStack(Items.GOLD_BLOCK, 9)); p.getInventory().add(new ItemStack(Items.IRON_INGOT, 64)); })
+         .check("a soldier offers promotions and nothing else", () -> { var o = Market.offers(p, s); return o.size() >= 2 && o.stream().allMatch(x -> x.kind() == Market.Kind.PROMOTE); }, () -> Market.offers(p, s).stream().map(o -> o.id().getPath()).toList())
+         .check("and asking anyway does not help", () -> Market.accept(p, s, Market.Kind.LOADOUT, Bannerhost.id("iron_armor")) != null && p.getInventory().countItem(Items.IRON_INGOT) == 64, () -> "")
+         .check("nobody brings metal", () -> metal().isEmpty(), IntegrationTests::metal).check("everybody can use what he brings", () -> wrongItems().isEmpty(), IntegrationTests::wrongItems)
+         .run(() -> { board = board(p, at, null); men.clear(); for (var x : List.of("recruit_with_spear", "recruit_with_sword")) { var id = want(board, x); t.report(Market.recruit(p, board, id) == null, x + " hired", ""); } }).pause(5)
+         .check("they come with stone in their hands", () -> { var l = army(p).stream().filter(x -> x != s).map(x -> BuiltInRegistries.ITEM.getKey(x.getMainHandItem().getItem()).toString()).sorted().toList(); return l.equals(List.of("bannerhost:stone_spear", "minecraft:stone_sword")); }, () -> army(p).stream().map(x -> x.getMainHandItem()).toList())
+         .run(() -> { tweak(Config.SELL_EQUIPMENT, true); }).check("switched on again all is as before", () -> Market.offers(p, s).stream().anyMatch(o -> o.kind() == Market.Kind.LOADOUT) && JsonRegistry.RECRUITMENTS.values().get(Bannerhost.id("recruit_with_sword")).stacks().get(0).is(Items.IRON_SWORD), () -> "").run(() -> army(p).forEach(Entity::discard));
+        t.section("recipes").check("polearms are made of ingots, or of forged heads with Overgeared", () -> { for (var n : List.of("iron_spear", "iron_pike", "iron_halberd")) { var a = server.getRecipeManager().byKey(Bannerhost.id(n)); var b = server.getRecipeManager().byKey(Bannerhost.id("overgeared/" + n)); if (a.isPresent() == mod("overgeared") || b.isPresent() != mod("overgeared")) return false; } return server.getRecipeManager().byKey(Bannerhost.id("stone_spear")).isPresent(); }, () -> server.getRecipeManager().getRecipes().stream().map(r -> r.id()).filter(r -> r.getNamespace().equals("bannerhost")).toList());
+
+        if (mod("overgeared")) t.check("the forged heads make them in a grid", () -> crafted("spear").equals("iron_spear") && crafted("pike").equals("iron_pike") && crafted("halberd").equals("iron_halberd"), () -> crafted("spear") + " " + crafted("pike") + " " + crafted("halberd"));
+
         t.section("two hands").run(() -> { at = nextSite(); s = soldier(at, 0, 0, "t:red", "bannerhost:halberdier", "bannerhost:iron_halberd", "minecraft:shield"); hold(s); m = dummy(at, 0, 5); m.setNoAi(true); }).pause(15)
          .check("a halberd is two-handed, with or without Better Combat", () -> WeaponProfiles.of(s.getMainHandItem(), s).twoHanded(), () -> WeaponProfiles.of(s.getMainHandItem(), s).source())
          .check("so the shield stays down", () -> !s.isUsingItem(), () -> s.isUsingItem()).run(() -> { s.setItemSlot(EquipmentSlot.MAINHAND, item("minecraft:iron_sword")); }).until(60, () -> s.isUsingItem()).check("with a sword he raises it", () -> s.isUsingItem(), () -> s.controller.current()).run(() -> { s.discard(); m.discard(); });
@@ -87,15 +98,22 @@ final class IntegrationTests {
         t.run(() -> leave(p));
     }
 
+    static String crafted(String what) {
+        var l = new ArrayList<ItemStack>(); l.add(item("overgeared:iron_spear_head")); if (what.equals("halberd")) l.add(item("overgeared:iron_axe_head")); for (int i = 0; i < (what.equals("pike") ? 3 : 2); i++) l.add(new ItemStack(Items.STICK)); while (l.size() < 9) l.add(ItemStack.EMPTY);
+        var in = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, l);
+        return server.getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING).stream().filter(r -> r.value().matches(in, level)).map(r -> BuiltInRegistries.ITEM.getKey(r.value().assemble(in, level.registryAccess()).getItem()).getPath()).toList().toString().replaceAll("[\\[\\]]", "");
+    }
     static double hallShare() { double green = 0, all = 0; for (var e : RecruitmentPool.get(Bannerhost.id("muster_hall")).open()) { all += e.weight(); if (JsonRegistry.RECRUITMENTS.values().get(e.recruitment()).type().getPath().equals("recruit")) green += e.weight(); } return green / all; }
     static List<String> wrongItems() {
         var out = new ArrayList<String>();
         JsonRegistry.LOADOUTS.values().forEach((id, x) -> x.items().forEach(i -> { if (mod(i.getNamespace()) && !BuiltInRegistries.ITEM.containsKey(i)) out.add(id + " " + i); }));
-        JsonRegistry.RECRUITMENTS.values().forEach((id, x) -> x.equipment().forEach(i -> { if (mod(i.getNamespace()) && !BuiltInRegistries.ITEM.containsKey(i)) out.add(id + " " + i); }));
+        JsonRegistry.RECRUITMENTS.values().forEach((id, x) -> x.brings().forEach(i -> { if (mod(i.getNamespace()) && !BuiltInRegistries.ITEM.containsKey(i)) out.add(id + " " + i); }));
         // And whoever is offered it must be able to use it.
         JsonRegistry.LOADOUTS.values().forEach((id, x) -> { if (x.available()) for (var c : x.classes()) for (var i : x.stacks()) if (Wielding.isWeapon(i) && !ClassRegistry.get(c).allows(EquipmentSlot.MAINHAND, i)) out.add(c + " may not hold " + i); });
+        JsonRegistry.RECRUITMENTS.values().forEach((id, x) -> { if (x.available()) { boolean armed = false; for (var i : x.stacks()) { if (Wielding.isWeapon(i) || BowAction.shoots(i)) { armed = true; if (!ClassRegistry.get(x.type()).allows(EquipmentSlot.MAINHAND, i)) out.add(id + " may not hold " + i); } } if (!armed && !x.brings().isEmpty()) out.add(id + " has no weapon"); } });
         return out;
     }
+    static List<String> metal() { var out = new ArrayList<String>(); JsonRegistry.RECRUITMENTS.values().forEach((id, x) -> x.brings().forEach(i -> { if (id.getNamespace().equals("bannerhost") && i.getPath().matches(".*(iron|steel|gold|diamond|netherite|chain|norman|composite).*")) out.add(id + " " + i); })); return out; }
     static List<String> disagree() {
         if (!CompatManager.has("weapon_profiles")) return List.of();
         var out = new ArrayList<String>(); var who = soldier(at, 9, 9, "t:red", "bannerhost:militia", null, null);

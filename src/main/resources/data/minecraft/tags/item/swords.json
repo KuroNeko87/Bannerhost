@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "bannerhost:stone_spear",
     "bannerhost:iron_spear",
     "bannerhost:iron_pike",
     "bannerhost:iron_halberd"

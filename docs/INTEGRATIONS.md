@@ -12,6 +12,7 @@ Bannerhost is complete without any of these. Each one is used when it is install
 | Numismatic Overhaul | Prices can be paid from the purse | 2.0.1 |
 | Epic Knights | Six sets of equipment, and men at arms who come with it | 10.17 |
 | Spartan Weaponry Unofficial | Six weapons for sale | 1.2.4 |
+| Overgeared | Forged heads for Bannerhost's own polearms | 1.7.6 |
 | Better Combat | Reach, swings and animations of all weapons | 2.4.0 |
 
 Spell Engine, Better Combat, Curios and Numismatic Overhaul are used through their code, so only the versions in this list are switched on. With another version Bannerhost runs without them and says so in the log. `-Dbannerhost.allowUntested=true` skips that check at your own risk.
@@ -77,6 +78,21 @@ With Curios the soldier's screen has a further row. What fits, what it does and 
 A price in gold can also be paid in the coins of Numismatic Overhaul: 50 bronze for each gold nugget. The purse is used first, then coins in the inventory with change, then gold. `numismatic_bronze_per_nugget` changes the rate, 0 switches it off.
 
 A price can also be in this money alone: `{ "type": "numismatic", "bronze": 250 }`. Without the mod nobody can pay that.
+
+## Packs balanced around forging
+
+Buying armour for ingots and gold bypasses mods like Overgeared. `sell_equipment = false` in `serverconfig/bannerhost-server.toml` switches it off:
+
+- The soldier's screen offers promotions only.
+- Whoever is hired brings stone weapons and leather at best. Mages and priests bring a simple wand, archers a plain bow.
+- Prices stay the same. What a trained man costs is his training.
+- Soldiers who already have iron keep it.
+
+Players then make the equipment themselves and put it on their soldiers. A pack ships the setting in `defaultconfigs/bannerhost-server.toml`.
+
+What a recruit brings in that case is `basic_equipment` in his `recruitment` file. A file without it means the same either way.
+
+With Overgeared installed, whatever the setting, the iron spear, pike and halberd of Bannerhost need forged heads: a spear head and two sticks, a spear head and three sticks, or a spear head, an axe head and two sticks.
 
 ## Two-handed weapons
 

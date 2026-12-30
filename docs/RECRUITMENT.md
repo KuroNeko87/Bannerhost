@@ -41,7 +41,7 @@ A pool. `places` and `minutes_per_recruit` are optional:
 }
 ```
 
-Entries whose class or equipment needs an absent mod are skipped. A price can also be made of `items`, `levels` or, with Numismatic Overhaul, `numismatic`. A complete working datapack is in [examples](examples/README.md).
+Entries whose class or equipment needs an absent mod are skipped. A price can also be made of `items`, `levels` or, with Numismatic Overhaul, `numismatic`. With `sell_equipment = false` recruits bring `basic_equipment` instead of `equipment`, see [INTEGRATIONS.md](INTEGRATIONS.md#packs-balanced-around-forging). A complete working datapack is in [examples](examples/README.md).
 
 Boards mostly offer recruits. A muster hall sometimes has trained soldiers, and rarely a veteran at a high price.
 

@@ -132,6 +132,8 @@ Version 0.8.0, with the integrations of [INTEGRATIONS.md](INTEGRATIONS.md):
 | Example datapack | 8 of 8 alone, 10 of 10 with the RPG Series |
 | Real client with the RPG Series, Curios and Numismatic Overhaul | 31 of 31. Robes, casting poses and the trinket row inspected |
 
+Version 0.8.1, with the setting `sell_equipment`, a stone spear and forged heads from Overgeared: the integration tests alone 25 of 25, beside the pack jars 87 of 87. Nothing else was touched.
+
 ## Open
 
 - The way round an enemy is a straight line to a point beside him. In narrow country a wing may not get there and attacks after 20 seconds from where it is.

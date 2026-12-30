@@ -17,5 +17,11 @@
     "paladins:iron_kite_shield",
     "minecraft:iron_chestplate",
     "minecraft:iron_leggings"
+  ],
+  "basic_equipment": [
+    "minecraft:stone_sword",
+    "minecraft:shield",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_leggings"
   ]
 }

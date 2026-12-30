@@ -15,5 +15,9 @@
   "equipment": [
     "minecraft:iron_sword",
     "minecraft:shield"
+  ],
+  "basic_equipment": [
+    "minecraft:stone_sword",
+    "minecraft:shield"
   ]
 }

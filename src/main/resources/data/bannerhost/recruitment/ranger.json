@@ -16,5 +16,10 @@
     "archers:composite_longbow",
     "archers:archer_armor_head",
     "archers:archer_armor_chest"
+  ],
+  "basic_equipment": [
+    "minecraft:bow",
+    "minecraft:leather_helmet",
+    "minecraft:leather_chestplate"
   ]
 }

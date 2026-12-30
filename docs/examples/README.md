@@ -28,6 +28,7 @@ These are settings of the world, in `serverconfig/bannerhost-server.toml`. A pac
 	horn_range = 24
 	patrol_rest_seconds = 15
 	numismatic_bronze_per_nugget = 80
+	sell_equipment = false
 ```
 
 How far a class shoots, how straight and how fast is in its `ranged` block, see [CLASSES.md](../CLASSES.md). Courage is in `data/bannerhost/morale/default.json`, see [MORALE.md](../MORALE.md).

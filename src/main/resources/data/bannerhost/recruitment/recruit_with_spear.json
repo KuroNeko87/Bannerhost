@@ -14,5 +14,8 @@
   ],
   "equipment": [
     "bannerhost:iron_spear"
+  ],
+  "basic_equipment": [
+    "bannerhost:stone_spear"
   ]
 }

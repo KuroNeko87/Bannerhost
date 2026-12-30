@@ -17,5 +17,11 @@
     "magistuarmory:iron_heatershield",
     "magistuarmory:norman_helmet",
     "magistuarmory:gambeson_chestplate"
+  ],
+  "basic_equipment": [
+    "magistuarmory:stone_shortsword",
+    "magistuarmory:wood_heatershield",
+    "minecraft:leather_helmet",
+    "magistuarmory:gambeson_chestplate"
   ]
 }

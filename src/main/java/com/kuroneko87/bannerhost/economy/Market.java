@@ -114,7 +114,7 @@ public final class Market {
                     : s.experience < x.experience() ? Component.translatable("bannerhost.refused.experience", s.experience, x.experience()) : afford(p, x.costs());
             out.add(new Offer(Kind.PROMOTE, id, SoldierClass.name(x.to()), price(x.costs()), why));
         });
-        JsonRegistry.LOADOUTS.values().forEach((id, x) -> {
+        if (Config.SELL_EQUIPMENT.get()) JsonRegistry.LOADOUTS.values().forEach((id, x) -> {
             if (!x.classes().contains(s.intendedClass()) || !x.available()) return;
             out.add(new Offer(Kind.LOADOUT, id, Component.translatableWithFallback("loadout." + id.getNamespace() + "." + id.getPath(), id.getPath().replace('_', ' ')), price(x.costs()), afford(p, x.costs())));
         });

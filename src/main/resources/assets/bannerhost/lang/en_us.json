@@ -321,5 +321,6 @@
   "bannerhost.cost.or": "%s, or %s",
   "bannerhost.money.gold": "%s gold",
   "bannerhost.money.silver": "%s silver",
-  "bannerhost.money.bronze": "%s bronze"
+  "bannerhost.money.bronze": "%s bronze",
+  "item.bannerhost.stone_spear": "Stone Spear"
 }

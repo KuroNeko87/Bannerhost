@@ -18,5 +18,12 @@
     "paladins:priest_robe_chest",
     "paladins:priest_robe_legs",
     "paladins:priest_robe_feet"
+  ],
+  "basic_equipment": [
+    "paladins:acolyte_wand",
+    "paladins:priest_robe_head",
+    "paladins:priest_robe_chest",
+    "paladins:priest_robe_legs",
+    "paladins:priest_robe_feet"
   ]
 }
