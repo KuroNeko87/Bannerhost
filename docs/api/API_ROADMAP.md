@@ -1,17 +1,18 @@
 # Milestones of the API
 
-Each ends with: the complete suite of Bannerhost still passing, the tests of the milestone in [API_TEST_MATRIX.md](API_TEST_MATRIX.md), documents brought up to date, a tag on the branch. No milestone changes what soldiers do.
+Each ends with: the complete suite of Bannerhost still passing, the tests of the milestone in [API_TEST_MATRIX.md](API_TEST_MATRIX.md), documents brought up to date, a tag on the branch. No milestone changes what soldiers do. None adds features to 1.0, which goes on by itself on the branch `1.21.1`.
 
 ## API-0 Audit and architecture
 
-State: done on 2026-12-30, **waiting for approval**.
+State: second version of 2026-12-30 after the maintainer's direction, **waiting for approval**.
 
 | Criterion | Shown by |
 |---|---|
 | Every use of `Soldier` is listed and classified | [DEPENDENCY_MATRIX.csv](DEPENDENCY_MATRIX.csv) |
 | Proposed contracts compile, and a consumer can be written with them alone | [contracts](contracts) |
 | Baseline with 50, 100, 200 and 500 | [audits](audits) |
-| The identity of a person survives packing and revival, copies are found out | Prototype with a foreign entity |
+| Life, ownership, identity and whose word counts are tried out | Prototype with an example mod |
+| Reviewed against the contract of Ancient Warfare 2 | [ANCIENT_WARFARE_INTEGRATION.md](ANCIENT_WARFARE_INTEGRATION.md) |
 
 ## API-1 Foundation
 
@@ -28,7 +29,7 @@ State: done on 2026-12-30, **waiting for approval**.
 | Criterion | Shown by |
 |---|---|
 | Take in and discharge by hand, automatically and temporarily | Tests |
-| Everything in [UNIT_IDENTITY.md](UNIT_IDENTITY.md): each state and each way between them, copies, new owners, mod missing and back | The 59 tests of the prototype, moved over to the real roster, with server restarts |
+| [Life of an assignment](ARCHITECTURE.md#life-of-an-assignment), line by line: absent and back, copies, new owners, mod missing and back, faulty adapter | The tests of the prototype, moved over to the real roster, with server restarts |
 | Mixed squads. Old worlds load | Tests |
 | Server killed at any moment: no unit twice, none forgotten that its mod still has | Crash tests |
 
@@ -37,7 +38,8 @@ State: done on 2026-12-30, **waiting for approval**.
 | Criterion | Shown by |
 |---|---|
 | Each command of the horn with soldiers and foreign units in one squad | Tests |
-| Rejected, suspended and failed orders are shown with their reason. The number of those who obey is right | Tests |
+| [Whose word counts](ARCHITECTURE.md#whose-word-counts), line by line. Command taken back is not asked for again by duties, waking up or restarts | Tests with an example mod that has a command item of its own |
+| Rejected, suspended, revoked and failed orders are shown with their reason. The number of those who obey is right | Tests |
 | After every kind of letting go the unit lives its own life again | Tests, for the walker and for a mod with goals of its own |
 | All five formations with units of different size | Tests, pictures |
 
@@ -47,7 +49,7 @@ State: done on 2026-12-30, **waiting for approval**.
 |---|---|
 | Providers in any order give the same answer. A veto holds against orders and self-defence | Tests |
 | Melee, arrows, areas, spells, healing and summons of soldiers respect it | Tests |
-| Orders by strangers, forged messages, rights taken back | Tests with two real games |
+| Orders by strangers, forged messages, rights taken back. Lent squad without the mod's consent, and the other way round | Tests with two real games |
 | `/bannerhost why` | Test |
 
 ## API-5 Screens
@@ -72,6 +74,7 @@ State: done on 2026-12-30, **waiting for approval**.
 |---|---|
 | Example mod with five cases: simple guard, own fighting, summoned creature, morale, adapter for another mod | Build and tests |
 | Stand-in for Ancient Warfare with hunger, baton, teams, town hall and revival | Tests |
+| The bridge to Ancient Warfare, as a mod of its own: roster and absence with `HiredPeople` as it is, orders if it offers a seat for them by then | Tests with both mods |
 | Developer test: an adapter written from the published documents alone, by somebody who does not look at Bannerhost's source | Report |
 | Modpack test: the same with settings and datapacks | Report |
 

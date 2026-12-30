@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.api.unit;
 
-/** Why Bannerhost lets go of a unit. */
+/** Why Bannerhost gives command back. */
 public enum Release {
-    /** It has no order any more but stays in the roster. */
+    /** The order ended without another. Still in the squad. */
     NO_ORDER,
-    /** Its owner took it off the roster. */
+    /** Taken off the roster by the owner. */
     DISCHARGED,
-    /** It belongs to somebody else now. */
+    /** Belongs to somebody else now. */
     NEW_OWNER,
-    /** The settings no longer allow it, or the server is stopping. */
+    /** Another body of the same person counts. */
+    NOT_THE_ONE,
+    /** Switched off, or the server is stopping. */
     SHUT_DOWN
 }

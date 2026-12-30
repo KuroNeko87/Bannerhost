@@ -12,8 +12,8 @@ Steps 1 to 3 can be undone by reverting them. They change no saved data and no m
 ## Saved worlds
 
 - Foreign units get a list of their own, `Units`, in `bannerhost.dat`. Soldiers' entries are not touched, so `Soldier.FORMAT` stays 3.
-- An entry keeps: unit UUID, adapter id, last entity UUID, incarnation, entity type, owner, name, squad, order, place, state, health, how often packed and revived.
-- It is written at once when somebody is suspended or comes back, like purchases and journeys today.
+- An entry keeps: person, adapter id, owner at the time, squad, last order that lasts, whether command was taken back. For display only: entity type, name, last place, health, state.
+- It is saved with the world, like orders of soldiers. After a crash it may be a step behind. All combinations were tried, see [UNIT_IDENTITY.md](UNIT_IDENTITY.md#crashes).
 - An entry whose adapter is missing is written back as it was read.
 - A world opened with an older Bannerhost loses the squad membership of foreign units, since old versions drop lists they do not know. The units themselves belong to their mod and are safe. Soldiers lose nothing.
 - The version number of the file will be read from API-2 on. A file from a newer version is copied to a backup before it is changed.

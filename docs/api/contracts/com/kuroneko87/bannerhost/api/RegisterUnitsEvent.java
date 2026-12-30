@@ -4,7 +4,7 @@ package com.kuroneko87.bannerhost.api;
 import com.kuroneko87.bannerhost.api.diplomacy.AllegianceProvider;
 import com.kuroneko87.bannerhost.api.formation.FormationMember;
 import com.kuroneko87.bannerhost.api.unit.Combatant;
-import com.kuroneko87.bannerhost.api.unit.PersistentIdentity;
+import com.kuroneko87.bannerhost.api.unit.PersonSource;
 import com.kuroneko87.bannerhost.api.unit.UnitAdapter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -24,7 +24,7 @@ public abstract class RegisterUnitsEvent extends Event implements IModBusEvent {
 
     /** What a unit can do beyond taking orders. Leave out what it cannot. */
     public interface Registration<T extends LivingEntity> {
-        Registration<T> identity(PersistentIdentity<? super T> part);
+        Registration<T> person(PersonSource<T> part);
         Registration<T> formation(FormationMember<? super T> part);
         Registration<T> combat(Combatant<? super T> part);
     }

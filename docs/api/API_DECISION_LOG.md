@@ -4,7 +4,7 @@
 
 | | Decision | Instead of | Because |
 |---|---|---|---|
-| D1 | Adapters registered from outside are the normal way | Interfaces on the entity | Support stays optional, and a third mod can connect two others |
+| D1 | Adapters registered from outside are the normal way, for Ancient Warfare in a **bridge mod of its own** (wanted by the maintainer) | Interfaces on the entity, or an adapter inside one of the two mods | Neither depends on the other, and a third mod can connect two others |
 | D2 | A registration of our own with a permanent id | NeoForge's entity capabilities | Settings, saved worlds and messages need a name for each adapter, and it must be possible to switch one off. Capabilities have neither |
 | D3 | Three orders for a unit | One for each command of the player | It is what soldiers get today, and leaves mods less to write |
 | D4 | Kinds of orders are ids, and an adapter names those it knows | An enum | A new kind breaks nobody |
@@ -17,7 +17,14 @@
 | D11 | No formations of one's own, no logistics, no broad events at first | Everything in the brief at once | No consumer asks for them yet. Room is left for them |
 | D12 | Foreign units do not travel with their leader | Bannerhost moves them | Their mod knows what is lost on the way |
 | D13 | One UUID for the person, apart from the entity's. **Wanted by the maintainer** | Only the entity's id | Ancient Warfare makes new entities, and other data of the person can be kept under the same UUID |
-| D14 | A number that rises whenever a body is left, saved in the ticket | Only the UUID | A UUID alone cannot tell a used or copied contract from the real one |
-| D15 | A refused entity stays, without command | Removing the second one | It belongs to another mod |
-| D16 | A new owner starts with nothing, and so does the old one if he gets the soldier back. **Wanted by the maintainer**, the second half proposed | Remembering the squad for each owner | Nothing private can leak |
+| ~~D14~~ | ~~A number that rises whenever a body is left, saved in the ticket~~ Replaced by D18 | | |
+| D15 | A body that does not count stays, without command | Removing the second one | It belongs to another mod |
+| D16 | A new owner ends the assignment. He takes the soldier in himself, and so does the old one if he gets him back. **First half wanted by the maintainer** | Staying on the roster under the new owner | Nothing private can leak, and nobody gets an entry he did not ask for |
 | D17 | A body counts once it is in the world, not at the event before | `EntityJoinLevelEvent` | Minecraft may still turn it away. The prototype first did it wrong, a test found it |
+| D18 | The mod alone knows who somebody is, which body counts and what became of him. Bannerhost asks and writes nothing. **Wanted by the maintainer** | A ticket of Bannerhost's own in the other mod's data (first version) | One truth. Ancient Warfare has it already |
+| D19 | An assignment is paper, command is on loan | Membership gives command | A soldier can keep his place while his mod needs him |
+| D20 | The mod can take command back (`REVOKED`), and only a player's order asks for it again | The latest order of any kind counts | A patrol would take him from his other task at each corner |
+| D21 | Rights of both mods must agree, asked at each order | A lent squad is enough | **Wanted by the maintainer**: the mod's rights are respected |
+| D22 | Bannerhost asks once a second, `changed` is only a hint | Events from the mod | A forgotten event does no harm |
+| D23 | An adapter that fails three times is off until the next start | An error stops the server | Somebody else's mistake must not cost a world |
+| D24 | Goals only through the walker, and only by the mod that owns the mob | A bridge puts goals into foreign mobs | **Wanted by the maintainer**: no touching of foreign AI |

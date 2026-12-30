@@ -1,65 +1,57 @@
 # Ancient Warfare 2
 
-The first consumer the API is measured by. Read only: the port to 1.21.1 (branch `port/1.21.1`, revision 2c27dcb, 2026-12-30) and the original for Minecraft 1.12.2. Nothing was changed there, and Bannerhost gets no dependency on it.
+The first test of the API. Read only: branch `port/1.21.1`, revision 318e9b5, 2026-12-30. Nothing was changed there. **Nothing of this is built before the API itself is proven (API-7).**
 
-## Where the port stands
+## What it offers today
 
-On 1.21.1 player-owned soldiers exist: `HiredNpc` of the kind COMBAT, with contracts, orders, food, levels, town hall and priests. Work sites come next. By decision of its maintainer the port first reaches everything of 1.12.2, and Bannerhost stays out until then. Its backlog has the connection as X-01, waiting for this API.
+`HiredPeople` with its [contract](https://github.com/KuroNeko87/AncientWarfare2/blob/port/1.21.1/docs/hired-people.md) is the only class meant for others:
 
-So nothing here is urgent for the port. The one thing that was useful to it already, a UUID for the person, it has by now, see step 1.
+| The API needs | `HiredPeople` | |
+|---|---|---|
+| `personOf` | `personOf(Entity)` | Fits exactly |
+| `bodyOf` | `find(server, person)` | Fits exactly, also with two bodies |
+| `owner` | `ownerOf(Entity)` | Fits exactly |
+| `mayCommand` | `mayCommand(Entity, Player)` | Fits exactly. Teams included |
+| `whereabouts` | | Missing, optional. Without it the army screen says "not here" instead of "packed" or "waiting for a priest" |
+| `eligible` | | **Missing:** whether somebody is a soldier. The entity type tells the kind, but that is not a promise to others |
+| `orders`, `offer`, `check`, `release` | | **Missing:** a place for orders from outside |
 
-## Today, without the API
+Both contracts were written apart and agree on everything that matters: one UUID for life, a new entity UUID for each body, being the same person gives no right, rights are asked each time, nothing of the old owner stays, nobody is removed, no chunk is loaded.
 
-By reading the code, not tried: `HiredNpc` has an owner of Ancient Warfare's own kind, and Bannerhost does not know it. Somebody's soldiers from both mods are neutral to each other: they do not fight, but do not protect or heal each other either.
+Its backlog still lists a number `incarnation`, a call before `portrait()`, one before `mourn` and one in `forget()`. **None of these is needed any more.**
 
-## What the port does, and what follows
+## What would be missing: a seat for orders
 
-| Port | Consequence |
+One small public class, for example `HiredOrders`, as useful to any other mod as to Bannerhost:
+
+| | |
 |---|---|
-| Kinds: combat, worker, courier, trader, priest, bard. Soldier, archer, commander, medic and engineer are all COMBAT, told apart by the thing in their hand | `eligible` asks for COMBAT. Proposed: medics and engineers stay out |
-| `packUp()` writes `portrait()` into a contract and removes the entity. `hire()` makes a new one | Same person, new body: `suspend` before `portrait()` |
-| `dropAllDeathLoot` lets the town hall `mourn`, which stores a portrait. A priest hires a new entity from it, with half health and as his own owner's | The same. Without a town hall in reach he is dead for good |
-| `portrait()` is everything saved except a list of things that belong to the place. **Levels and experience are in it** | A saved UUID travels along by itself |
-| Whoever opens a contract becomes the owner. In creative mode it is not used up | A new owner starts with nothing. Copies are normal and must be found out |
-| `obey(MOVE)` ends on arrival. `Obey` has priority 1, before food (5), hunger (6) and fighting (8) | Not suited for an order that lasts: he would neither eat nor fight. Bannerhost's orders need a goal of their own |
-| `Access.mayCommand` and `relation(...)` know teams, and claims of other mods | `mayCommand` and `relationship` ask them |
-| `canAttack` protects friends, and players where the land forbids fights | An ATTACK on them is rejected, whatever Bannerhost thinks |
-| Another dimension: command and home are forgotten | Bannerhost does not send him there |
+| `isSoldier(entity)`, `canAttack(entity)` | From kind and trade |
+| `give(entity, order, …)` | Go and stay, follow, attack. Replaces the baton's order, following and written patrol for the time being. Answers: on it, own needs first, refused |
+| `ask(entity, order)` | The same, or: another task by now, target dead |
+| `place(entity, position)` | The place in the ranks |
+| `clear(entity)` | He goes on with his own life, written patrol included |
 
-## What the port needs
+The rules inside are Ancient Warfare's: food and hunger before the order, protected friends are never attacked, the baton empties the seat. Proposed: goal after fighting (priority 9), an order "at once" before it, not saved.
 
-**1. A UUID for the person. Done in the port since 2026-12-30** (9b3f35e), with the baton using it. What was asked for: A field `person` in `HiredNpc`:
+Until this exists, a bridge could show Ancient Warfare's soldiers in the roster, but not command them. It should not put goals into `HiredNpc` from outside.
 
-- Made when he has none on entering the world. That covers new hires and soldiers of older worlds.
-- Written in `addAdditionalSaveData`, read in `readAdditionalSaveData`. Contract and town hall get it through `portrait()`, next to levels and experience.
-- The entity keeps its own UUID, new for each body. [Why](UNIT_IDENTITY.md#which-uuid-should-a-mod-use).
-- **The baton gains at once:** its group (`BATON_GROUP`) remembers entity UUIDs and so forgets everybody who was packed or revived. With the person's UUID it can find them again, by a small index of those who are loaded, since Minecraft only looks up entity UUIDs.
-- A copied contract makes two with one UUID. Without Bannerhost the port has to accept that, or notice it itself when both are loaded.
+## The bridge
 
-**2. For Bannerhost, later:**
+A small mod of its own, `bannerhost_ancientwarfare`, needing both, with one adapter. Written against the public classes only. `contracts/examples/AwStyleAdapter.java` is that adapter, with today's `HiredPeople` and a drafted `HiredOrders`. It compiles and has not run.
 
-| | Where |
+What has run is the rest: an example mod with the same rules for persons, contracts, copies, owners, teams, hunger, baton and town hall, see [API_TEST_MATRIX.md](API_TEST_MATRIX.md).
+
+## What the finished integration should do
+
+| Wanted | By |
 |---|---|
-| `incarnation`, a number beside `person`. The two are the ticket | The same two methods |
-| `suspend(PACKED)` | `packUp()`, before `portrait()` |
-| `suspend(AWAITING_REVIVAL)` | `dropAllDeathLoot`, if there is a hall, before `hall.mourn` |
-| `lost` | `TownHallBlockEntity.forget()`, and in `mourn` for the oldest when the list is full |
-| A field for the order and the place in the ranks. Not saved | `HiredNpc` |
-| A goal that acts on it, at priority 9: after food, hunger and fighting, before the alarm. An order "at once" goes before fighting, at 1 | `HiredGoals` |
-| The baton clears that field, and `follow` too | `obey`, `follow` |
-| The adapter, loaded only when Bannerhost is there | A class of its own |
+| Assign soldiers to squads | API-2, works with `HiredPeople` as it is |
+| Show them in the roster | API-5, works with `HiredPeople` as it is |
+| Keep the assignment while they are away, and go on when they return | API-2, works with `HiredPeople` as it is |
+| Military orders | API-3 and the seat |
+| Formations and tactics | API-3 and the seat, for those who can |
 
-`contracts/examples/AwStyleAdapter.java` is such an adapter in 64 lines, with the entity reduced to the methods it needs. It compiles against the proposed API and has not run. What has run is the [identity](UNIT_IDENTITY.md), with an example entity that is packed, copied, sold, killed and revived by the same rules.
+Workers, couriers, traders, priests and bards are never taken in. Bannerhost does not send anybody to a work site and does not take anybody from one.
 
-## Who does what
-
-Recruiting, contracts, owner, inventory, equipment, food, levels, town hall, revival, factions, reputation, claims and civilians stay with Ancient Warfare. Bannerhost gives squads, formations, orders, patrols, garrisons, lent command and the army screen. Bannerhost's morale stays off.
-
-For Ancient Warfare to decide, each with a proposal:
-
-- Soldiers are taken in by hand, not automatically.
-- Its written patrol order pauses while Bannerhost commands.
-- A copied contract gives a new person, since it is made on purpose in creative mode.
-- A commanded soldier stays at his post during the town hall's alarm.
-
-Bannerhost is under GPL-3.0-only, the port under "GPL-3.0 or later". Their licenses do not stand in the way.
+Open, for Ancient Warfare to decide: whether medics and engineers march along (proposed: medics yes, without attack), and whether a commanded soldier stays at his post during the town hall's alarm (proposed: yes).

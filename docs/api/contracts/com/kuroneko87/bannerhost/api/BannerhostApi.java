@@ -3,9 +3,6 @@ package com.kuroneko87.bannerhost.api;
 
 import com.kuroneko87.bannerhost.api.order.MilitaryOrder;
 import com.kuroneko87.bannerhost.api.order.OrderStatus;
-import com.kuroneko87.bannerhost.api.unit.Refusal;
-import com.kuroneko87.bannerhost.api.unit.Suspension;
-import com.kuroneko87.bannerhost.api.unit.UnitTicket;
 import com.kuroneko87.bannerhost.api.unit.UnitView;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -28,32 +25,17 @@ public interface BannerhostApi {
 
     Optional<UnitView> unit(LivingEntity entity);
     /** Also when it is not loaded. */
-    Optional<UnitView> unit(ResourceLocation adapter, UUID unitId);
+    Optional<UnitView> unit(ResourceLocation adapter, UUID person);
 
     /** The same as if this player had taken it in by hand, with the same checks. @return null if it worked, or the reason */
     @Nullable Component enlist(ServerPlayer owner, LivingEntity entity);
 
-    /** Something changed that Bannerhost would only notice later: the owner, the name, or whether it is eligible. */
-    void changed(LivingEntity entity);
-
-    /**
-     * The person is about to lose its body and may get another later. Call this <b>before</b> writing it into an item or a
-     * list, because the entity gets the ticket that has to be written there. All earlier tickets become worthless.
-     * If the entity is still alive in the next tick, the matter was called off and the unit goes on as before.
-     *
-     * @return the ticket, or null if the entity is not on the roster. Then there is nothing to do
-     */
-    @Nullable UnitTicket suspend(LivingEntity entity, Suspension why);
-
-    /** Whether somebody with this ticket would be accepted now, so that a contract is not used up in vain. Changes nothing. @return null for yes */
-    @Nullable Refusal examine(ResourceLocation adapter, UnitTicket ticket);
-
-    /** A suspended unit will never come back: its contract burned, or nobody can revive it any more. */
-    void lost(ResourceLocation adapter, UUID unitId);
+    /** A hint that the mod knows something new about somebody: the owner, the body, the whereabouts. Only saves the wait for the next look. */
+    void changed(ResourceLocation adapter, UUID person);
 
     /**
      * Ready-made walking for mobs with ordinary goals. It follows, keeps posts and takes places in the formation, and
-     * leaves fighting to the mob. Delegate to it from an adapter, or do without it.
+     * leaves fighting to the mob. It puts goals into the mob, so only the mod that owns it should use this, or somebody that mod allows it.
      *
      * @param hindrance why the unit cannot obey at this moment, or null if it can
      */

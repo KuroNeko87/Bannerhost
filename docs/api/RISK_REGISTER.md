@@ -5,9 +5,11 @@
 | R1 | Soldiers behave differently after `Member` | Medium | High | One class at a time, complete suite, no change of order or timing | 386 tests, old worlds |
 | R2 | A unit stands around after Bannerhost lets go | High with careless adapters | High | `release` is the adapter's duty, the walker does it by itself, a test kit checks it | API-3 test: every way of letting go, then it must live its own life |
 | R3 | Two goals pull at one unit | Medium | High | Bannerhost adds goals only through the walker, and only if asked | API-3 |
-| R4 | The same person twice after revival or copying | High | Medium | [Tickets](UNIT_IDENTITY.md): only the newest is valid, only one body counts, nobody is deleted | Prototype, 59 tests |
-| R15 | A sold soldier still obeys or betrays his old owner | Medium | High | A new owner starts with nothing | Prototype |
-| R16 | A mod writes the item before it calls `suspend`, so that every contract is stale | High | Medium | Stated in the contract, checked by the test kit, named in the log | API-2 |
+| R4 | The same person twice after revival or copying | High | Medium | Only the body that the mod names is commanded | Prototype |
+| R15 | A sold soldier still obeys or betrays his old owner | Medium | High | The assignment ends, owner asked at each order | Prototype |
+| R16 | A mod names the wrong body, or forgets to notice a copy | Medium | Low | One is commanded in any case. The rest is its affair | Prototype |
+| R17 | Two mods pull at one soldier by turns | High without rules | High | `REVOKED`: duties never ask for command again | Prototype |
+| R18 | Bridge and one of the two mods get out of step | Medium | Medium | Only public classes. The bridge names the versions it was tested with and stays off with others | API-7 |
 | R5 | An order used to hurt protected creatures or players | Medium | High | Allegiance and vetoes before every ATTACK and again at the blow of a soldier. A foreign unit's own blows are its mod's duty | API-4 |
 | R6 | Mods disagree about friend or foe | High | Medium | The most peaceful answer, `/bannerhost why` | API-4 |
 | R7 | Players command what is not theirs, or with forged messages | Medium | High | All rights are checked on the server for each order, messages carry only ids | API-4 |
