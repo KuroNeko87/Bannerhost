@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "places": 4,
+  "minutes_per_recruit": 10,
+  "entries": [
+    {
+      "recruitment": "bannerhost:recruit",
+      "weight": 6
+    },
+    {
+      "recruitment": "bannerhost:recruit_with_bow",
+      "weight": 2
+    },
+    {
+      "recruitment": "town_guard:guard",
+      "weight": 1
+    }
+  ]
+}

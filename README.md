@@ -2,10 +2,10 @@
 
 Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.21.1, NeoForge. The branch `main` has the version for 1.20.1, Forge.
 
-**Status: recruitment, a class tree with ranks, morale, squads, tactics and army management work. Integrations with other mods follow. Not meant for real worlds yet.** The way to 1.0 is in the [roadmap](docs/ROADMAP.md).
+**Status: recruitment, a class tree with ranks, morale, squads, tactics, army management and integrations with other mods work. A beta follows. Not meant for real worlds yet.** The way to 1.0 is in the [roadmap](docs/ROADMAP.md).
 
 - One configurable soldier type. Classes, equipment and spells come from data packs.
-- Works alone. Better Combat, Spartan Weaponry and the RPG Series (Spell Engine) are optional.
+- Works alone. The RPG Series (mages, priests, paladins, rangers), Epic Knights, Spartan Weaponry, Better Combat, Curios and Numismatic Overhaul are optional.
 - Soldiers use real equipment with the same numbers a player gets from it.
 - Ownership, command, faction and diplomacy are separate, and one service decides friend or foe for every attack, spell and heal.
 
@@ -15,6 +15,8 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [CLASSES.md](docs/CLASSES.md) | Classes, promotions, and how packs change them |
 | [MORALE.md](docs/MORALE.md) | Courage, flight, rallying, food and victory |
 | [ARMY.md](docs/ARMY.md) | Squads, army screen, patrols, garrisons and shared command |
+| [INTEGRATIONS.md](docs/INTEGRATIONS.md) | Magic, trinkets, money and equipment of other mods |
+| [examples](docs/examples/README.md) | A datapack to start from |
 | [ORIGINAL.md](docs/ORIGINAL.md) | Every rule of Mine & Blade: Commander and what became of it |
 | [PHASE0.md](docs/PHASE0.md) | What has been proven, and what has not |
 | [DECISIONS.md](docs/DECISIONS.md) | Decisions and their reasons |
@@ -45,6 +47,9 @@ Java 21. Third-party jars are not included. Put these in `libs/`, then run `grad
 | `bettercombat-neoforge-2.4.0+1.21.1.jar` | 2.4.0 |
 | `player-animation-lib-forge-2.0.4+1.21.1.jar` | 2.0.4 |
 | `cloth-config-15.0.166-neoforge.jar` | 15.0.166 |
+| `curios-neoforge-9.6.1-1.21.1.jar` | 9.6.1 |
+| `numismaticoverhaul-1.21.1-2.0.1.jar` | 2.0.1 |
+| `owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar` | 0.12.15.6-beta.1 |
 
 `gradlew runServer -PserverTest` runs the regression suite.
 

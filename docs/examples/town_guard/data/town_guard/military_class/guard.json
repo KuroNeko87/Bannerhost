@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "tier": 3,
+  "fallback": "bannerhost:spearman",
+  "attributes": {
+    "minecraft:generic.max_health": 8,
+    "minecraft:generic.armor": 2
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:polearms",
+        "minecraft:iron_sword"
+      ]
+    },
+    "offhand": {
+      "allow": [
+        "minecraft:shield"
+      ]
+    },
+    "head": {
+      "deny": [
+        "minecraft:golden_helmet"
+      ]
+    }
+  },
+  "experience_per_hit": 2,
+  "abilities": {
+    "brace": {
+      "damage": 0.25,
+      "slow_ticks": 20
+    }
+  }
+}

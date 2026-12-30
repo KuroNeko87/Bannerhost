@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "class": "bannerhost:priest",
+  "costs": [
+    {
+      "type": "coins",
+      "price": 54,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ],
+  "equipment": [
+    "paladins:holy_wand",
+    "paladins:priest_robe_head",
+    "paladins:priest_robe_chest",
+    "paladins:priest_robe_legs",
+    "paladins:priest_robe_feet"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "from": "bannerhost:acolyte",
+  "to": "bannerhost:paladin",
+  "experience": 150,
+  "costs": [
+    {
+      "type": "coins",
+      "price": 9,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

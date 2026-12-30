@@ -137,6 +137,19 @@ final class ClientScenes {
         t.run(() -> { com.kuroneko87.bannerhost.host.Command.selectNone(viewer); viewer.getInventory().clearContent(); HostTests.army(viewer).forEach(net.minecraft.world.entity.Entity::discard); }).pause(5);
 
         if (!CompatManager.has("spell_casting")) return;
+        if (has("wizards:staff_fire") && has("paladins:holy_staff")) {
+            t.section("client casters").run(() -> { scene(); viewer.teleportTo(level, at.getX() + 5.0, at.getY() + 1.0, at.getZ() + 6.0, 150, 12);
+                  String[][] who = {{"battlemage", "wizards:staff_fire", "wizards:wizard_robe"}, {"priest", "paladins:holy_staff", "paladins:priest_robe"}, {"paladin", "paladins:iron_mace", "paladins:paladin_armor"}, {"ranger", "archers:composite_longbow", "archers:archer_armor"}};
+                  for (int i = 0; i < 4; i++) { var x = soldier(at, i * 1.6 - 1, 0, "t:red", "bannerhost:" + who[i][0], who[i][1], i == 2 ? "paladins:iron_kite_shield" : null); hold(x); x.setYRot(0); x.setYBodyRot(0); x.setYHeadRot(0); for (var part : List.of("head", "chest", "legs", "feet")) if (has(who[i][2] + "_" + part)) x.receive(item(who[i][2] + "_" + part)); x.equipFromPack(); if (i == 0) a = x; if (i == 1) b = x; }
+                  c = soldier(at, 2, 2.5, "t:red", "bannerhost:militia", null, null); c.setNoAi(true); }).pause(30);
+            picture(t, "casters"); t.run(() -> c.setHealth(4)).until(60, () -> !b.castInfo().isEmpty()).pause(6); picture(t, "priest_casts"); t.until(80, () -> b.castInfo().isEmpty()).pause(4); picture(t, "priest_heals"); t.check("the priest heals", () -> c.getHealth() > 4, () -> c.getHealth())
+             .run(() -> { m = dummy(at, -1, 9); }).until(100, () -> !a.castInfo().isEmpty()).pause(10); picture(t, "battlemage_casts"); t.pause(20).run(() -> m.discard());
+        }
+        if (CompatManager.has("trinkets")) {
+            t.section("client trinkets").run(() -> { scene(); HostTests.p = viewer; viewer.getInventory().clearContent(); viewer.getInventory().add(IntegrationTests.strongRing()); if (com.kuroneko87.bannerhost.economy.Money.installed() != null) com.kuroneko87.bannerhost.economy.Money.installed().set(viewer, 5000); a = PhaseOneTests.mine(0, 3, com.kuroneko87.bannerhost.host.Order.FREE); a.setIntendedClass(com.kuroneko87.bannerhost.Bannerhost.id("recruit")); a.experience = 60; a.setCustomName(net.minecraft.network.chat.Component.literal("Osbert")); }).pause(20)
+             .run(() -> com.kuroneko87.bannerhost.menu.SoldierMenu.open(viewer, a)).pause(20).run(() -> CLIENT.add(() -> eyes.click(16, 184 + 22 + 8))).pause(5).run(() -> CLIENT.add(() -> eyes.click(8 + 18 + 8, 114 + 8))).pause(15); picture(t, "trinkets");
+            t.pause(5).check("clicks put a ring on him", () -> IntegrationTests.worn(a) == 1, () -> IntegrationTests.worn(a) + " worn").run(() -> { viewer.closeContainer(); a.discard(); }).pause(5);
+        }
         String staff = first("wizards:staff_fire", "wizards:staff_arcane", "minecraft:stick"), wand = first("paladins:holy_wand", "paladins:acolyte_wand", "minecraft:stick");
         t.section("client spells").run(() -> { scene(); a = soldier(at, 0, -2, "t:red", "fireballer", staff, null); hold(a); SpellTests.give(a, "spell_power:fire", 10); m = dummy(at, 0, 6); })
          .until(200, () -> a.controller.current() == SpellTests.spell(a)).check("Fireball is being cast", () -> !a.castInfo().isEmpty(), () -> a.castInfo()).pause(8);

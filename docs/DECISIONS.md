@@ -2,6 +2,17 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-30, integrations
+
+- Seven classes, not one for each school. A mage casts what his staff is good at, so changing the staff changes the mage, as with any other weapon.
+- Branches for a mod that is not installed are not shown. A promotion that can never be taken only confuses.
+- A paladin casts in passing. Otherwise a single attack spell would keep him as far from the enemy as a mage.
+- Prices in gold can be paid either way when Numismatic Overhaul is there. Replacing gold would have made the prices of a running world wrong.
+- One gold nugget is 50 bronze. At that rate a veteran archer costs about as much as a villager pays for a diamond.
+- Curios keeps and applies trinkets itself. Bannerhost only shows them, so nothing can be in two places.
+- Epic Knights and Spartan Weaponry bring equipment and recruits, no classes. The classes for their weapons exist.
+- Swords and axes of Dark Ages and Slavic Armory belong to no vanilla tag on 1.21.1, so men at arms refused them. They are named in `bannerhost:one_handed` now. Spears of the RPG Series count as polearms.
+
 ## 2026-12-29, army management
 
 - A soldier who fled does not return by himself while the enemies he fled from are still there. In play one ran back to his post three times and fled each time.

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:pikeman"
+  ],
+  "items": [
+    "magistuarmory:steel_pike"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "#c:ingots/steel",
+      "count": 4
+    },
+    {
+      "type": "coins",
+      "price": 4,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

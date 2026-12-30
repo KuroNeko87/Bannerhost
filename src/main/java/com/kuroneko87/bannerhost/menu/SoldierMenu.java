@@ -2,6 +2,7 @@
 package com.kuroneko87.bannerhost.menu;
 
 import com.kuroneko87.bannerhost.Bannerhost;
+import com.kuroneko87.bannerhost.compat.CompatManager;
 import com.kuroneko87.bannerhost.economy.Market;
 import com.kuroneko87.bannerhost.host.HostStore;
 import com.kuroneko87.bannerhost.host.Order;
@@ -57,6 +58,7 @@ public final class SoldierMenu extends AbstractContainerMenu {
         b.writeVarInt(s.getId());
         Write.list(b, offers, (x, o) -> { x.writeEnum(o.kind()); x.writeResourceLocation(o.id()); Write.text(x, o.title()); Write.text(x, o.price()); Write.maybe(x, o.reason()); });
         Write.text(b, Rank.title(s.intendedClass(), s.service));
+        Write.list(b, places(s), (x, id) -> x.writeUtf(id));
     }
 
     /** Client side. */
@@ -65,8 +67,9 @@ public final class SoldierMenu extends AbstractContainerMenu {
                 Write.list(b, x -> new Market.Offer(x.readEnum(Market.Kind.class), x.readResourceLocation(), Write.text(x), Write.text(x), Write.maybe(x))),
                 new SimpleContainer(OWN), new SimpleContainerData(10));
         className = Write.text(b);
+        trinkets(Write.list(b, x -> x.readUtf()), null);
     }
-    private SoldierMenu(int id, Inventory inv, Soldier s, List<Market.Offer> offers) { this(id, inv, s, offers, new Carried(s), new Numbers(s)); ((Numbers) data).menu = this; className = Rank.title(s.intendedClass(), s.service); }
+    private SoldierMenu(int id, Inventory inv, Soldier s, List<Market.Offer> offers) { this(id, inv, s, offers, new Carried(s), new Numbers(s)); trinkets(places(s), s); ((Numbers) data).menu = this; className = Rank.title(s.intendedClass(), s.service); }
 
     private SoldierMenu(int id, Inventory inv, @Nullable Soldier s, List<Market.Offer> offers, Container gear, ContainerData data) {
         super(Bannerhost.SOLDIER_MENU.get(), id);
@@ -77,6 +80,21 @@ public final class SoldierMenu extends AbstractContainerMenu {
         for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 184));
         addDataSlots(data);
     }
+
+    private static List<String> places(Soldier s) { var t = CompatManager.trinkets(); return t == null ? List.of() : t.places(s); }
+
+    /** Places from Curios, below the pack. They come last, so all other slots keep their numbers. */
+    private void trinkets(List<String> places, @Nullable Soldier s) {
+        extra = places.size();
+        if (extra == 0) return;
+        for (int i = 0; i < slots.size(); i++) if (i >= OWN) slots.set(i, lower(slots.get(i)));
+        var in = s == null ? new SimpleContainer(extra) : new Worn(s, extra);
+        for (int i = 0; i < extra; i++) addSlot(new TrinketSlot(in, i, places.get(i)));
+    }
+    /** A slot's place is final, so the player's own slots are made again further down. */
+    private static Slot lower(Slot old) { var x = new Slot(old.container, old.getContainerSlot(), old.x, old.y + LOWER); x.index = old.index; return x; }
+    public static final int LOWER = 22;
+    public int extra;
 
     @Override
     public boolean stillValid(Player p) {
@@ -115,6 +133,8 @@ public final class SoldierMenu extends AbstractContainerMenu {
     /** The soldier leaves for good and puts everything it carried on the ground. */
     private void dismiss() {
         for (var slot : EquipmentSlot.values()) { var i = soldier.getItemBySlot(slot); if (!i.isEmpty()) { soldier.setItemSlot(slot, ItemStack.EMPTY); soldier.spawnAtLocation(i); } }
+        var t = CompatManager.trinkets();
+        if (t != null) for (int i = 0; i < t.places(soldier).size(); i++) { var x = t.get(soldier, i); if (!x.isEmpty()) { t.set(soldier, i, ItemStack.EMPTY); soldier.spawnAtLocation(x); } }
         for (var i : soldier.pack.removeAllItems()) soldier.spawnAtLocation(i);
         var host = HostStore.get();
         var e = host == null ? null : host.entry(soldier.soldierId);
@@ -127,11 +147,13 @@ public final class SoldierMenu extends AbstractContainerMenu {
         var slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         var stack = slot.getItem(); var before = stack.copy();
-        if (index < OWN) { if (!moveItemStackTo(stack, OWN, slots.size(), true)) return ItemStack.EMPTY; }
+        int first = slots.size() - extra;
+        if (index < OWN || index >= first) { if (!moveItemStackTo(stack, OWN, first, true)) return ItemStack.EMPTY; }
         else {
             var fits = soldier == null ? EquipmentSlot.MAINHAND : soldier.getEquipmentSlotForItem(stack);
             boolean moved = false;
             for (int i = 0; i < GEAR.length && !moved; i++) if (GEAR[i] == fits && !slots.get(i).hasItem() && slots.get(i).mayPlace(stack)) moved = moveItemStackTo(stack, i, i + 1, false);
+            for (int i = first; i < slots.size() && !moved; i++) if (!slots.get(i).hasItem() && slots.get(i).mayPlace(stack)) moved = moveItemStackTo(stack, i, i + 1, false);
             if (!moved && !moveItemStackTo(stack, GEAR.length, OWN, false)) return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();
@@ -149,6 +171,24 @@ public final class SoldierMenu extends AbstractContainerMenu {
             // The client only knows the class rules in singleplayer. The server always decides.
             return player.level().isClientSide || soldier != null && ClassRegistry.get(soldier.activeClass()).allows(gear, s);
         }
+    }
+
+    public final class TrinketSlot extends Slot {
+        public final String place;
+        TrinketSlot(Container c, int i, String place) { super(c, i, 8 + i * 18, 114); this.place = place; }
+        @Override public int getMaxStackSize() { return 1; }
+        @Override public boolean mayPlace(ItemStack s) { var t = CompatManager.trinkets(); return t != null && soldier != null && t.fits(soldier, getContainerSlot(), s); }
+    }
+    private record Worn(Soldier s, int size) implements Container {
+        @Override public int getContainerSize() { return size; }
+        @Override public boolean isEmpty() { for (int i = 0; i < size; i++) if (!getItem(i).isEmpty()) return false; return true; }
+        @Override public ItemStack getItem(int i) { return CompatManager.trinkets().get(s, i); }
+        @Override public ItemStack removeItem(int i, int n) { var x = getItem(i); if (x.isEmpty() || n <= 0) return ItemStack.EMPTY; x = x.copy(); var out = x.split(n); setItem(i, x); return out; }
+        @Override public ItemStack removeItemNoUpdate(int i) { var x = getItem(i); setItem(i, ItemStack.EMPTY); return x; }
+        @Override public void setItem(int i, ItemStack x) { CompatManager.trinkets().set(s, i, x); }
+        @Override public void setChanged() {}
+        @Override public boolean stillValid(Player p) { return s.isAlive(); }
+        @Override public void clearContent() { for (int i = 0; i < size; i++) setItem(i, ItemStack.EMPTY); }
     }
 
     /** The soldier's own slots seen as a container. */

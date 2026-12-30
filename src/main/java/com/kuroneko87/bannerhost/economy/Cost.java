@@ -23,7 +23,7 @@ public interface Cost {
     boolean take(Purse purse);
     Component describe();
 
-    Map<String, MapCodec<? extends Cost>> TYPES = new HashMap<>(Map.of("items", Items.CODEC, "coins", Coins.CODEC, "levels", Levels.CODEC));
+    Map<String, MapCodec<? extends Cost>> TYPES = new HashMap<>(Map.of("items", Items.CODEC, "coins", Coins.CODEC, "levels", Levels.CODEC, "numismatic", Numismatic.CODEC));
 
     Codec<Cost> CODEC = Codec.STRING.partialDispatch("type", c -> DataResult.success(c.type()),
             t -> TYPES.containsKey(t) ? DataResult.success(TYPES.get(t)) : DataResult.error(() -> "unknown cost type '" + t + "'"));
@@ -49,8 +49,13 @@ public interface Cost {
                     .map(e -> Map.entry(BuiltInRegistries.ITEM.get(e.getKey()), e.getValue())).sorted(Map.Entry.comparingByValue()).toList();
         }
 
-        @Override
-        public boolean take(Purse p) {
+        /** What the same price is in the money of a currency mod. 0 when there is none, or the setting forbids it. */
+        private long inMoney() { return Money.installed() == null ? 0 : (long) price * com.kuroneko87.bannerhost.Config.MONEY_RATE.get(); }
+
+        /** Money first, because that is what the currency mod is for. Then the coins of the price itself. */
+        @Override public boolean take(Purse p) { long m = inMoney(); return m > 0 && p.pay(m) || takeCoins(p); }
+
+        boolean takeCoins(Purse p) {
             var coins = known();
             long have = 0;
             for (var c : coins) have += (long) p.count(s -> s.is(c.getKey())) * c.getValue();
@@ -76,12 +81,24 @@ public interface Cost {
         }
 
         @Override public Component describe() {
+            long m = inMoney();
+            return m > 0 ? Component.translatable("bannerhost.cost.or", Money.installed().describe(m), inCoins()) : inCoins();
+        }
+        private Component inCoins() {
             var c = known();
             if (c.isEmpty()) return Component.literal(price + " ?");
             MutableComponent out = Component.empty(); int left = price;
             for (int k = c.size() - 1; k >= 0; k--) { int n = left / c.get(k).getValue(); if (n == 0) continue; left -= n * c.get(k).getValue(); if (!out.getSiblings().isEmpty()) out.append(", "); out.append(Component.literal(n + "x ").append(c.get(k).getKey().getDescription())); }
             return out;
         }
+    }
+
+    /** Money of Numismatic Overhaul, counted in bronze. Without the mod nobody can pay it, so give such a file another price or a condition. */
+    record Numismatic(int bronze) implements Cost {
+        static final MapCodec<Numismatic> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(Codec.intRange(1, 1_000_000).fieldOf("bronze").forGetter(Numismatic::bronze)).apply(i, Numismatic::new));
+        @Override public String type() { return "numismatic"; }
+        @Override public boolean take(Purse p) { return p.pay(bronze); }
+        @Override public Component describe() { return Money.installed() == null ? Component.literal(bronze + " ?") : Money.installed().describe(bronze); }
     }
 
     record Levels(int levels) implements Cost {

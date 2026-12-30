@@ -1,5 +1,7 @@
 # Compatibility findings
 
+What is delivered for 1.21.1 is in [INTEGRATIONS.md](INTEGRATIONS.md). This page keeps what was found out on the way.
+
 "Tested" means it ran on a Forge server with a soldier. "Read" means it comes from source code or the jar and has not been run.
 
 ## Epic Knights

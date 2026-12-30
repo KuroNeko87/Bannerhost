@@ -11,6 +11,8 @@ Recruit ─┬─ Militia ─┬─ Man at Arms ─┬─ Knight        heavy in
 
 The idea of a branching tree in which raw recruits specialize step by step comes from troop trees like those of *Mount & Blade: Warband* and its mods. The tree itself, its classes and their numbers are Bannerhost's own.
 
+With the RPG Series there are further branches for mages, healers, paladins and rangers, see [INTEGRATIONS.md](INTEGRATIONS.md).
+
 The step from Recruit needs 40 experience and 2 gold nuggets, the next 100 and 3, the last 100 and 4. A promoted soldier keeps his name, face, service and equipment. What the new class may not use goes into his pack.
 
 | Class | Health | Weapon | Role |

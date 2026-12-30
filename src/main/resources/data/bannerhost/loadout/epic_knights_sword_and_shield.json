@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:man_at_arms",
+    "bannerhost:knight"
+  ],
+  "items": [
+    "magistuarmory:steel_shortsword",
+    "magistuarmory:steel_heatershield"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "#c:ingots/steel",
+      "count": 6
+    },
+    {
+      "type": "coins",
+      "price": 4,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

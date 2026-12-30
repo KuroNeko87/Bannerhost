@@ -1,0 +1,820 @@
+{
+  "replace": false,
+  "values": [
+    "bannerhost:iron_halberd",
+    "bannerhost:iron_pike",
+    "bannerhost:iron_spear",
+    {
+      "id": "#spartan_weaponry_unofficial:battle_hammer",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:katana",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:glaive",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:warhammer",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:scythe",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:quarterstaff",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:spear",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:weapons/halberds",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:weapons/pikes",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:weapons/battleaxes",
+      "required": false
+    },
+    {
+      "id": "#spartan_weaponry_unofficial:weapons/greatswords",
+      "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/damage_staff",
+      "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/hammer",
+      "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/double_axe",
+      "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/claymore",
+      "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/spear",
+      "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/glaive",
+      "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/healing_staff",
+      "required": false
+    },
+    {
+      "id": "antiquelegacy:eagle_standard",
+      "required": false
+    },
+    {
+      "id": "antiquelegacy:iron_rhomphaia",
+      "required": false
+    },
+    {
+      "id": "antiquelegacy:weathered_eagle_standard",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_decorated_spear",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_harnham_spear",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_kingston_spear",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:blacksmith_hammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:noble_sword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:rusted_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_ahlspiess",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_bastardsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_claymore",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_concavehalberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_flamebladedsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_heavywarhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_lochaberaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_lucernhammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_ranseur",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_zweihander",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_billhook",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_boar_spear",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_broadaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_daneaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_english_poleaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_executioners_sword",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_fauchard",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_feder",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_french_halberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_gallowglass_axe",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_german_greatsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_glaive",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_goedendag",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_grand_falchion",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_hammer_spear",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_italian_poleaxe",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_king_sword",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_long_seax",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_longsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_military_fork",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_partisan",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_scimitar",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_scythe",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_short_spear",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_swiss_halberd",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_two_handed_evening_star",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_voulge",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_war_hammer",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:steel_welsh_guisarme",
+      "required": false
+    },
+    {
+      "id": "magistuarmoryaddon:training_sword",
+      "required": false
+    },
+    {
+      "id": "samurai_rpg:dawn_katana",
+      "required": false
+    },
+    {
+      "id": "samurai_rpg:diamond_katana",
+      "required": false
+    },
+    {
+      "id": "samurai_rpg:flint_katana",
+      "required": false
+    },
+    {
+      "id": "samurai_rpg:gold_katana",
+      "required": false
+    },
+    {
+      "id": "samurai_rpg:iron_katana",
+      "required": false
+    },
+    {
+      "id": "samurai_rpg:netherite_katana",
+      "required": false
+    },
+    {
+      "id": "samurai_rpg:oni_katana",
+      "required": false
+    },
+    {
+      "id": "samurai_rpg:practice_katana",
+      "required": false
+    },
+    {
+      "id": "samurai_rpg:sakura_katana",
+      "required": false
+    },
+    {
+      "id": "slavicarmory:steel_bardiche",
+      "required": false
+    },
+    {
+      "id": "slavicarmory:steel_rogatina",
+      "required": false
+    },
+    {
+      "id": "slavicarmory:steel_winged_rogatina",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:heavy_war_axe",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:war_axe",
+      "required": false
+    }
+  ]
+}

@@ -46,7 +46,8 @@ public final class SpellEngineModule implements CompatModule, SpellSupport {
     public List<CombatAction> actionsFor(Soldier soldier, SoldierClass type) {
         var cooldowns = new SpellCooldownManager(soldier);
         var list = new ArrayList<CombatAction>();
-        for (var use : type.spells()) list.add(new SpellCastAction(use, cooldowns, type.castCost(), list.isEmpty()));
+        var schools = new Schools(type);
+        for (var use : type.spells()) list.add(new SpellCastAction(use, cooldowns, type.castCost(), list.isEmpty(), schools));
         return list;
     }
 }

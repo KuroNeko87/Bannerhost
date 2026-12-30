@@ -17,7 +17,7 @@ public final class SoldierScreen extends AbstractContainerScreen<SoldierMenu> {
     private static final int SIDE = 128, SHOWN = 6;
     private Button follow, guard, dismiss;
 
-    public SoldierScreen(SoldierMenu m, Inventory inv, Component title) { super(m, inv, title); imageWidth = 176 + SIDE; imageHeight = 208; inventoryLabelY = 115; }
+    public SoldierScreen(SoldierMenu m, Inventory inv, Component title) { super(m, inv, title); imageWidth = 176 + SIDE; imageHeight = 208 + (m.extra > 0 ? SoldierMenu.LOWER : 0); inventoryLabelY = 115 + imageHeight - 208; }
 
     private void press(int id) { if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id); }
 
@@ -100,5 +100,7 @@ public final class SoldierScreen extends AbstractContainerScreen<SoldierMenu> {
         if (!menu.offers.isEmpty()) g.drawString(font, Component.translatable("bannerhost.screen.offers"), 180, 43, ink, false);
     }
 
-    @Override public void render(GuiGraphics g, int mx, int my, float partial) { super.render(g, mx, my, partial); renderTooltip(g, mx, my); }
+    @Override public void render(GuiGraphics g, int mx, int my, float partial) { super.render(g, mx, my, partial); renderTooltip(g, mx, my);
+        if (hoveredSlot instanceof SoldierMenu.TrinketSlot t && !t.hasItem() && menu.getCarried().isEmpty()) g.renderTooltip(font, Component.translatable("curios.identifier." + t.place), mx, my);
+    }
 }

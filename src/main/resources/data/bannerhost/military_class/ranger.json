@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "tier": 4,
+  "required_mods": [
+    "archers"
+  ],
+  "required_capabilities": [
+    "spell_casting"
+  ],
+  "fallback": "bannerhost:archer",
+  "attributes": {
+    "minecraft:generic.max_health": 5,
+    "minecraft:generic.follow_range": 8
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:bows"
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "archers:rain_of_arrows",
+      "use": "attack",
+      "priority": 8
+    },
+    {
+      "id": "archers:magic_arrow",
+      "use": "attack",
+      "priority": 7
+    }
+  ],
+  "ranged": {
+    "damage": 1.25,
+    "draw_time": 0.75,
+    "spread": 0.8,
+    "range": 28
+  }
+}

@@ -196,7 +196,7 @@ public class Soldier extends PathfinderMob {
     /** Which kind of place this soldier takes at a target. */
     public Engagement.Kind fightsAs() {
         if (BowAction.shoots(getMainHandItem())) return Engagement.Kind.RANGED;
-        return CompatManager.has("spell_casting") && ClassRegistry.get(activeClass).spells().stream().anyMatch(x -> x.use().equals("attack")) ? Engagement.Kind.MAGIC : Engagement.Kind.MELEE;
+        return CompatManager.has("spell_casting") && ClassRegistry.get(activeClass).spells().stream().anyMatch(x -> x.use().equals("attack") && x.keepDistance()) ? Engagement.Kind.MAGIC : Engagement.Kind.MELEE;
     }
 
     /** An enemy he sees but finds no place at, or null. */

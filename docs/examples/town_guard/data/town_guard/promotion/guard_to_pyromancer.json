@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "from": "town_guard:guard",
+  "to": "town_guard:pyromancer",
+  "experience": 80,
+  "costs": [
+    {
+      "type": "levels",
+      "levels": 3
+    },
+    {
+      "type": "coins",
+      "price": 5,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

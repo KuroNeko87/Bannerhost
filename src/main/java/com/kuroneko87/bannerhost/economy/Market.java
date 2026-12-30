@@ -108,7 +108,7 @@ public final class Market {
         var out = new ArrayList<Offer>();
         boolean owner = s.mayPromote(p.getUUID());
         JsonRegistry.PROMOTIONS.values().forEach((id, x) -> {
-            if (!x.from().equals(s.intendedClass()) || !ClassRegistry.exists(x.to())) return;
+            if (!x.from().equals(s.intendedClass()) || !ClassRegistry.exists(x.to()) || !ClassRegistry.installed(x.to())) return;
             Component why = !owner ? Component.translatable("bannerhost.refused.owner")
                     : !ClassRegistry.available(x.to()) ? Component.translatable("bannerhost.refused.missing_mod")
                     : s.experience < x.experience() ? Component.translatable("bannerhost.refused.experience", s.experience, x.experience()) : afford(p, x.costs());

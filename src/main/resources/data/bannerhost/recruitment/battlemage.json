@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "class": "bannerhost:battlemage",
+  "costs": [
+    {
+      "type": "coins",
+      "price": 54,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ],
+  "equipment": [
+    "wizards:staff_wizard",
+    "wizards:wizard_robe_head",
+    "wizards:wizard_robe_chest",
+    "wizards:wizard_robe_legs",
+    "wizards:wizard_robe_feet"
+  ]
+}

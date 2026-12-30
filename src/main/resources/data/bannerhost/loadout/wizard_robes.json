@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:apprentice",
+    "bannerhost:battlemage",
+    "bannerhost:archmage"
+  ],
+  "items": [
+    "wizards:wizard_robe_head",
+    "wizards:wizard_robe_chest",
+    "wizards:wizard_robe_legs",
+    "wizards:wizard_robe_feet"
+  ],
+  "costs": [
+    {
+      "type": "coins",
+      "price": 12,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

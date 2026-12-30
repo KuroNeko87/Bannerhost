@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:arbalestier"
+  ],
+  "items": [
+    "spartan_weaponry_unofficial:heavy_crossbow_iron_strengthened"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    {
+      "type": "coins",
+      "price": 4,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "class": "bannerhost:man_at_arms",
+  "costs": [
+    {
+      "type": "coins",
+      "price": 45,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ],
+  "equipment": [
+    "magistuarmory:iron_shortsword",
+    "magistuarmory:iron_heatershield",
+    "magistuarmory:norman_helmet",
+    "magistuarmory:gambeson_chestplate"
+  ]
+}

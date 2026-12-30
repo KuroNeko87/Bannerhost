@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "class": "town_guard:guard",
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:emerald",
+      "count": 16
+    }
+  ],
+  "equipment": [
+    "bannerhost:iron_spear",
+    "minecraft:shield"
+  ],
+  "service": 300
+}

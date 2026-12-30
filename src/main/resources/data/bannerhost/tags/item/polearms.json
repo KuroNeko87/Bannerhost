@@ -355,6 +355,18 @@
     {
       "id": "slavicarmory:steel_winged_rogatina",
       "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/spear",
+      "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/glaive",
+      "required": false
+    },
+    {
+      "id": "#rpg_series:weapon_type/halberd",
+      "required": false
     }
   ]
 }

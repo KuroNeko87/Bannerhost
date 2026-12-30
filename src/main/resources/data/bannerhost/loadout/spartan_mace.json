@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:man_at_arms",
+    "bannerhost:knight",
+    "bannerhost:paladin"
+  ],
+  "items": [
+    "spartan_weaponry_unofficial:iron_flanged_mace"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    {
+      "type": "coins",
+      "price": 3,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

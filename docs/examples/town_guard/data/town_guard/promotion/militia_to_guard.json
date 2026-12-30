@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "from": "bannerhost:militia",
+  "to": "town_guard:guard",
+  "experience": 60,
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:emerald",
+      "count": 6
+    }
+  ]
+}

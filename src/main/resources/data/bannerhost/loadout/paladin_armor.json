@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:paladin"
+  ],
+  "items": [
+    "paladins:paladin_armor_head",
+    "paladins:paladin_armor_chest",
+    "paladins:paladin_armor_legs",
+    "paladins:paladin_armor_feet"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 24
+    },
+    {
+      "type": "coins",
+      "price": 9,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

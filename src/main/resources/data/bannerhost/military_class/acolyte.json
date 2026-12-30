@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "tier": 2,
+  "required_mods": [
+    "paladins"
+  ],
+  "required_capabilities": [
+    "spell_casting"
+  ],
+  "fallback": "bannerhost:militia",
+  "attributes": {
+    "minecraft:generic.max_health": 0
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:holy_staves"
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "paladins:heal",
+      "use": "heal",
+      "priority": 8,
+      "ally_health_below": 0.7
+    },
+    {
+      "id": "paladins:holy_shock",
+      "use": "attack",
+      "priority": 4
+    }
+  ],
+  "experience_per_hit": 4
+}

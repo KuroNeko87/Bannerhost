@@ -13,7 +13,7 @@ public final class Config {
     public enum Immunity { FOLLOW_WEAPON_MOD, VANILLA, IGNORE }
 
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, HORN_AUDIBLE, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE, COVER, VICTORY, FROM_ONE, PATROL_REST, GARRISON_RADIUS, GARRISON_ROUNDS;
+    public static final ModConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, HORN_AUDIBLE, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE, COVER, VICTORY, FROM_ONE, PATROL_REST, GARRISON_RADIUS, GARRISON_ROUNDS, MONEY_RATE;
     public static final ModConfigSpec.EnumValue<Immunity> IMMUNITY;
     public static final ModConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF, FROM_BEHIND;
     public static final ModConfigSpec.BooleanValue PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS, TRAVEL, BOUNTY_CREDIT, MORALE, ROUT;
@@ -25,6 +25,7 @@ public final class Config {
         MAX_SOLDIERS = b.comment("Living soldiers one player may own.").defineInRange("max_soldiers_per_player", 100, 0, 10000);
         HORN_RANGE = b.comment("How close a soldier must be to obey the command horn, in blocks.").defineInRange("horn_range", 15, 1, 128);
         HORN_AUDIBLE = b.comment("How far players hear a horn call, in blocks. Only the sound: horn_range decides which soldiers obey.").defineInRange("horn_audible_distance", 64, 8, 256);
+        MONEY_RATE = b.comment("With Numismatic Overhaul: how many bronze coins one gold nugget of a price is worth. Such prices can then be paid either way. 0 means only in gold.").defineInRange("numismatic_bronze_per_nugget", 50, 0, 10000);
         PATROL_REST = b.comment("How long a patrol rests at each point of its route, in seconds.").defineInRange("patrol_rest_seconds", 5, 0, 3600);
         GARRISON_RADIUS = b.comment("How far from its middle the posts of a garrison are, in blocks.").defineInRange("garrison_radius", 10, 3, 32);
         GARRISON_ROUNDS = b.comment("About how often two soldiers of a garrison change places, in seconds. 0 means never.").defineInRange("garrison_rounds_seconds", 45, 0, 36000);

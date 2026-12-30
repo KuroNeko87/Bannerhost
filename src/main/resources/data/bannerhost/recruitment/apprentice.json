@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "class": "bannerhost:apprentice",
+  "costs": [
+    {
+      "type": "coins",
+      "price": 18,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ],
+  "equipment": [
+    "wizards:wand_novice",
+    "wizards:wizard_robe_head",
+    "wizards:wizard_robe_chest"
+  ]
+}

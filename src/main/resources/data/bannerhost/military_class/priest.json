@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "tier": 3,
+  "required_mods": [
+    "paladins"
+  ],
+  "required_capabilities": [
+    "spell_casting"
+  ],
+  "fallback": "bannerhost:acolyte",
+  "attributes": {
+    "minecraft:generic.max_health": 5
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:holy_staves"
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "paladins:circle_of_healing",
+      "use": "heal",
+      "priority": 12,
+      "ally_health_below": 0.75,
+      "min_wounded": 3
+    },
+    {
+      "id": "paladins:flash_heal",
+      "use": "heal",
+      "priority": 10,
+      "ally_health_below": 0.5
+    },
+    {
+      "id": "paladins:heal",
+      "use": "heal",
+      "priority": 8,
+      "ally_health_below": 0.8
+    },
+    {
+      "id": "paladins:holy_shock",
+      "use": "attack",
+      "priority": 4
+    }
+  ]
+}

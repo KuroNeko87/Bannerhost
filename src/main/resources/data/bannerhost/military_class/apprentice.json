@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "tier": 2,
+  "required_mods": [
+    "wizards"
+  ],
+  "required_capabilities": [
+    "spell_casting"
+  ],
+  "fallback": "bannerhost:militia",
+  "attributes": {
+    "minecraft:generic.max_health": 0
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:wizard_staves"
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "wizards:fire_scorch",
+      "use": "attack",
+      "priority": 5,
+      "strongest_school": true
+    },
+    {
+      "id": "wizards:frost_shard",
+      "use": "attack",
+      "priority": 5,
+      "strongest_school": true
+    },
+    {
+      "id": "wizards:arcane_bolt",
+      "use": "attack",
+      "priority": 5,
+      "strongest_school": true
+    }
+  ],
+  "experience_per_hit": 4
+}

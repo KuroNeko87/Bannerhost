@@ -4,59 +4,87 @@
   "entries": [
     {
       "recruitment": "bannerhost:recruit",
-      "weight": 8
+      "weight": 26
     },
     {
       "recruitment": "bannerhost:recruit_with_spear",
-      "weight": 4
+      "weight": 8
     },
     {
       "recruitment": "bannerhost:recruit_with_sword",
-      "weight": 4
+      "weight": 8
     },
     {
       "recruitment": "bannerhost:recruit_with_bow",
-      "weight": 4
+      "weight": 8
     },
     {
       "recruitment": "bannerhost:militia_with_spear",
-      "weight": 3
+      "weight": 6
     },
     {
       "recruitment": "bannerhost:militia_with_sword",
-      "weight": 3
+      "weight": 6
     },
     {
       "recruitment": "bannerhost:hunter_with_bow",
-      "weight": 3
+      "weight": 6
     },
     {
       "recruitment": "bannerhost:spearman",
-      "weight": 2
+      "weight": 4
     },
     {
       "recruitment": "bannerhost:man_at_arms",
-      "weight": 2
+      "weight": 4
     },
     {
       "recruitment": "bannerhost:archer",
-      "weight": 2
+      "weight": 4
     },
     {
       "recruitment": "bannerhost:crossbowman",
-      "weight": 1
+      "weight": 2
     },
     {
       "recruitment": "bannerhost:veteran_spearman",
-      "weight": 1
+      "weight": 2
     },
     {
       "recruitment": "bannerhost:veteran_man_at_arms",
-      "weight": 1
+      "weight": 2
     },
     {
       "recruitment": "bannerhost:veteran_archer",
+      "weight": 2
+    },
+    {
+      "recruitment": "bannerhost:apprentice",
+      "weight": 2
+    },
+    {
+      "recruitment": "bannerhost:acolyte",
+      "weight": 2
+    },
+    {
+      "recruitment": "bannerhost:battlemage",
       "weight": 1
+    },
+    {
+      "recruitment": "bannerhost:priest",
+      "weight": 1
+    },
+    {
+      "recruitment": "bannerhost:paladin",
+      "weight": 1
+    },
+    {
+      "recruitment": "bannerhost:ranger",
+      "weight": 1
+    },
+    {
+      "recruitment": "bannerhost:epic_knights_man_at_arms",
+      "weight": 2
     }
   ]
 }

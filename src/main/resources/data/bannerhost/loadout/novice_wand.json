@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:apprentice",
+    "bannerhost:battlemage",
+    "bannerhost:archmage"
+  ],
+  "items": [
+    "wizards:wand_novice"
+  ],
+  "costs": [
+    {
+      "type": "coins",
+      "price": 4,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

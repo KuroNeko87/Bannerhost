@@ -17,7 +17,9 @@ public final class CompatManager {
     private static final List<Entry> MODULES = List.of(
             new Entry("spell_engine", "com.kuroneko87.bannerhost.compat.spellengine.SpellEngineModule"),
             new Entry("bettercombat", "com.kuroneko87.bannerhost.compat.bettercombat.BetterCombatModule"),
-            new Entry("bountiful", "com.kuroneko87.bannerhost.compat.bountiful.BountifulModule"));
+            new Entry("bountiful", "com.kuroneko87.bannerhost.compat.bountiful.BountifulModule"),
+            new Entry("curios", "com.kuroneko87.bannerhost.compat.curios.CuriosModule"),
+            new Entry("numismaticoverhaul", "com.kuroneko87.bannerhost.compat.numismatic.NumismaticModule"));
 
     private static final Set<String> CAPABILITIES = new HashSet<>();
     public static final Map<String, String> STATUS = new LinkedHashMap<>();
@@ -25,6 +27,9 @@ public final class CompatManager {
 
     public static boolean has(String capability) { return CAPABILITIES.contains(capability); }
     @Nullable public static SpellSupport spells() { return spells; }
+    @Nullable private static Trinkets trinkets;
+    @Nullable public static Trinkets trinkets() { return trinkets; }
+    public static void setTrinkets(Trinkets t) { trinkets = t; }
     public static void setSpells(SpellSupport s) { spells = s; }
 
     public static void load() {

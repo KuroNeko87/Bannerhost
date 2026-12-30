@@ -83,6 +83,9 @@ public final class ClassRegistry extends SimpleJsonResourceReloadListener {
     public static SoldierClass get(ResourceLocation id) { return classes.getOrDefault(id, BUILT_IN); }
     public static boolean exists(ResourceLocation id) { return classes.containsKey(id); }
 
+    /** Whether the mods it needs are there at all. */
+    public static boolean installed(ResourceLocation id) { return get(id).requiredMods().stream().allMatch(ModList.get()::isLoaded); }
+
     /** An installed mod is not enough: the adapter must have started as well. */
     public static boolean available(ResourceLocation id) {
         var c = classes.get(id);

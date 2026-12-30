@@ -121,6 +121,17 @@ By hand, version 0.6.2 in the full 1.21.1 pack: a soldier fled from a hopeless f
 
 Version 0.7.1: text too long for its line on the squad and army screens slides to its end and back. Screens only, client pictures 23 of 23.
 
+Version 0.8.0, with the integrations of [INTEGRATIONS.md](INTEGRATIONS.md):
+
+| Run | Result |
+|---|---|
+| Everything, standalone | 368 of 369. The miss was a new check that counted errors which an older test causes on purpose. Corrected and repeated for that group |
+| Everything beside 85 jars from the 1.21.1 pack | 491 of 492. The miss was real: with the mods, recruits were no longer the majority in muster halls. Rebalanced to 51% with and 57% without them. Both affected groups repeated beside the pack, 126 of 126 |
+| Every spell of every delivered class, cast with a real staff | 32 of 32 combinations hit or healed |
+| Server killed after purchases with Numismatic Overhaul money, four cases of what was saved | 32 of 32 |
+| Example datapack | 8 of 8 alone, 10 of 10 with the RPG Series |
+| Real client with the RPG Series, Curios and Numismatic Overhaul | 31 of 31. Robes, casting poses and the trinket row inspected |
+
 ## Open
 
 - The way round an enemy is a straight line to a point beside him. In narrow country a wing may not get there and attacks after 20 seconds from where it is.

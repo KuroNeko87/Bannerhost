@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "class": "bannerhost:acolyte",
+  "costs": [
+    {
+      "type": "coins",
+      "price": 18,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ],
+  "equipment": [
+    "paladins:acolyte_wand",
+    "paladins:priest_robe_chest"
+  ]
+}

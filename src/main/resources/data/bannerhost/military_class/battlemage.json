@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "tier": 3,
+  "required_mods": [
+    "wizards"
+  ],
+  "required_capabilities": [
+    "spell_casting"
+  ],
+  "fallback": "bannerhost:apprentice",
+  "attributes": {
+    "minecraft:generic.max_health": 5
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:wizard_staves"
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "wizards:fire_blast",
+      "use": "attack",
+      "priority": 5,
+      "strongest_school": true
+    },
+    {
+      "id": "wizards:fireball",
+      "use": "attack",
+      "priority": 4,
+      "strongest_school": true
+    },
+    {
+      "id": "wizards:fire_breath",
+      "use": "attack",
+      "priority": 7,
+      "strongest_school": true
+    },
+    {
+      "id": "wizards:frostbolt",
+      "use": "attack",
+      "priority": 5,
+      "strongest_school": true
+    },
+    {
+      "id": "wizards:frost_nova",
+      "use": "attack",
+      "priority": 8,
+      "strongest_school": true
+    },
+    {
+      "id": "wizards:arcane_missile",
+      "use": "attack",
+      "priority": 6,
+      "strongest_school": true
+    },
+    {
+      "id": "wizards:arcane_blast",
+      "use": "attack",
+      "priority": 5,
+      "strongest_school": true
+    },
+    {
+      "id": "wizards:arcane_explosion",
+      "use": "attack",
+      "priority": 8,
+      "strongest_school": true
+    }
+  ]
+}

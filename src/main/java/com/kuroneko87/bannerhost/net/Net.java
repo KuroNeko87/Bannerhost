@@ -22,7 +22,7 @@ import java.util.UUID;
 /** A client can ask for a screen, select a squad with a key, and wish for something on the army screen. The server checks every wish. */
 public final class Net {
     private Net() {}
-    private static final String VERSION = "8";
+    private static final String VERSION = "9";
 
     /** SWING is stretched to a length, CAST lasts while the soldier casts, RELEASE plays once. */
     public enum Kind { SWING, CAST, RELEASE }

@@ -44,6 +44,158 @@
     {
       "id": "#spartan_weaponry_unofficial:warhammer",
       "required": false
+    },
+    {
+      "id": "slavicarmory:steel_rus_sword",
+      "required": false
+    },
+    {
+      "id": "slavicarmory:steel_rus_axe",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_byzantine_axe",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_falkoping_axe",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_migration_era_axe",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_small_broadaxe",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_sutton_hoo_axe",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_crayke_axe",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:golden_migration_era_sword",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_jarls_sword",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_langseax",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_magyar_sabre",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_rich_nordic_sword",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_rich_saxon_sword",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_runic_sword",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_scramasax",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_sittingbourne_seax",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_small_seax",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_sutton_hoo_sword",
+      "required": false
+    },
+    {
+      "id": "darkagesarmory:steel_viking_sword",
+      "required": false
+    },
+    {
+      "id": "dungeons2:minotaur_axe",
+      "required": false
+    },
+    {
+      "id": "dungeons2:club",
+      "required": false
+    },
+    {
+      "id": "dungeons2:spiked_club",
+      "required": false
+    },
+    {
+      "id": "dungeons2:orc_warlord_cleaver",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:club",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:knight_sword",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:knight_short_sword",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:knight_leader_sword",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:evil_knight_sword",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:evil_knight_short_sword",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:evil_knight_leader_sword",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:knight_mace",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:evil_knight_mace",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:bandit_dagger",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:war_axe",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:heavy_war_axe",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:elven_sword",
+      "required": false
+    },
+    {
+      "id": "villagerpatrols:dwarf_axe",
+      "required": false
     }
   ]
 }

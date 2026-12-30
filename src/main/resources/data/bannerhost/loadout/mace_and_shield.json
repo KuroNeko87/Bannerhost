@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:paladin"
+  ],
+  "items": [
+    "paladins:iron_mace",
+    "paladins:iron_kite_shield"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 9
+    },
+    {
+      "type": "coins",
+      "price": 4,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

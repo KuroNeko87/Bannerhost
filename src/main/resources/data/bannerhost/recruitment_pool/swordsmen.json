@@ -3,14 +3,18 @@
   "entries": [
     {
       "recruitment": "bannerhost:recruit",
-      "weight": 4
+      "weight": 8
     },
     {
       "recruitment": "bannerhost:recruit_with_sword",
-      "weight": 5
+      "weight": 10
     },
     {
       "recruitment": "bannerhost:militia_with_sword",
+      "weight": 2
+    },
+    {
+      "recruitment": "bannerhost:epic_knights_man_at_arms",
       "weight": 1
     }
   ]

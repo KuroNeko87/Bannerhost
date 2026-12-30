@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:longbowman",
+    "bannerhost:ranger"
+  ],
+  "items": [
+    "spartan_weaponry_unofficial:longbow_iron_strengthened"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    {
+      "type": "coins",
+      "price": 4,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

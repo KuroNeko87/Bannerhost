@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "class": "bannerhost:paladin",
+  "costs": [
+    {
+      "type": "coins",
+      "price": 72,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ],
+  "equipment": [
+    "paladins:iron_mace",
+    "paladins:iron_kite_shield",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_leggings"
+  ]
+}

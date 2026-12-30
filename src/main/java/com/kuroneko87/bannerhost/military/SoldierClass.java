@@ -83,13 +83,19 @@ public record SoldierClass(int schema, List<String> requiredMods, List<String> r
 
     public static Component name(ResourceLocation id) { return Component.translatableWithFallback("class." + id.getNamespace() + "." + id.getPath().replace('/', '.'), id.getPath().replace('_', ' ').replace('/', ' ')); }
 
-    public record SpellUse(ResourceLocation id, String use, float allyHealthBelow, int minWounded, float priority) {
+    /**
+     * @param keepDistance whether he fights from where this spell reaches. False for a spell cast in passing by somebody who fights hand to hand
+     * @param strongestSchool only while its school is the one his equipment makes strongest, so the staff decides which spells he casts
+     */
+    public record SpellUse(ResourceLocation id, String use, float allyHealthBelow, int minWounded, float priority, boolean keepDistance, boolean strongestSchool) {
         public static final Codec<SpellUse> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("id").forGetter(SpellUse::id),
                 StrictField.oneOf("attack", "heal").fieldOf("use").forGetter(SpellUse::use),
                 StrictField.of(Codec.floatRange(0, 1), "ally_health_below", 0.75F).forGetter(SpellUse::allyHealthBelow),
                 StrictField.of(Codec.intRange(1, 64), "min_wounded", 1).forGetter(SpellUse::minWounded),
-                StrictField.of(Codec.FLOAT, "priority", 5F).forGetter(SpellUse::priority)
+                StrictField.of(Codec.FLOAT, "priority", 5F).forGetter(SpellUse::priority),
+                StrictField.of(Codec.BOOL, "keep_distance", true).forGetter(SpellUse::keepDistance),
+                StrictField.of(Codec.BOOL, "strongest_school", false).forGetter(SpellUse::strongestSchool)
         ).apply(i, SpellUse::new));
     }
 }

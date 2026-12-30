@@ -17,12 +17,15 @@ public final class Purse {
     /** Change that found no room. Handed over after the purchase. */
     private final List<ItemStack> surplus = new ArrayList<>();
     public int levels;
+    /** Money that is no item, from a currency mod. */
+    private long money;
 
     public static Purse of(Player p) {
         var x = new Purse();
         for (var s : p.getInventory().items) x.items.add(s.copy());
         for (var s : p.getInventory().offhand) x.items.add(s.copy());
         x.levels = p.experienceLevel;
+        if (Money.installed() != null) x.money = Money.installed().of(p);
         return x;
     }
 
@@ -39,6 +42,16 @@ public final class Purse {
             int n = Math.min(amount, s.getCount());
             s.shrink(n); amount -= n;
         }
+        return true;
+    }
+
+    /** Money first, then coins, with change in coins. All or nothing. */
+    public boolean pay(long price) {
+        var mod = Money.installed();
+        if (mod == null || price > 1_000_000) return false;
+        if (money >= price) { money -= price; return true; }
+        if (!new Cost.Coins((int) (price - money), mod.coins()).takeCoins(this)) return false;
+        money = 0;
         return true;
     }
 
@@ -61,6 +74,7 @@ public final class Purse {
             if (!ItemStack.matches(slot.get(at), s)) slot.set(at, s.isEmpty() ? ItemStack.EMPTY : s.copy());
         }
         if (levels != p.experienceLevel) p.giveExperienceLevels(levels - p.experienceLevel);
+        if (Money.installed() != null && Money.installed().of(p) != money) Money.installed().set(p, money);
         inv.setChanged();
         for (var s : surplus) if (!p.getInventory().add(s.copy())) p.drop(s.copy(), false);
         surplus.clear();

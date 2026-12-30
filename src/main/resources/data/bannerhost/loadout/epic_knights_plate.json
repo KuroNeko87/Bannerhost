@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:knight",
+    "bannerhost:paladin",
+    "bannerhost:halberdier"
+  ],
+  "items": [
+    "magistuarmory:armet",
+    "magistuarmory:knight_chestplate",
+    "magistuarmory:knight_leggings",
+    "magistuarmory:knight_boots"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "#c:ingots/steel",
+      "count": 24
+    },
+    {
+      "type": "coins",
+      "price": 18,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

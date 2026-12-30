@@ -269,10 +269,12 @@ final class HostTests {
     // ---- crash matrix: the process dies with only some of the files written ----
 
     static final UUID VETERAN = UUID.fromString("22222222-2222-2222-2222-222222222222");
+    /** In nuggets, wherever it is kept. */
+    static long wealth() { return Money.installed() != null ? Money.installed().of(p) / 50 : money(p); }
     static String part() { return System.getProperty("bannerhost.crash", "none"); }
 
     static void crashWrite(Script t) {
-        t.section("crash, saved: " + part()).run(() -> { at = nextSite(); p = enter("Gambler", 3); p.getInventory().add(new ItemStack(Items.GOLD_NUGGET, 20)); p.getInventory().add(new ItemStack(Items.IRON_INGOT, 3)); p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 8)); p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 180, 0); board = board(p, at, null);
+        t.section("crash, saved: " + part()).run(() -> { at = nextSite(); p = enter("Gambler", 3); if (Money.installed() != null) Money.installed().set(p, 1000); else p.getInventory().add(new ItemStack(Items.GOLD_NUGGET, 20)); p.getInventory().add(new ItemStack(Items.IRON_INGOT, 3)); p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 8)); p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.5, 180, 0); board = board(p, at, null);
               a = soldier(at, 6, 0, "x", "bannerhost:militia", null, null); a.soldierId = VETERAN; a.standing.faction = null; a.standing.owner = p.getUUID(); a.experience = 100; a.guardHere(); }).pause(5)
          .run(() -> { server.saveEverything(false, true, true); }).pause(40)
          .run(() -> { // everything is on disk. Now two purchases and a promotion...
@@ -288,7 +290,7 @@ final class HostTests {
     static void crashRead(Script t) {
         boolean paid = part().equals("player") || part().equals("all");
         t.section("after the crash, saved: " + part()).run(() -> { at = new BlockPos(200, -60, 0); p = join("Gambler", at.offset(3, 0, 0)); }).pause(160)
-         .check("gold matches what was saved", () -> money(p) == (paid ? 20 - 2 - 1 - 3 : 20), () -> money(p))
+         .check("gold matches what was saved", () -> wealth() == (paid ? 20 - 2 - 1 - 3 : 20), () -> wealth())
          .check(paid ? "the paid recruit exists exactly once" : "the unpaid recruit does not exist", () -> recruits() == (paid ? 1 : 0), () -> recruits())
          .check(paid ? "the paid promotion holds" : "the unpaid promotion is undone", () -> veteran().intendedClass().equals(paid ? MAA : MILITIA) && veteran().experience == (paid ? 0 : 100), () -> veteran().intendedClass() + ", experience " + veteran().experience)
          .check(paid ? "the paid sword is there once" : "the unpaid sword is gone", () -> swords() == (paid ? 1 : 0), () -> swords())

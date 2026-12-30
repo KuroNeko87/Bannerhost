@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:man_at_arms",
+    "bannerhost:spearman",
+    "bannerhost:sellsword",
+    "bannerhost:pikeman",
+    "bannerhost:crossbowman",
+    "bannerhost:arbalestier"
+  ],
+  "items": [
+    "magistuarmory:norman_helmet",
+    "magistuarmory:chainmail_chestplate",
+    "magistuarmory:chainmail_leggings",
+    "magistuarmory:chainmail_boots"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 16
+    },
+    {
+      "type": "coins",
+      "price": 6,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "tier": 3,
+  "required_mods": [
+    "wizards"
+  ],
+  "required_capabilities": [
+    "spell_casting"
+  ],
+  "fallback": "town_guard:guard",
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "wizards:staff_fire",
+        "wizards:wand_fire"
+      ]
+    }
+  },
+  "cast_cost": "soldier",
+  "spells": [
+    {
+      "id": "wizards:fire_blast",
+      "use": "attack",
+      "priority": 5
+    },
+    {
+      "id": "wizards:fire_breath",
+      "use": "attack",
+      "priority": 7
+    }
+  ]
+}

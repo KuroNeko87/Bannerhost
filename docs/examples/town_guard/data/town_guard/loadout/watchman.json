@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "classes": [
+    "town_guard:guard"
+  ],
+  "items": [
+    "bannerhost:iron_spear",
+    "minecraft:shield",
+    "minecraft:chainmail_chestplate"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "#minecraft:planks",
+      "count": 8
+    },
+    {
+      "type": "items",
+      "item": "minecraft:emerald",
+      "count": 4
+    }
+  ]
+}

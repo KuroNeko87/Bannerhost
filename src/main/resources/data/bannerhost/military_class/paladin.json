@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "tier": 4,
+  "required_mods": [
+    "paladins"
+  ],
+  "required_capabilities": [
+    "spell_casting"
+  ],
+  "fallback": "bannerhost:man_at_arms",
+  "attributes": {
+    "minecraft:generic.max_health": 10
+  },
+  "equipment": {
+    "mainhand": {
+      "allow": [
+        "#bannerhost:holy_weapons",
+        "#minecraft:swords",
+        "#bannerhost:one_handed"
+      ],
+      "deny": [
+        "#bannerhost:polearms"
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "paladins:flash_heal",
+      "use": "heal",
+      "priority": 8,
+      "ally_health_below": 0.4
+    },
+    {
+      "id": "paladins:judgement",
+      "use": "attack",
+      "priority": 6,
+      "keep_distance": false
+    }
+  ]
+}

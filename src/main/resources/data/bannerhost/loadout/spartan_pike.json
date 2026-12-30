@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "classes": [
+    "bannerhost:pikeman"
+  ],
+  "items": [
+    "spartan_weaponry_unofficial:iron_pike"
+  ],
+  "costs": [
+    {
+      "type": "items",
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    {
+      "type": "coins",
+      "price": 3,
+      "values": {
+        "minecraft:gold_nugget": 1,
+        "minecraft:gold_ingot": 9,
+        "minecraft:gold_block": 81
+      }
+    }
+  ]
+}

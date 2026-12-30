@@ -11,6 +11,8 @@ import java.util.List;
 /** Finds the profile for a weapon. An optional module may replace the source; the native one always works. */
 public final class WeaponProfiles {
     private WeaponProfiles() {}
+    /** Counts only where no weapon mod knows better. */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> TWO_HANDED = net.minecraft.tags.ItemTags.create(com.kuroneko87.bannerhost.Bannerhost.id("two_handed"));
 
     public interface Source { @Nullable WeaponProfile find(ItemStack stack); }
 
@@ -25,6 +27,6 @@ public final class WeaponProfiles {
             var p = source.find(stack);
             if (p != null) return p;
         }
-        return new WeaponProfile("native", soldier.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE), false, null, NATIVE, false, 5);
+        return new WeaponProfile("native", soldier.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE), stack.is(TWO_HANDED), null, NATIVE, false, 5);
     }
 }

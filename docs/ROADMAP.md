@@ -37,7 +37,7 @@ State: built, finished on 2026-12-29. Flight and rallying confirmed by hand in t
 
 ## 0.7 Army management
 
-State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
+State: built, all automatic criteria met on 2026-12-29. The squad screen was seen by hand in the full pack, and the way on to 0.8 approved.
 
 | Criterion | Shown by |
 |---|---|
@@ -49,15 +49,17 @@ State: built, all automatic criteria met on 2026-12-29. Open: playing by hand.
 
 ## 0.8 Integrations
 
+State: built, all automatic criteria met on 2026-12-30. Open: playing by hand in the full pack.
+
 | Criterion | Shown by |
 |---|---|
 | Battlemages, healers and paladins of the RPG Series can be recruited and promoted, fight with their spells, and fall back to an ordinary class when the mods are missing | Tests with and without the mods, in the full pack |
-| Every spell that a delivered class uses has been cast by a soldier in a test. Other spells stay candidates | List of tested spells |
+| Every spell that a delivered class uses has been cast by a soldier in a test. Other spells stay candidates | [List of tested spells](INTEGRATIONS.md#spells-that-have-been-cast-by-soldiers) |
 | Other mods extend the class tree by branches in data files that only load with the mod: Epic Knights and Spartan Weaponry for equipment, the RPG Series for magic, healing and further shooting | Tests with and without the mods |
 | Curios on soldiers count and survive saving | Server tests |
 | One currency mod can pay for recruits, promotions and equipment | Transaction and crash tests |
 | Two-handed weapons are recognised without Better Combat | Server tests |
-| Recruitment pools, prices, equipment rules and tactics can be changed in data or settings, and each has an example | Documents and tests |
+| Recruitment pools, prices, equipment rules and tactics can be changed in data or settings, and each has an example | [Example datapack](examples/README.md), loaded in a test |
 
 ## 0.9 Beta
 

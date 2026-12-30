@@ -44,6 +44,7 @@ public final class SpellCastAction implements CombatAction {
     private final SpellCooldownManager cooldowns;
     private final String costPolicy;
     private final boolean ticksCooldowns;
+    private final Schools schools;
 
     public int released, ticksFired, interrupted, refusedForCost, lastCastTicks, lastCooldown;
 
@@ -55,8 +56,8 @@ public final class SpellCastAction implements CombatAction {
     /** What the last payment took, and from where. */
     private final List<Map.Entry<Container, net.minecraft.world.item.ItemStack>> taken = new java.util.ArrayList<>();
 
-    SpellCastAction(SoldierClass.SpellUse use, SpellCooldownManager cooldowns, String costPolicy, boolean ticksCooldowns) {
-        this.use = use; this.cooldowns = cooldowns; this.costPolicy = costPolicy; this.ticksCooldowns = ticksCooldowns;
+    SpellCastAction(SoldierClass.SpellUse use, SpellCooldownManager cooldowns, String costPolicy, boolean ticksCooldowns, Schools schools) {
+        this.use = use; this.cooldowns = cooldowns; this.costPolicy = costPolicy; this.ticksCooldowns = ticksCooldowns; this.schools = schools;
     }
 
     @Override public String id() { return use.id().toString(); }
@@ -75,8 +76,12 @@ public final class SpellCastAction implements CombatAction {
     public float score(Soldier s, @Nullable LivingEntity enemy) {
         var h = spell(s);
         if (h == null || h.value().active == null || cooldowns.isCoolingDown(h)) return 0;
+        if (use.strongestSchool() && !schools.strongest(s, h.value().school)) return 0;
         var target = pick(s, enemy, h);
         if (target == null) return 0;
+        // Everybody has a little power with empty hands. Whose class prescribes a weapon needs it for his spells too.
+        if (s.getMainHandItem().isEmpty() && com.kuroneko87.bannerhost.military.ClassRegistry.get(s.activeClass()).equipment().containsKey("mainhand")) return 0;
+        if (Schools.power(s, h.value().school).baseValue() <= 0) return 0;
         if (!canPay(s, h.value())) { refusedForCost++; return 0; }
         return 10 + use.priority();
     }
@@ -169,7 +174,7 @@ public final class SpellCastAction implements CombatAction {
     }
 
     private SpellExecution.ImpactContext context(Soldier s) {
-        return new SpellExecution.ImpactContext().power(SpellPower.getSpellPower(spell.value().school, s)).target(SpellIntents.focusMode(spell.value()));
+        return new SpellExecution.ImpactContext().power(Schools.power(s, spell.value().school)).target(SpellIntents.focusMode(spell.value()));
     }
 
     private boolean deliver(Soldier s, SpellExecution.ImpactContext ctx) {
@@ -239,6 +244,6 @@ public final class SpellCastAction implements CombatAction {
     }
 
     @Override public boolean interruptedBy(Interruption cause) { return true; }
-    @Override public double preferredDistance(Soldier s) { return spell(s) == null || use.use().equals("heal") ? 0 : SpellParameters.getRange(s, spell) * 0.7; }
+    @Override public double preferredDistance(Soldier s) { return spell(s) == null || use.use().equals("heal") || !use.keepDistance() ? 0 : Math.min(SpellParameters.getRange(s, spell), s.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE)) * 0.7; }
     @Override public boolean rooted() { return true; }
 }
