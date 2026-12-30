@@ -63,7 +63,7 @@ State: built, all automatic criteria met on 2026-12-30. Open: playing by hand in
 
 ## 0.9 Beta
 
-State: built, all automatic criteria met on 2026-12-30, see [BETA.md](BETA.md). Open: the automatic run in the full pack on a real computer, several people playing together, and the balance of a longer game.
+State: built, all automatic criteria met on 2026-12-30, see [BETA.md](BETA.md). The automatic run in the full pack on a real computer is done, and 0.9.1 corrects what it found. Open: several people playing together, and the balance of a longer game.
 
 No new features.
 

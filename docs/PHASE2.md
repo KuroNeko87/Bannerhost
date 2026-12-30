@@ -146,6 +146,13 @@ Version 0.9.0, see [BETA.md](BETA.md):
 | Worlds of five earlier versions, and mods taken away and brought back | All groups passed |
 | Monsters of the pack | 136 types hunt soldiers, 55 do not. Of Gaia 39 and 16, of Iron's Spells 7 and 6 |
 
+Version 0.9.0 in the full pack on a real computer, 421 jars, real client, 2026-12-30: 211 of 214. Nothing of Bannerhost failed or stopped the game. The three:
+
+- **The iron spear could not be made in a grid** (two checks). OverForged turns recipes of equipment into work at the anvil, also ours, which already start with a forged head. It leaves recipes under Overgeared's own name alone, so ours are there now. Pike and halberd were only spared because it could not convert them.
+- 32 two-handed weapons of mods that only the full pack has were not in `bannerhost:two_handed`. Without effect in the pack, where Better Combat says it. Added.
+
+Version 0.9.1 with both corrected, beside the pack jars and OverForged: integrations 87 of 87.
+
 ## Open
 
 - The way round an enemy is a straight line to a point beside him. In narrow country a wing may not get there and attacks after 20 seconds from where it is.

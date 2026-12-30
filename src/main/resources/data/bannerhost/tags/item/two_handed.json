@@ -848,6 +848,134 @@
     {
       "id": "irons_spellbooks:twilight_gale",
       "required": false
+    },
+    {
+      "id": "fantasy_weapons:weapon_dragons_doom",
+      "required": false
+    },
+    {
+      "id": "fantasy_weapons:weapon_crimson_reaper",
+      "required": false
+    },
+    {
+      "id": "fantasy_weapons:weapon_black_katana",
+      "required": false
+    },
+    {
+      "id": "fantasy_weapons:weapon_rivers_of_blood",
+      "required": false
+    },
+    {
+      "id": "fantasy_weapons:weapon_nagakiba",
+      "required": false
+    },
+    {
+      "id": "fantasy_weapons:weapon_hand_of_malenia",
+      "required": false
+    },
+    {
+      "id": "fantasy_weapons:weapon_great_katana",
+      "required": false
+    },
+    {
+      "id": "fantasy_weapons:weapon_ronin_katana",
+      "required": false
+    },
+    {
+      "id": "aquamirae:terrible_cleaver",
+      "required": false
+    },
+    {
+      "id": "aquamirae:terrible_blade",
+      "required": false
+    },
+    {
+      "id": "aquamirae:shatterspike",
+      "required": false
+    },
+    {
+      "id": "alexsmobsdelight:mantis_shrimp_scythe",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:wooden_lute",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:diamond_lute",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:netherite_lute",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:golden_lyre",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:diamond_lyre",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:netherite_lyre",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:ender_dragon_lute",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:elder_guardian_lyre",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:unique_lute_0",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:unique_lute_1",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:unique_lyre_0",
+      "required": false
+    },
+    {
+      "id": "bards_rpg:unique_lyre_1",
+      "required": false
+    },
+    {
+      "id": "weaponmod:katana.wood",
+      "required": false
+    },
+    {
+      "id": "weaponmod:katana.stone",
+      "required": false
+    },
+    {
+      "id": "weaponmod:katana.iron",
+      "required": false
+    },
+    {
+      "id": "weaponmod:katana.gold",
+      "required": false
+    },
+    {
+      "id": "weaponmod:katana.diamond",
+      "required": false
+    },
+    {
+      "id": "weaponmod:katana.netherite",
+      "required": false
+    },
+    {
+      "id": "sleepy_hollows:spectral_waraxe",
+      "required": false
+    },
+    {
+      "id": "loot_n_explore:guards_frost_lance",
+      "required": false
     }
   ]
 }
