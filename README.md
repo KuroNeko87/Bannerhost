@@ -2,7 +2,7 @@
 
 Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.21.1, NeoForge. The branch `main` has the version for 1.20.1, Forge.
 
-**Status: recruitment, a class tree with ranks, morale, squads, tactics, army management and integrations with other mods work. A beta follows. Not meant for real worlds yet.** The way to 1.0 is in the [roadmap](docs/ROADMAP.md).
+**Status: recruitment, a class tree with ranks, morale, squads, tactics, army management and integrations with other mods work. This is a beta: worlds from here on will keep working with later versions. Make a backup all the same.** The way to 1.0 is in the [roadmap](docs/ROADMAP.md).
 
 - One configurable soldier type. Classes, equipment and spells come from data packs.
 - Works alone. The RPG Series (mages, priests, paladins, rangers), Epic Knights, Spartan Weaponry, Better Combat, Curios and Numismatic Overhaul are optional.
@@ -17,6 +17,7 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [ARMY.md](docs/ARMY.md) | Squads, army screen, patrols, garrisons and shared command |
 | [INTEGRATIONS.md](docs/INTEGRATIONS.md) | Magic, trinkets, money and equipment of other mods |
 | [examples](docs/examples/README.md) | A datapack to start from |
+| [BETA.md](docs/BETA.md) | What was tested for 0.9, speed, known limits |
 | [ORIGINAL.md](docs/ORIGINAL.md) | Every rule of Mine & Blade: Commander and what became of it |
 | [PHASE0.md](docs/PHASE0.md) | What has been proven, and what has not |
 | [DECISIONS.md](docs/DECISIONS.md) | Decisions and their reasons |

@@ -2,6 +2,12 @@
 
 Newest first. "Approved" means approved by the project owner.
 
+## 2026-12-30, beta
+
+- What this game cannot read is kept as raw data instead of being dropped, also in the pack and for trinkets. Minecraft itself drops it, but an army is harder to replace than a chest.
+- A soldier who changes hands stops following. The new owner may be far away, so he does not run off to him either.
+- Worlds made by the released versions themselves are part of the tests. Worlds imitated from memory would only contain what somebody thought of.
+
 ## 2026-12-30, equipment for sale is optional
 
 - Approved: one setting takes equipment off sale and lets everybody arrive with stone and leather. In a pack built around forging, an army must not be a shortcut to iron.

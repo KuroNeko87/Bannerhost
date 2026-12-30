@@ -82,6 +82,8 @@ public final class ServerTests {
             case "pack_world" -> { ClientScenes.waitForPlayer(script); PackTests.environment(script); PackTests.world(script); }
             case "pack_flat_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); packFlat(); }
             case "pack_world_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); PackTests.environment(script); PackTests.world(script); }
+            case "pack_beta" -> { ClientScenes.waitForPlayer(script); packBeta(); }
+            case "pack_beta_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); packBeta(); }
             case "pack_rest" -> { ClientScenes.waitForPlayer(script); packRest(); }
             case "pack_rest_rehearsal" -> { ClientScenes.rehearse(); ClientScenes.waitForPlayer(script); packRest(); }
             case "pack_weapons" -> PackTests.equipment(script);
@@ -110,6 +112,13 @@ public final class ServerTests {
             case "travel_write" -> PhaseOneTests.crashWrite(script);
             case "travel_read" -> PhaseOneTests.crashRead(script);
             case "monsters" -> { ClientScenes.rehearse(); MonsterTests.add(script); } // with a player far away, as in a real game
+            case "net" -> NetTests.add(script);
+            case "beta" -> BetaTests.add(script);
+            case "mods_write" -> BetaTests.write(script);
+            case "mods_without" -> BetaTests.without(script);
+            case "mods_back" -> BetaTests.back(script);
+            case "old_write" -> OldWorld.write(script);
+            case "old_read" -> OldWorld.read(script);
             case "host" -> HostTests.add(script);
             case "bench_squads" -> Bench.squads(script);
             case "bench" -> Bench.add(script);
@@ -127,7 +136,7 @@ public final class ServerTests {
     }
 
     /** Tests that run inside a real client. */
-    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "pack_flat", "pack_world", "pack_rest");
+    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "pack_flat", "pack_world", "pack_rest", "pack_beta");
 
     /** From the command line, or from a file in the game folder, which a launcher that is already open cannot overlook. */
     static final boolean BY_FILE = System.getProperty("bannerhost.test") == null && Files.exists(Path.of("bannerhost-test-mode.txt"));
@@ -142,6 +151,14 @@ public final class ServerTests {
     private static void packFlat() { PackTests.environment(script); PackTests.equipment(script); PackTests.show(script); PackTests.monsters(script); PackTests.load(script); regression(); ClientScenes.add(script); }
 
     /** What was left when the first run with the full 1.21.1 pack had to be stopped. Reloads nothing: four reloads of 495 mods brought the game to its knees. */
+    /** One start of the full pack for 0.9: what is new since the last one there. Reloads nothing, and starts from the default settings whatever the instance has, in memory only. */
+    private static void packBeta() {
+        script.run(ServerTests::defaults); PackTests.environment(script);
+        IntegrationTests.add(script); BetaTests.add(script); ArmyTests.add(script); MoraleTests.add(script); ClientScenes.add(script);
+    }
+    private static void defaults() { for (var f : com.kuroneko87.bannerhost.Config.class.getFields()) try { if (f.get(null) instanceof net.neoforged.neoforge.common.ModConfigSpec.ConfigValue<?> v) reset(v); } catch (ReflectiveOperationException e) { throw new RuntimeException(e); } }
+    private static <T> void reset(net.neoforged.neoforge.common.ModConfigSpec.ConfigValue<T> v) { tweak(v, v.getDefault()); }
+
     private static void packRest() {
         PackTests.environment(script); MonsterTests.add(script);
         if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
@@ -159,6 +176,7 @@ public final class ServerTests {
         MoraleTests.add(script);
         ArmyTests.add(script);
         IntegrationTests.add(script);
+        BetaTests.add(script);
         MonsterTests.add(script);
         if (CompatManager.has("weapon_profiles")) BetterCombatTests.add(script);
         if (CompatManager.has("spell_casting")) SpellTests.add(script);

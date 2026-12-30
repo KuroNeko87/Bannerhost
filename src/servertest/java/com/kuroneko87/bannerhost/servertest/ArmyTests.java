@@ -24,6 +24,9 @@ import static com.kuroneko87.bannerhost.servertest.SquadTests.*;
 /** Fear of going back, patrols, garrisons, names, the army screen and rights over single squads. */
 final class ArmyTests {
     static final List<Integer> LEGS = new ArrayList<>(); static Soldier s; static boolean flag; static double close; static int count; static Map<UUID, BlockPos> posts = Map.of(); static ServerPlayer other;
+    static final Set<String> STRANGERS = new TreeSet<>();
+    /** Who else is about. Some mods bring people of their own into any world. */
+    static void strangers() { for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, s.getBoundingBox().inflate(40), e -> e != s && !(e instanceof ServerPlayer) && !MoraleTests.foes.contains(e))) STRANGERS.add(e.getType().toShortString() + " " + com.kuroneko87.bannerhost.allegiance.Allegiance.stance(s, e) + " at " + e.blockPosition().subtract(at).toShortString()); }
     static final BlockPos FAR = new BlockPos(3008, 0, 3008);
 
     static List<Soldier> group(int n, double x, double z) { var out = new ArrayList<Soldier>(); for (int i = 0; i < n; i++) out.add(mine(x + i % 4, z - i / 4, Order.FREE)); return out; }
@@ -38,8 +41,8 @@ final class ArmyTests {
     static void add(Script t) {
         t.section("fear of going back").run(() -> { at = nextSite(); leave(p); p = enter("Marshal", 0); horn(p); go(level, at.offset(0, 0, -40)); s = MoraleTests.man("recruit", "minecraft:iron_sword", null, 0, 0); s.guardHere(); MoraleTests.scare(5, 4); s.morale.change(-30); }).until(100, () -> s.morale.fleeing())
          .until(600, () -> !s.morale.fleeing()).run(() -> { close = 99; count = 0; });
-        for (int i = 0; i < 60; i++) t.pause(10).run(() -> { close = Math.min(close, MoraleTests.foes.stream().mapToDouble(e -> e.distanceTo(s)).min().orElse(99)); if (s.morale.fleeing()) count++; });
-        t.check("he does not go back while they are there", () -> close > 10 && count == 0 && s.morale.afraid(), () -> "nearest " + Math.round(close) + ", fleeing " + count + " times, at " + s.blockPosition().subtract(at).toShortString())
+        for (int i = 0; i < 60; i++) t.pause(10).run(() -> { strangers(); close = Math.min(close, MoraleTests.foes.stream().mapToDouble(e -> e.distanceTo(s)).min().orElse(99)); if (s.morale.fleeing()) count++; });
+        t.check("he does not go back while they are there", () -> close > 10 && count == 0 && s.morale.afraid(), () -> "nearest " + Math.round(close) + ", fleeing " + count + " times, at " + s.blockPosition().subtract(at).toShortString() + ", strangers " + STRANGERS.stream().limit(12).toList())
          .run(() -> MoraleTests.foes.forEach(Entity::discard)).until(500, () -> from(s, at) < 2.2).check("and returns to his post when they are gone", () -> from(s, at) < 2.2 && !s.morale.afraid(), () -> s.blockPosition().subtract(at).toShortString())
          .run(() -> { MoraleTests.scare(5, 4); s.morale.change(-60); }).until(100, () -> s.morale.fleeing()).until(600, () -> !s.morale.fleeing()).pause(5).run(() -> { flag = s.morale.afraid(); go(level, s.blockPosition().offset(2, 0, 0)); Command.follow(p); })
          .check("a new order counts more", () -> flag && !s.morale.afraid(), () -> flag).run(() -> { MoraleTests.foes.forEach(Entity::discard); s.discard(); });

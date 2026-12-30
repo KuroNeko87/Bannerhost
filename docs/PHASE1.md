@@ -161,7 +161,7 @@ Cost: 200 zombies take 5.4 ms per tick without the goal and 5.5 ms with it when 
 ## Open
 
 - Playing by hand: the board, its screen, the skins and a promotion have been seen in a real game and work. Still to be judged: orders by horn, the rally point and the feel of a night fight.
-- Ownership transfer between players in multiplayer (`/bannerhost give` and `accept`) and `/bannerhost commander` are untested.
+- Ownership transfer between players (`/bannerhost give` and `accept`) was tested with two real games in 0.9, see [BETA.md](BETA.md). `/bannerhost commander` was not.
 - 121 of the pack's 286 kinds of weapon have not been seen striking in the full pack. Their values are read correctly.
 - In the full pack 53 kinds of monster have their own targeting code and ignore soldiers until struck, 9 more have our goal but did not hunt within 10 seconds, and 7 disappeared before they could be judged. See [COMPATIBILITY.md](COMPATIBILITY.md).
 - Without Better Combat, two-handed weapons are not recognised as such.

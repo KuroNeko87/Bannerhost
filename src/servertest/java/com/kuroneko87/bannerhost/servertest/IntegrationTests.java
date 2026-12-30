@@ -117,7 +117,10 @@ final class IntegrationTests {
     static List<String> disagree() {
         if (!CompatManager.has("weapon_profiles")) return List.of();
         var out = new ArrayList<String>(); var who = soldier(at, 9, 9, "t:red", "bannerhost:militia", null, null);
-        for (var i : BuiltInRegistries.ITEM) { var x = new ItemStack(i); var w = WeaponProfiles.of(x, who); if (Wielding.isWeapon(x) && w.source().equals("bettercombat") && w.twoHanded() != x.is(WeaponProfiles.TWO_HANDED)) out.add(BuiltInRegistries.ITEM.getKey(i) + (w.twoHanded() ? " two" : " one")); }
+        for (var i : BuiltInRegistries.ITEM) { var from = BuiltInRegistries.ITEM.getKey(i).getNamespace();
+            // Spartan's weapon data for Better Combat is a mod of its own, and spartan_compat calls hammers and spears one-handed that Spartan calls two-handed.
+            if (from.equals("spartan_weaponry_unofficial") && !mod("spartan_bc") || from.equals("spartan_compat")) continue;
+            var x = new ItemStack(i); var w = WeaponProfiles.of(x, who); if (Wielding.isWeapon(x) && w.source().equals("bettercombat") && w.twoHanded() != x.is(WeaponProfiles.TWO_HANDED)) out.add(BuiltInRegistries.ITEM.getKey(i) + (w.twoHanded() ? " two" : " one")); }
         who.discard(); return out;
     }
 

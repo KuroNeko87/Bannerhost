@@ -89,6 +89,8 @@ public final class HostCommands {
         var e = o == null || host == null ? null : host.entry(o.soldier);
         // The giver must still own the soldier, and the receiver must have room.
         if (e == null || !e.alive() || p.serverLevel().getGameTime() > o.until || !o.from.equals(e.standing.owner) || host.owned(p.getUUID()) >= com.kuroneko87.bannerhost.Config.MAX_SOLDIERS.get()) { c.getSource().sendFailure(Component.translatable("bannerhost.refused.unknown")); return 0; }
+        // Whom he followed was his old owner, or somebody that owner had lent him to. He waits here for the new one.
+        if (e.order.kind() == Order.Kind.FOLLOW) { var s = host.live(e.id); if (s != null) s.guardHere(); else host.order(e, Order.guard(e.dimension, e.pos)); }
         e.standing.owner = p.getUUID();
         e.standing.commanders.clear();
         e.squad = 0;

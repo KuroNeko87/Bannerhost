@@ -134,9 +134,20 @@ Version 0.8.0, with the integrations of [INTEGRATIONS.md](INTEGRATIONS.md):
 
 Version 0.8.1, with the setting `sell_equipment`, a stone spear and forged heads from Overgeared: the integration tests alone 25 of 25, beside the pack jars 87 of 87. Nothing else was touched.
 
+Version 0.9.0, see [BETA.md](BETA.md):
+
+| Run | Result |
+|---|---|
+| Everything, standalone | 386 of 386 |
+| Everything beside 97 jars from the 1.21.1 pack as it was on 2026-12-30, with FTB Chunks and Teams, Grimoire of Gaia and Iron's Spells new in it | 509 of 510. The miss was real: eight two-handed weapons of Iron's Spells were unknown as such without Better Combat. Added, and the group repeated beside the pack, 87 of 87 |
+| The same beside the pack as it was before | 510 of 510 without Villager Patrols, whose patrols walk into the tests. 508 of 510 with them |
+| Two real games on a dedicated server | 28 of 28 |
+| Real client, pictures | 23 of 23 |
+| Worlds of five earlier versions, and mods taken away and brought back | All groups passed |
+| Monsters of the pack | 136 types hunt soldiers, 55 do not. Of Gaia 39 and 16, of Iron's Spells 7 and 6 |
+
 ## Open
 
 - The way round an enemy is a straight line to a point beside him. In narrow country a wing may not get there and attacks after 20 seconds from where it is.
-- Rights over squads are tested with simulated players on a real server, not with several people yet.
 - A patrol whose chunks are asleep stands still.
-- The open points of [Phase 1](PHASE1.md) remain, among them untested transfers of ownership in multiplayer.
+- The open points of [Phase 1](PHASE1.md) remain.

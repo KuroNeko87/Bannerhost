@@ -31,7 +31,7 @@ public final class ClientTest {
             return;
         }
         if (mc.level == null) return;
-        mc.options.hideGui = true;
+        mc.options.hideGui = true; mc.options.pauseOnLostFocus = false;
         for (Runnable r; (r = ClientScenes.CLIENT.poll()) != null; ) try { r.run(); } catch (RuntimeException x) { x.printStackTrace(); } // a failed picture must not end the game
         if (ClientScenes.finished && ++ending > 40) mc.stop();
     }
@@ -43,6 +43,7 @@ public final class ClientTest {
         }); }
     }
 
+    static ClientScenes.Eyes eyes() { return new RealEyes(); }
     private static final class RealEyes implements ClientScenes.Eyes {
         @Override public void picture(String name) { var mc = Minecraft.getInstance(); Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), c -> {}); }
         @Override public boolean beaming(int entity) { return Minecraft.getInstance().level.getEntity(entity) instanceof Soldier s && SpellEyes.beaming(s); }

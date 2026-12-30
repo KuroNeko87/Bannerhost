@@ -70,6 +70,8 @@ public class Soldier extends PathfinderMob {
     /** What it can currently act as. Recomputed, never saved. */
     private ResourceLocation activeClass = ClassRegistry.DEFAULT;
     private int classGeneration = -1;
+    /** His health as it was written, for the first moments after loading. -1 afterwards. */
+    private float savedHealth = -1;
     public int experience;
     /** All he has ever learned. Promotions do not spend it, and it alone decides his rank. */
     public int service;
@@ -91,6 +93,12 @@ public class Soldier extends PathfinderMob {
 
     private final Map<UUID, Long> provokers = new HashMap<>();
     private int stunnedUntil;
+
+    /**
+     * How a soldier is written. 1: until 0.5. 2: service and morale, from 0.6. 3: trinkets, from 0.9.
+     * Whoever changes what is written raises this, reads the older ones as well, and adds a world of the last release to the tests.
+     */
+    public static final int FORMAT = 3;
 
     public Soldier(EntityType<? extends Soldier> type, Level level) {
         super(type, level);
@@ -143,7 +151,8 @@ public class Soldier extends PathfinderMob {
             var i = BuiltInRegistries.ATTRIBUTE.getHolder(id).map(this::getAttribute).orElse(null);
             if (i != null) i.addTransientModifier(new AttributeModifier(CLASS_BONUS, bonus, AttributeModifier.Operation.ADD_VALUE));
         });
-        setHealth(getMaxHealth() * share);
+        // What his class and his trinkets add is not saved. Until it is there again, his saved health counts and not a share of too small a whole.
+        setHealth(savedHealth >= 0 ? savedHealth : getMaxHealth() * share);
         var list = new ArrayList<CombatAction>();
         list.add(new MeleeAction());
         list.add(new BowAction());
@@ -157,6 +166,8 @@ public class Soldier extends PathfinderMob {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (classGeneration != ClassRegistry.generation()) refreshClass();
+        if (tickCount == 5) wearAgain();
+        if (savedHealth >= 0 && tickCount >= 6) { if (isAlive() && hurtTime == 0 && getHealth() < savedHealth) setHealth(savedHealth); savedHealth = -1; }
         // Empty-handed, because his weapon broke or he never took it up: he draws what he carries.
         if (getMainHandItem().isEmpty() && getTarget() != null && tickCount % 20 == 0) equipFromPack();
         morale.tick();
@@ -548,7 +559,7 @@ public class Soldier extends PathfinderMob {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("DataVersion", 2);
+        tag.putInt("DataVersion", FORMAT);
         tag.putInt("Service", service); tag.putFloat("Morale", morale.carried());
         tag.putUUID("SoldierId", soldierId);
         tag.putString("Class", intendedClass.toString());
@@ -570,6 +581,7 @@ public class Soldier extends PathfinderMob {
             for (int i = 0; i < raw.size() && i < out.size(); i++)
                 if (!raw.getCompound(i).isEmpty()) { if (out.getCompound(i).isEmpty()) out.set(i, raw.getCompound(i).copy()); else gone.add(raw.getCompound(i).copy()); }
         });
+        saveTrinkets(tag);
         tag.put("LostGear", gone); // unknown items whose slot has been filled again
     }
 
@@ -582,7 +594,7 @@ public class Soldier extends PathfinderMob {
             boolean any = false;
             for (int i = 0; i < list.size(); i++) {
                 var item = list.getCompound(i);
-                boolean unknown = item.contains("id") && !BuiltInRegistries.ITEM.containsKey(ResourceLocation.tryParse(item.getString("id")));
+                boolean unknown = unreadable(item);
                 keep.add(unknown ? item.copy() : new CompoundTag());
                 any |= unknown;
             }
@@ -597,16 +609,60 @@ public class Soldier extends PathfinderMob {
         morale.carried(tag.contains("Morale") ? tag.getFloat("Morale") : rank().morale());
         if (tag.contains("Look")) setLook(tag.getInt("Look"));
         standing.load(tag.getCompound("Standing"));
-        pack.fromTag(tag.getList("Pack", Tag.TAG_COMPOUND), registryAccess());
+        var packed = tag.getList("Pack", Tag.TAG_COMPOUND);
+        pack.fromTag(packed, registryAccess());
         order = Order.load(tag.getCompound("Order"));
         purchases.clear();
         for (var x : tag.getList("Purchases", Tag.TAG_INT_ARRAY)) purchases.add(NbtUtils.loadUUID(x));
         lost.clear();
         for (var x : tag.getList("LostGear", Tag.TAG_COMPOUND)) {
-            var id = ResourceLocation.tryParse(((CompoundTag) x).getString("id"));
-            if (id != null && BuiltInRegistries.ITEM.containsKey(id)) pack.addItem(ItemStack.parseOptional(registryAccess(), (CompoundTag) x)); else lost.add((CompoundTag) x);
+            if (unreadable((CompoundTag) x)) { lost.add((CompoundTag) x); continue; }
+            var rest = pack.addItem(ItemStack.parseOptional(registryAccess(), (CompoundTag) x));
+            if (!rest.isEmpty()) lost.add((CompoundTag) rest.save(registryAccess())); // no room now, perhaps next time
         }
+        for (var x : packed) if (unreadable((CompoundTag) x)) lost.add((CompoundTag) x.copy());
+        loadTrinkets(tag);
         classGeneration = -1;
+        savedHealth = tag.contains("Health") ? tag.getFloat("Health") : -1;
+        if (!level().isClientSide) refreshClass();
+    }
+
+    /** An item of a mod that is not here, or one that carries something of such a mod. Minecraft would drop either without a word. */
+    private boolean unreadable(CompoundTag item) { return item.contains("id") && ItemStack.parse(registryAccess(), item).filter(x -> !x.isEmpty()).isEmpty(); }
+
+    /** What he wore when the mod for it went. Kept as it was until the mod is back. */
+    private ListTag trinketsKept = new ListTag();
+    private void saveTrinkets(CompoundTag tag) {
+        var t = CompatManager.trinkets();
+        if (t == null) { if (!trinketsKept.isEmpty()) { tag.put("Trinkets", trinketsKept.copy()); tag.putBoolean("TrinketsKept", true); } return; }
+        var list = new ListTag(); var places = t.places(this);
+        for (int i = 0; i < places.size(); i++) { var x = t.get(this, i); if (x.isEmpty()) continue; var e = new CompoundTag(); e.putString("Place", places.get(i)); e.put("Item", x.save(registryAccess())); list.add(e); }
+        for (var x : trinketsKept) list.add(x.copy());
+        if (!list.isEmpty()) tag.put("Trinkets", list);
+        if (!trinketsKept.isEmpty()) tag.putBoolean("TrinketsKept", true);
+    }
+    private void loadTrinkets(CompoundTag tag) {
+        trinketsKept = new ListTag();
+        var list = tag.getList("Trinkets", Tag.TAG_COMPOUND);
+        // With Curios installed but not in use here, it keeps them itself. Nothing may be in two places.
+        if (CompatManager.trinkets() == null) { if (!net.neoforged.fml.ModList.get().isLoaded("curios")) trinketsKept = list.copy(); return; }
+        if (tag.getBoolean("TrinketsKept")) trinketsKept = list.copy();
+        else for (var x : list) { var item = ((CompoundTag) x).getCompound("Item"); if (unreadable(item)) lost.add(item.copy()); }
+    }
+    /** Curios is back: each thing goes where it was, or into the pack. */
+    private void wearAgain() {
+        var t = CompatManager.trinkets();
+        if (t == null || trinketsKept.isEmpty()) return;
+        var places = t.places(this);
+        for (var x : trinketsKept) {
+            var e = (CompoundTag) x; var raw = e.getCompound("Item");
+            if (unreadable(raw)) { lost.add(raw.copy()); continue; }
+            var item = ItemStack.parseOptional(registryAccess(), raw);
+            for (int i = 0; i < places.size() && !item.isEmpty(); i++) if (places.get(i).equals(e.getString("Place")) && t.get(this, i).isEmpty() && t.fits(this, i, item)) { t.set(this, i, item); item = ItemStack.EMPTY; }
+            var rest = item.isEmpty() ? item : pack.addItem(item);
+            if (!rest.isEmpty()) spawnAtLocation(rest);
+        }
+        trinketsKept = new ListTag();
     }
 
     public boolean hasQuarantinedGear() { return !quarantine.isEmpty(); }
