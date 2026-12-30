@@ -92,7 +92,7 @@ Players then make the equipment themselves and put it on their soldiers. A pack 
 
 What a recruit brings in that case is `basic_equipment` in his `recruitment` file. A file without it means the same either way.
 
-With Overgeared installed, whatever the setting, the iron spear, pike and halberd of Bannerhost need forged heads: a spear head and two sticks, a spear head and three sticks, or a spear head, an axe head and two sticks.
+With Overgeared installed, whatever the setting, the iron spear, pike and halberd of Bannerhost need forged heads: a spear head and two sticks, a spear head and three sticks, or a spear head, an axe head and two sticks. The recipes are called `overgeared:bannerhost/iron_spear` and so on, because OverForged would otherwise turn them into work at the anvil.
 
 ## Two-handed weapons
 

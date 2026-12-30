@@ -8,7 +8,7 @@ config="bannerhost.spell_engine.mixins.json"
 config="bannerhost.bountiful.mixins.json"
 [[mods]]
 modId="bannerhost"
-version="0.9.0"
+version="0.9.1"
 displayName="Bannerhost"
 authors="KuroNeko87"
 credits="Inspired by Mine & Blade: Commander by Nerd-Boy"
