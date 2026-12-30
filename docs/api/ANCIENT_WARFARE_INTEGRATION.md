@@ -6,7 +6,7 @@ The first consumer the API is measured by. Read only: the port to 1.21.1 (branch
 
 On 1.21.1 player-owned soldiers exist: `HiredNpc` of the kind COMBAT, with contracts, orders, food, levels, town hall and priests. Work sites come next. By decision of its maintainer the port first reaches everything of 1.12.2, and Bannerhost stays out until then. Its backlog has the connection as X-01, waiting for this API.
 
-So nothing here is urgent for the port, with one exception: **a UUID for the person is useful to it already now**, see step 1.
+So nothing here is urgent for the port. The one thing that was useful to it already, a UUID for the person, it has by now, see step 1.
 
 ## Today, without the API
 
@@ -28,7 +28,7 @@ By reading the code, not tried: `HiredNpc` has an owner of Ancient Warfare's own
 
 ## What the port needs
 
-**1. A UUID for the person. Worth doing now, and needs nothing of Bannerhost.** A field `person` in `HiredNpc`:
+**1. A UUID for the person. Done in the port since 2026-12-30** (9b3f35e), with the baton using it. What was asked for: A field `person` in `HiredNpc`:
 
 - Made when he has none on entering the world. That covers new hires and soldiers of older worlds.
 - Written in `addAdditionalSaveData`, read in `readAdditionalSaveData`. Contract and town hall get it through `portrait()`, next to levels and experience.
