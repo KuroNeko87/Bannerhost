@@ -49,4 +49,4 @@ When a player's soldiers have killed at least 8 enemies in one fight, small ones
 
 ## Settings
 
-`serverconfig/bannerhost-server.toml`, section `morale`: `enabled`, `soldiers_flee`, `victory_kills`. All numbers above are data, `data/bannerhost/morale/default.json`.
+`config/bannerhost-server.toml`, section `morale`: `enabled`, `soldiers_flee`, `victory_kills`. All numbers above are data, `data/bannerhost/morale/default.json`.

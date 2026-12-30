@@ -47,4 +47,4 @@ When a right to lead is taken back, soldiers who follow that player stand guard 
 
 ## Settings
 
-`serverconfig/bannerhost-server.toml`: `patrol_rest_seconds`, `garrison_radius`, `garrison_rounds_seconds` (0 for no changes of place).
+`config/bannerhost-server.toml`: `patrol_rest_seconds`, `garrison_radius`, `garrison_rounds_seconds` (0 for no changes of place).

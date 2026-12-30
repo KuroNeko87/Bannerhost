@@ -33,7 +33,7 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 1. Find a recruitment outpost or a muster hall, or craft and place a **Recruitment Board**: planks, any banner, 2 paper and a gold ingot. A board lists people who look for service. Hire one, and he or she comes walking to you.
 2. Right-click your soldier to give him equipment, orders and, after 40 experience, a promotion.
 3. Craft a **Command Horn**. Use it to call soldiers to follow, sneak and use it to make them guard, use it on a block to send them there, or use it while looking at an enemy to attack. With the horn in hand, G opens the squads: up to 8, each with its own formation, patrol or garrison. **Army** there lists all your soldiers.
-4. Monsters attack soldiers. Creepers do so only if `creepers_attack_soldiers` is on in `serverconfig/bannerhost-server.toml`.
+4. Monsters attack soldiers. Creepers do so only if `creepers_attack_soldiers` is on in `config/bannerhost-server.toml`.
 5. Use a **Muster Banner** on the ground to name a rally point. Your soldiers nearby gather there, and so do new recruits. Sneak and use it to give the point up.
 
 ## Building

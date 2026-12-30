@@ -81,14 +81,14 @@ A price can also be in this money alone: `{ "type": "numismatic", "bronze": 250 
 
 ## Packs balanced around forging
 
-Buying armour for ingots and gold bypasses mods like Overgeared. `sell_equipment = false` in `serverconfig/bannerhost-server.toml` switches it off:
+Buying armour for ingots and gold bypasses mods like Overgeared. `sell_equipment = false` in `config/bannerhost-server.toml` switches it off:
 
 - The soldier's screen offers promotions only.
 - Whoever is hired brings stone weapons and leather at best. Mages and priests bring a simple wand, archers a plain bow.
 - Prices stay the same. What a trained man costs is his training.
 - Soldiers who already have iron keep it.
 
-Players then make the equipment themselves and put it on their soldiers. A pack ships the setting in `defaultconfigs/bannerhost-server.toml`.
+Players then make the equipment themselves and put it on their soldiers. A pack simply ships that file.
 
 What a recruit brings in that case is `basic_equipment` in his `recruitment` file. A file without it means the same either way.
 

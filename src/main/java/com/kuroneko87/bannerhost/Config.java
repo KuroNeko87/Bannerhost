@@ -5,7 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
 
-/** Server settings, one file per world. Packs can ship defaults in the defaultconfigs folder. */
+/** Server settings, in config/bannerhost-server.toml. A copy in the serverconfig folder of a world overrides them there. */
 public final class Config {
     private Config() {}
 

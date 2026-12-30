@@ -8,7 +8,7 @@ A board starts full. Then one new person arrives at a time. When the board is fu
 
 | What | Where |
 |---|---|
-| Places on a board and time between arrivals | `recruitment` section of `serverconfig/bannerhost-server.toml`, or for one pool in its file |
+| Places on a board and time between arrivals | `recruitment` section of `config/bannerhost-server.toml`, or for one pool in its file |
 | Kinds of recruits: class, equipment, price | `data/<namespace>/recruitment/*.json` |
 | Who comes to which board, and how often | `data/<namespace>/recruitment_pool/*.json` |
 | Materials of the crafted board | Item tags `bannerhost:recruitment_board/frame`, `notices` and `seal`. The recipe `bannerhost:recruitment_board` can also be replaced |

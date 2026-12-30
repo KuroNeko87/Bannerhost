@@ -20,7 +20,7 @@ To take something out, replace it: a promotion with `"experience": 1000000`, a p
 
 ## Tactics
 
-These are settings of the world, in `serverconfig/bannerhost-server.toml`. A pack ships its own as `defaultconfigs/bannerhost-server.toml`.
+These are in `config/bannerhost-server.toml`, which a pack ships like any other. A copy in the `serverconfig` folder of a world overrides it for that world.
 
 ```toml
 [army]

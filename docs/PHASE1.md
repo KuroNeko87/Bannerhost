@@ -29,7 +29,7 @@
 | Roster | One file per world with standing, orders, diplomacy and the purchase journal |
 | Other dimensions | Followers come with their leader. Guards stay. See below |
 | Crowded targets | Soldiers without a place look for another enemy, help comrades or wait close by. See below |
-| Settings | `serverconfig/bannerhost-server.toml` in each world |
+| Settings | `config/bannerhost-server.toml`, a copy in the `serverconfig` folder of a world overrides it there |
 
 ## Tests
 
