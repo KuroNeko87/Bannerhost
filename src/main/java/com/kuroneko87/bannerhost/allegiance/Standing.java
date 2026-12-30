@@ -19,9 +19,16 @@ public final class Standing {
     /** For example "bannerhost:red_host". Null means "whatever the owner's side is". */
     @Nullable public String faction;
 
+    @Nullable private UUID sideOf;
+    @Nullable private String ownSide;
+
     /** The side used for friend-or-foe. A faction outranks the owner. */
     @Nullable public String side() {
-        return faction != null ? faction : owner != null ? "player:" + owner : null;
+        if (faction != null) return faction;
+        if (owner == null) return null;
+        // Asked for everybody around, many times a tick. A crowd of 500 spent most of its memory on this text.
+        if (owner != sideOf) { sideOf = owner; ownSide = "player:" + owner; }
+        return ownSide;
     }
 
     public boolean mayCommand(UUID player) {

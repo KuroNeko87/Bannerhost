@@ -202,3 +202,4 @@ Only the melee limit was chosen by the owner. The other numbers are starting val
 - Death is permanent by default and gear drops.
 
 Decisions about the API for other mods have [a list of their own](api/API_DECISION_LOG.md).
+Set by the maintainer on 2026-12-30: Bannerhost is the mod for military command and armies. Settlements, civilians, work and economy are the affair of others, such as Ancient Warfare 2. Neither ever needs the other. Units of other mods stay theirs.

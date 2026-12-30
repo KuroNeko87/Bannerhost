@@ -85,6 +85,8 @@ No new features.
 | License questions settled, sources and credits complete | [LICENSING.md](LICENSING.md), [THIRD_PARTY.md](THIRD_PARTY.md) |
 | Release pages, change log and jar built from a tagged revision | Release |
 
+Confirmed on 2026-12-30: the scope stays as it is. Priorities up to the release are speed and stability, several real players, safe worlds, compatibility, guides and wiki, and one last run of all tests on the release candidate. The API for other mods is made on a branch of its own and is no part of 1.0.
+
 ## After 1.0
 
 Wages, food upkeep and further supply systems are planned for 1.1. Later: cavalry, for example as a branch from Man at Arms, siege warfare, NPC kingdoms and armies, Iron's Spells, Ars Nouveau and other magic mods, further currency mods, recruiters, training grounds, archery ranges and academies.
