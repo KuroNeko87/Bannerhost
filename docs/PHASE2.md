@@ -119,6 +119,8 @@ Version 0.7.0, with army management:
 
 By hand, version 0.6.2 in the full 1.21.1 pack: a soldier fled from a hopeless fight, and the Muster Banner made her hold and fight again.
 
+Version 0.7.1: text too long for its line on the squad and army screens slides to its end and back. Screens only, client pictures 23 of 23.
+
 ## Open
 
 - The way round an enemy is a straight line to a point beside him. In narrow country a wing may not get there and attacks after 20 seconds from where it is.

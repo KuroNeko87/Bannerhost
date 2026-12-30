@@ -56,6 +56,17 @@ public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
                 : switch (Squad.Duty.values()[Math.floorMod(state >> 4 & 3, Squad.Duty.values().length)]) { case PATROL -> Component.translatable("bannerhost.command_screen.order.patrol"); case GARRISON -> Component.translatable("bannerhost.command_screen.order.garrison"); case NONE -> Component.translatable("bannerhost.command_screen.order." + kind.name().toLowerCase(Locale.ROOT)); };
     }
 
+    /** One line of text. If it is too long for its place it slides to its end and back, as on the game's own buttons, but rests at both ends. */
+    static void slide(GuiGraphics g, net.minecraft.client.gui.Font font, Component text, int x, int y, int w, int color, int left, int top) {
+        int more = font.width(text) - w;
+        if (more <= 0) { g.drawString(font, text, x, y, color, false); return; }
+        double way = more / 25.0, rest = 1.5, t = net.minecraft.Util.getMillis() / 1000.0 % (2 * (way + rest)); // 25 pixels a second
+        double at = t < rest ? 0 : t < rest + way ? (t - rest) / way : t < 2 * rest + way ? 1 : 1 - (t - 2 * rest - way) / way;
+        g.enableScissor(left + x, top + y - 1, left + x + w, top + y + 9); // counted from the corner of the window
+        g.drawString(font, text, x - (int) Math.round(at * more), y, color, false);
+        g.disableScissor();
+    }
+
     private int row(double mx, double my) {
         double x = mx - leftPos, y = my - topPos - TOP;
         return x >= 6 && x < LIST - 20 && y >= 0 && y < Squad.MOST * ROW ? (int) (y / ROW) + 1 : 0;
@@ -100,7 +111,7 @@ public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
             int y = TOP + (n - 1) * ROW + 4, count = menu.of(n, CommandMenu.COUNT), here = menu.of(n, CommandMenu.HERE), state = menu.of(n, CommandMenu.STATE);
             g.drawString(font, String.valueOf(n), 11, y, INK, false);
             var called = n <= menu.names.size() ? menu.names.get(n - 1) : "";
-            if (count == 0) { g.drawString(font, called.isEmpty() ? Component.translatable("bannerhost.command_screen.empty") : Component.translatable("bannerhost.command_screen.empty_named", called), 24, y, PALE, false); continue; }
+            if (count == 0) { slide(g, font, called.isEmpty() ? Component.translatable("bannerhost.command_screen.empty") : Component.translatable("bannerhost.command_screen.empty_named", called), 24, y, LIST - 24 - 24, PALE, leftPos, topPos); continue; }
             var form = Formation.values()[Math.floorMod(menu.of(n, CommandMenu.FORM), Formation.values().length)];
             var kind = Order.Kind.values()[Math.floorMod(state >> 2 & 3, Order.Kind.values().length)];
             g.drawString(font, here == count ? String.valueOf(count) : here + "/" + count, 24, y, INK, false);
@@ -109,8 +120,8 @@ public final class CommandScreen extends AbstractContainerScreen<CommandMenu> {
             // A name takes the place of the formation, which the squad shows by itself.
             if (!called.isEmpty()) text = Component.literal(called + ", ").append(doing(state, kind));
             int flee = menu.of(n, CommandMenu.FLEEING);
-            if (flee > 0) g.drawString(font, font.plainSubstrByWidth(Component.translatable("bannerhost.command_screen.fleeing", flee).getString(), LIST - 24 - 54), 52, y, 0xFF9A2A20, false);
-            else g.drawString(font, font.plainSubstrByWidth(text.getString(), LIST - 24 - 54), 52, y, PALE, false);
+            if (flee > 0) slide(g, font, Component.translatable("bannerhost.command_screen.fleeing", flee), 52, y, LIST - 24 - 52, 0xFF9A2A20, leftPos, topPos);
+            else slide(g, font, text, 52, y, LIST - 24 - 52, PALE, leftPos, topPos);
         }
         g.drawString(font, Component.translatable("bannerhost.screen.orders"), LIST + 8, 6, INK, false);
         g.drawString(font, Component.translatable("bannerhost.command_screen.formation"), LIST + 8, 104, INK, false);

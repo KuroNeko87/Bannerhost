@@ -114,7 +114,7 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
     }
 
     static int color(int mood) { return switch (Morale.Mood.values()[Math.floorMod(mood, Morale.Mood.values().length)]) { case EAGER -> 0xFF3E6A28; case STEADY -> INK; case SHAKEN -> 0xFF8F5A12; case BROKEN -> 0xFF9A2A20; }; }
-    private String cut(Component c, int w) { return font.plainSubstrByWidth(c.getString(), w); }
+    private void slide(GuiGraphics g, Component c, int x, int y, int w, int color) { CommandScreen.slide(g, font, c, x, y, w, color, leftPos, topPos); }
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
@@ -136,7 +136,7 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         var d = menu.data;
-        g.drawString(font, cut(d.own() ? title : Component.translatable("bannerhost.army.of", d.owner()), LIST - 12), 8, 6, INK, false);
+        slide(g, d.own() ? title : Component.translatable("bannerhost.army.of", d.owner()), 8, 6, LIST - 12, INK);
         var all = rows();
         if (all.isEmpty()) g.drawWordWrap(font, Component.translatable(squad == 0 ? "bannerhost.army.nobody" : "bannerhost.army.squad_empty"), 10, TOP + 6, LIST - 20, PALE);
         for (int i = 0; i < SHOWN && first + i < all.size(); i++) {
@@ -144,27 +144,26 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
             g.drawString(font, r.squad() == 0 ? "-" : String.valueOf(r.squad()), 10, y, PALE, false);
             var where = where(r, true); int right = font.width(where);
             g.drawString(font, where, LIST - 8 - right, y, PALE, false);
-            var label = cut(Component.literal(r.name() + ", ").append(r.title()), LIST - 36 - right);
-            g.drawString(font, label, 20, y, r.morale() == ArmyMenu.UNKNOWN ? PALE : color(r.mood()), false);
+            slide(g, Component.literal(r.name() + ", ").append(r.title()), 20, y, LIST - 36 - right, r.morale() == ArmyMenu.UNKNOWN ? PALE : color(r.mood()));
         }
         int x = LIST + 8, w = 106, y = 6;
         var r = row();
         if (r != null) {
-            g.drawString(font, cut(Component.literal(r.name()), w), x, y, INK, false); y += 11;
+            slide(g, Component.literal(r.name()), x, y, w, INK); y += 11;
             for (var line : font.split(r.title(), w)) { g.drawString(font, line, x, y, INK, false); y += 9; }
             y += 3;
             var lines = new ArrayList<MutableComponent>();
             lines.add(Component.translatable("bannerhost.screen.health", r.health(), r.maxHealth()));
             lines.add(Component.translatable("bannerhost.army.order." + (r.squad() > 0 && r.order() == Order.Kind.GUARD.ordinal() ? Squad.Duty.values()[Math.floorMod(d.squads().get(r.squad() - 1).duty(), 3)].name().toLowerCase(Locale.ROOT) : "none").replace("none", Order.Kind.values()[Math.floorMod(r.order(), 3)].name().toLowerCase(Locale.ROOT))));
             lines.add(Component.empty().append(where(r, false))); lines.add(Component.literal(r.place()));
-            for (var line : lines) { g.drawString(font, cut(line, w), x, y, INK, false); y += 10; }
-            if (r.morale() != ArmyMenu.UNKNOWN) g.drawString(font, cut(Component.translatable("bannerhost.mood." + Morale.Mood.values()[Math.floorMod(r.mood(), 4)].name().toLowerCase(Locale.ROOT), r.morale()), w), x, y, color(r.mood()), false);
+            for (var line : lines) { slide(g, line, x, y, w, INK); y += 10; }
+            if (r.morale() != ArmyMenu.UNKNOWN) slide(g, Component.translatable("bannerhost.mood." + Morale.Mood.values()[Math.floorMod(r.mood(), 4)].name().toLowerCase(Locale.ROOT), r.morale()), x, y, w, color(r.mood()));
             var label = r.squad() == 0 ? Component.translatable("bannerhost.army.no_squad") : Component.translatable("bannerhost.army.squad", r.squad());
             g.drawString(font, label, x + (w - font.width(label)) / 2, 174, INK, false);
         } else if (squad > 0) {
             g.drawString(font, Component.translatable("bannerhost.army.squad", squad), x, y, INK, false);
-            g.drawString(font, cut(Component.translatable("bannerhost.army.members", all.size()), w), x, 18, PALE, false);
-            if (!d.own()) { if (!info().name().isEmpty()) g.drawString(font, cut(Component.literal(info().name()), w), x, 34, INK, false); return; }
+            slide(g, Component.translatable("bannerhost.army.members", all.size()), x, 18, w, PALE);
+            if (!d.own()) { if (!info().name().isEmpty()) slide(g, Component.literal(info().name()), x, 34, w, INK); return; }
             g.drawWordWrap(font, Component.translatable("bannerhost.army.duty." + Squad.Duty.values()[Math.floorMod(info().duty(), 3)].name().toLowerCase(Locale.ROOT), info().points()), x, 52, w, PALE);
             g.drawString(font, Component.translatable("bannerhost.army.rights"), x, 86, INK, false);
             var grants = info().grants();
@@ -175,7 +174,7 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
             int here = 0, flee = 0, asleep = 0, hurt = 0;
             for (var e : d.rows()) { if (e.state() == RosterEntry.State.ACTIVE.ordinal() && e.distance() >= 0) here++; else asleep++; if (e.morale() != ArmyMenu.UNKNOWN && e.mood() == Morale.Mood.BROKEN.ordinal()) flee++; if (e.health() * 2 < e.maxHealth()) hurt++; }
             y = 22;
-            for (var c : List.of(Component.translatable("bannerhost.army.count", d.rows().size()), Component.translatable("bannerhost.army.here", here), Component.translatable("bannerhost.army.away", asleep), Component.translatable("bannerhost.army.hurt", hurt), Component.translatable("bannerhost.army.fleeing", flee))) { g.drawString(font, cut(c, w), x, y, INK, false); y += 11; }
+            for (var c : List.of(Component.translatable("bannerhost.army.count", d.rows().size()), Component.translatable("bannerhost.army.here", here), Component.translatable("bannerhost.army.away", asleep), Component.translatable("bannerhost.army.hurt", hurt), Component.translatable("bannerhost.army.fleeing", flee))) { slide(g, c, x, y, w, INK); y += 11; }
             g.drawWordWrap(font, Component.translatable("bannerhost.army.hint"), x, 88, w, PALE);
         }
     }
