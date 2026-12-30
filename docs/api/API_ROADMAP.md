@@ -1,0 +1,87 @@
+# Milestones of the API
+
+Each ends with: the complete suite of Bannerhost still passing, the tests of the milestone in [API_TEST_MATRIX.md](API_TEST_MATRIX.md), documents brought up to date, a tag on the branch. No milestone changes what soldiers do.
+
+## API-0 Audit and architecture
+
+State: done on 2026-12-30, **waiting for approval**.
+
+| Criterion | Shown by |
+|---|---|
+| Every use of `Soldier` is listed and classified | [DEPENDENCY_MATRIX.csv](DEPENDENCY_MATRIX.csv) |
+| Proposed contracts compile, and a consumer can be written with them alone | [contracts](contracts) |
+| Baseline with 50, 100, 200 and 500 | [audits](audits) |
+| The identity of a person survives packing and revival, copies are found out | Prototype with a foreign entity |
+
+## API-1 Foundation
+
+| Criterion | Shown by |
+|---|---|
+| Source set `api` that cannot see Bannerhost's inside, and the artifact for developers | Build |
+| `Soldier` is a `Member`, `Command`, `Ranks`, `Duties`, `Flanks`, `Battles` work with members | Complete suite, old worlds |
+| Not slower than the baseline by more than 5%, measured one after the other | Benchmark |
+| Registration of adapters, two for one type, errors inside an adapter | Tests |
+| An example mod, compiled separately against the artifact, registers a guard | Build and test |
+
+## API-2 Roster
+
+| Criterion | Shown by |
+|---|---|
+| Take in and discharge by hand, automatically and temporarily | Tests |
+| Everything in [UNIT_IDENTITY.md](UNIT_IDENTITY.md): each state and each way between them, copies, new owners, mod missing and back | The 59 tests of the prototype, moved over to the real roster, with server restarts |
+| Mixed squads. Old worlds load | Tests |
+| Server killed at any moment: no unit twice, none forgotten that its mod still has | Crash tests |
+
+## API-3 Orders and formations
+
+| Criterion | Shown by |
+|---|---|
+| Each command of the horn with soldiers and foreign units in one squad | Tests |
+| Rejected, suspended and failed orders are shown with their reason. The number of those who obey is right | Tests |
+| After every kind of letting go the unit lives its own life again | Tests, for the walker and for a mod with goals of its own |
+| All five formations with units of different size | Tests, pictures |
+
+## API-4 Friend or foe, and rights
+
+| Criterion | Shown by |
+|---|---|
+| Providers in any order give the same answer. A veto holds against orders and self-defence | Tests |
+| Melee, arrows, areas, spells, healing and summons of soldiers respect it | Tests |
+| Orders by strangers, forged messages, rights taken back | Tests with two real games |
+| `/bannerhost why` | Test |
+
+## API-5 Screens
+
+| Criterion | Shown by |
+|---|---|
+| Foreign units on the army screen with name, picture, mod, health, squad, order and state. Only buttons that work | Pictures, tests |
+| The mod can add information and open its own screen | Example mod |
+| Those who listen are outlined | Pictures |
+
+## API-6 Optional
+
+| Criterion | Shown by |
+|---|---|
+| Morale for units that want it | Example mod |
+| Unit profiles from datapacks with schema and examples. Wrong files are named in the log and do no harm | Tests |
+| Events after the fact: taken in, left, order changed. Never in each tick | Tests |
+
+## API-7 Consumers
+
+| Criterion | Shown by |
+|---|---|
+| Example mod with five cases: simple guard, own fighting, summoned creature, morale, adapter for another mod | Build and tests |
+| Stand-in for Ancient Warfare with hunger, baton, teams, town hall and revival | Tests |
+| Developer test: an adapter written from the published documents alone, by somebody who does not look at Bannerhost's source | Report |
+| Modpack test: the same with settings and datapacks | Report |
+
+## API-8 Ready
+
+| Criterion | Shown by |
+|---|---|
+| Complete suite alone, beside the supported mods and beside the pack | Reports |
+| 50 to 500 units, native, foreign and mixed, against the baseline | Table |
+| Everything public is documented. What stays experimental is marked | Review |
+| License settled | [VERSIONING.md](VERSIONING.md) |
+
+The two tests of API-7 are only worth something with people who did not build it. Until such people are found they are done as well as possible and marked as "by the author".

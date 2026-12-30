@@ -1,0 +1,60 @@
+kind,class,classification,milestone,instanceof,casts,methods_with_soldier_in_signature,uses,members_used,source_lines,notes
+uses Soldier,Bannerhost,Intentionally Bannerhost-specific,-,0,0,0,1,attributes,56 57 107,Registers the soldier entity
+uses Soldier,allegiance/Allegiance,Requires internal refactoring,API-4,5,3,0,2,.standing isProvokedBy,63 92 99 111,"instanceof Soldier decides whether the service speaks at all, who a side is, and who may defend himself. Becomes: Soldier or enlisted unit, then providers"
+uses Soldier,allegiance/AllegianceEvents,Requires internal refactoring,API-4,5,4,0,9,.morale .standing activeClass getServer learnFrom onHurtBy,49 53 65 71 76,"Friendly fire, kill credit and learning. The first is extended to enlisted units, the others stay with Soldier"
+uses Soldier,board/RecruitmentBoard,Intentionally Bannerhost-specific,-,0,1,0,3,getNavigation moveTo setOnGround,,Hiring belongs to each mod
+uses Soldier,client/ClientHooks,Requires internal refactoring,API-5,1,1,3,2,.marked getId,35 36 38 60 103,Animations stay. Outlining is done in Soldier itself and needs a way for foreign entities
+uses Soldier,client/SoldierRenderer,Intentionally Bannerhost-specific,-,0,7,4,13,getMainArm getMainHandItem getOffhandItem getUseItem isBlocking isUsingItem look,27 42 44 46 51 69 73,
+uses Soldier,combat/ActionController,Intentionally Bannerhost-specific,-,0,0,1,8,distanceToSqr getMainHandItem getOffhandItem isStunned isUsingItem startUsingItem stopUsingItem,18 23,Fighting belongs to each mod
+uses Soldier,combat/BowAction,Intentionally Bannerhost-specific,-,0,0,8,24,activeClass distanceToSqr getBoundingBox getEyePosition getMainHandItem getRandom getX getZ hasLineOfSight level playSound rank startUsingItem stopUsingItem,40 42 48 55 73 108 115 119,
+uses Soldier,combat/CombatAction,Intentionally Bannerhost-specific,-,0,0,6,0,,13 15 18 21 26 32,
+uses Soldier,combat/Engagement,Intentionally Bannerhost-specific,-,0,1,5,7,fightsAs getMainHandItem getTarget isAlive isRemoved,25 31 41 46 61 66,"Limits how many soldiers crowd one enemy. Foreign fighters are not counted, as today"
+uses Soldier,combat/MeleeAction,Intentionally Bannerhost-specific,-,1,1,15,58,.controller .hasImpulse activeClass doHurtTarget getAttribute getAttributeValue getAttributes getBoundingBox getEyePosition getMainHandItem getNavigation getOffhandItem getRandom getTarget getX getXRot getY getYRot getZ hasLineOfSight isPassenger isStunned level onGround position rank registryAccess setDeltaMovement slot stun swapHandsSilently swing,55 61 86 93 100 102 148 165 179 182 189 196 199 203 214 220,
+uses Soldier,combat/Standby,Intentionally Bannerhost-specific,-,0,0,2,7,fightsAs getX getZ isAlive level mayGo waitingFor,19 26 30 69,
+uses Soldier,combat/WeaponProfiles,Intentionally Bannerhost-specific,-,0,0,1,1,getAttributeValue,25,
+uses Soldier,command/HostCommands,Requires an adapter,API-2,1,1,0,7,.soldierId .standing blockPosition getName guardHere level,81,give and accept are refused for foreign units: their mod owns ownership
+uses Soldier,compat/SpellSupport,Intentionally Bannerhost-specific,-,0,0,1,0,,11,
+uses Soldier,compat/Trinkets,Intentionally Bannerhost-specific,-,0,0,4,0,,13 14 15 16,
+uses Soldier,compat/bountiful/BountyCredit,Outside initial API scope,-,1,0,0,0,,18,Kill credit for foreign units is their mod's affair
+uses Soldier,compat/curios/CuriosModule,Intentionally Bannerhost-specific,-,0,0,5,1,spawnAtLocation,29 34 35 37 38,
+uses Soldier,compat/playeranimator/KeyframeAnimator,Intentionally Bannerhost-specific,-,0,0,4,4,.tickCount castInfo,30 38 49 62 71,
+uses Soldier,compat/spellengine/CastSync,Intentionally Bannerhost-specific,-,0,0,1,2,level,15,
+uses Soldier,compat/spellengine/Schools,Intentionally Bannerhost-specific,-,0,0,2,4,.tickCount getMainHandItem level,28 36,
+uses Soldier,compat/spellengine/SpellCastAction,Intentionally Bannerhost-specific,-,0,0,15,25,.pack .squadSupply activeClass getAttributeValue getBoundingBox getMainHandItem getNavigation hasLineOfSight level setCastInfo,64 67 76 90 106 125 157 171 176 180 197 211 220 237 247,
+uses Soldier,compat/spellengine/SpellEngineModule,Intentionally Bannerhost-specific,-,0,0,1,0,,46,
+uses Soldier,compat/spellengine/mixin/SoldierCasterMixin,Intentionally Bannerhost-specific,-,0,1,0,1,castInfo,15 22,
+uses Soldier,economy/Market,Intentionally Bannerhost-specific,-,0,1,3,35,.experience .purchases .service .soldierId .standing blockPosition command equipFromPack getMaxHealth intendedClass level mayPromote moveTo receive registryAccess saveWithoutId setCustomName setHealth setIntendedClass setLook stowForbiddenGear,52 107 139,"Hiring, promotion and equipment"
+uses Soldier,host/Battles,Requires internal refactoring,API-6,1,5,2,20,.morale .soldierId .standing distanceToSqr getTarget isAlive level waitingFor,29 38 44,"Kills, losses and victory. Counts enlisted units; morale only for those that have it"
+uses Soldier,host/Command,Requires internal refactoring,API-3,0,11,9,45,.morale .order .soldierId .standing attack breakOff breakingOff command cover covering distanceToSqr fightsAs getId getY guardHere isAlive level mayOrder position,40 98 100 102 104 110 125 127 130 136 189 193 196 197 213 230 234 253,The heart of the matter: selection and every order. List<Soldier> becomes List<Member>
+uses Soldier,host/Duties,Requires internal refactoring,API-3,0,6,5,26,.morale .order breakingOff command focus getTarget goingRound isAlive level position slot waitingFor,26 35 39 54 63 74,"Patrol and garrison. Member, and the space of the widest member instead of a soldier's"
+uses Soldier,host/Flanks,Requires internal refactoring,API-3,0,3,4,13,attack distanceToSqr fightsAs focus getX getZ goRound goingRound goingRoundWhom isAlive isRemoved,20 21 26,Member. A wing goes to a post first and attacks afterwards
+uses Soldier,host/HostStore,Requires internal refactoring,API-2,0,6,7,43,.experience .order .purchases .soldierId .standing blockPosition getId getName getYRot isRemoved level load moveTo receive saveWithoutId setIntendedClass setUUID surrender,43 128 134 153 155 163 190 204,"live and roster hold members. Purchases, crash repair and held copies stay with Soldier"
+uses Soldier,host/Ranks,Requires internal refactoring,API-3,0,5,4,19,.order .soldierId fightsAs getId getMainHandItem getOffhandItem getX getZ healsOnly isAlive leaveRanks level takeRank,35 49 76 84 86 88 104 112,Member. The role of a place comes from the member and no longer from his hands
+uses Soldier,host/RosterEntry,Requires internal refactoring,API-2,0,0,1,12,.experience .service blockPosition getHealth getMaxHealth getName intendedClass level,37,refresh(Soldier). A foreign unit gets an entry of its own kind
+uses Soldier,host/Travel,Intentionally Bannerhost-specific,-,1,4,4,40,.controller .leaderPos .order .soldierId .viewer blockPosition changeDimension getNavigation guardHere isAlive isRemoved level moveTo position setOnGround setPortalCooldown setTarget,33 34 107 116 124 131 184,Soldiers are rebuilt on the other side. Foreign units keep their own rules and stand guard meanwhile
+uses Soldier,item/MusterBannerItem,Requires internal refactoring,API-3,0,2,0,6,.morale .standing command distanceToSqr isAlive level,39 40,Calls members. rally() only for those with morale
+uses Soldier,menu/ArmyMenu,Requires internal refactoring,API-5,0,0,0,6,.morale distanceToSqr level mayEquip mayOrder,,Row gains the kind of unit and what it can do
+uses Soldier,menu/SoldierMenu,Intentionally Bannerhost-specific,-,1,1,12,47,.experience .morale .order .pack .service .soldierId .standing .viewer activeClass command discard distanceToSqr getArmorValue getAttributeValue getEquipmentSlotForItem getHealth getId getItemBySlot getMaxHealth getName guardHere intendedClass isAlive isRemoved level mayEquip mayOrder setItemSlot spawnAtLocation,39 47 49 57 66 72 74 84 87 182 195 209 210,Foreign units open their own screen
+uses Soldier,monster/SoldierTargetGoal,Outside initial API scope,-,0,1,1,2,distanceToSqr level,27 69,Makes monsters hunt soldiers. Whether monsters hunt a foreign unit is its mod's affair
+uses Soldier,net/Net,Intentionally Bannerhost-specific,-,0,0,1,1,getId,96,animate(Soldier). Army and Marked carry ids only
+uses Soldier,soldier/Morale,Requires internal refactoring,API-6,1,1,1,44,.morale .order .standing .tickCount dropEverything getAttribute getHealth getId getMaxHealth getName getNavigation getRandom getY heal level mayOrder playSound position rank slot,34 42 77,Tied to Soldier by its constructor. Extracted only when a consumer wants it
+entity type,host/Duties,Requires internal refactoring,API-3,,,,,,122,Places are measured with a soldier's size
+entity type,host/Ranks,Requires internal refactoring,API-3,,,,,,138,The same
+entity type,host/Travel,Intentionally Bannerhost-specific,-,,,,,,141 166,Only for soldiers
+entity type,combat/Standby,Intentionally Bannerhost-specific,-,,,,,,65,Only for soldiers
+entity type,board/RecruitmentBoard,Intentionally Bannerhost-specific,-,,,,,,110 144,Recruits
+entity type,economy/Market,Intentionally Bannerhost-specific,-,,,,,,89,Recruits
+entity type,host/HostStore,Intentionally Bannerhost-specific,-,,,,,,343,Crash repair of paid recruits
+without Soldier,host/Order,Already generic,-,,,,,,,"FREE, FOLLOW and GUARD by ids and positions. Saved as it is"
+without Soldier,host/Squad,Already generic,-,,,,,,,Knows members only by id
+without Soldier,military/Formation,Suitable for extraction,API-3,,,,,,,Pure arithmetic. The distance of 1.5 blocks is fixed and must follow the widest member
+without Soldier,host/Places,Already generic,-,,,,,,,Works on positions
+without Soldier,allegiance/Standing,Already generic,-,,,,,,,"Owner, commanders and faction by id"
+without Soldier,allegiance/Stance,Suitable for extraction,API-4,,,,,,,Becomes the public Relationship
+without Soldier,host/Transaction,Intentionally Bannerhost-specific,-,,,,,,,Purchases
+without Soldier,menu/CommandMenu,Already generic,-,,,,,,,Calls Command and shows squads
+without Soldier,item/CommandHornItem,Already generic,-,,,,,,,Calls Command. Taking in a foreign unit is a new gesture
+without Soldier,client/CommandScreen,Already generic,-,,,,,,,Works on squads
+without Soldier,client/ArmyScreen,Requires internal refactoring,API-5,,,,,,,Buttons depend on what a row can do
+without Soldier,"net/Net payloads Army, Marked, Wish, Quick, Horn",Already generic,API-5,,,,,,,"Army gets new fields, so the network version rises"
+without Soldier,host/HostStore file bannerhost.dat,Requires internal refactoring,API-2,,,,,,,A new list Units beside Roster. Old versions ignore it

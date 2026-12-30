@@ -14,8 +14,74 @@ import static com.kuroneko87.bannerhost.servertest.ServerTests.*;
 /** Whole server tick time, with and without soldiers, in the same place. */
 final class Bench {
     private static long start; private static final List<Long> times = new ArrayList<>(); private static boolean on;
-    static void begin() { start = System.nanoTime(); }
-    static void finish() { if (on) times.add(System.nanoTime() - start); }
+    private static final com.sun.management.ThreadMXBean THREADS = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+    private static long cpu, bytes, cpuAll, bytesAll;
+    static void begin() { start = System.nanoTime(); if (on) { cpu = THREADS.getCurrentThreadCpuTime(); bytes = THREADS.getCurrentThreadAllocatedBytes(); } }
+    static void finish() { if (on && cpu != 0) { times.add(System.nanoTime() - start); cpuAll += THREADS.getCurrentThreadCpuTime() - cpu; bytesAll += THREADS.getCurrentThreadAllocatedBytes() - bytes; } }
+
+    // ---- what the command side costs, to compare the public API with ----
+
+    private static void measure(Script t, String name, int ticks, Runnable every) {
+        t.run(() -> { times.clear(); cpu = cpuAll = bytesAll = 0; on = true; });
+        for (int i = 0; i < ticks; i++) { if (every != null) t.run(every::run); t.pause(1); }
+        t.run(() -> on = false).note(() -> name + ": " + stats() + String.format(Locale.ROOT, ", cpu %.2f ms, allocated %.0f KB a tick", cpuAll / 1e6 / times.size(), bytesAll / 1024.0 / times.size()));
+    }
+    /** @param n soldiers of one player in up to eight squads */
+    private static void army(int n, com.kuroneko87.bannerhost.host.Order o) {
+        at = nextSite(); HostTests.p = HostTests.enter("Drill" + System.nanoTime() % 100000, 0); var me = HostTests.p.getUUID(); int w = 25;
+        for (int i = 0; i < n; i++) { var s = soldier(at, (i % w - w / 2) * 1.5, -4 - i / w * 1.5, "x", "bannerhost:militia", "minecraft:iron_sword", null); s.standing.faction = null; s.standing.owner = me; tough(s); }
+        order = o;
+    }
+    private static com.kuroneko87.bannerhost.host.Order order;
+    private static void tough(LivingEntity s) { s.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); s.setHealth(1000); }
+    private static void enlist() {
+        var me = HostTests.p.getUUID(); int i = 0; var all = HostTests.army(HostTests.p); int squads = Math.min(8, Math.max(1, all.size() / 25));
+        for (var s : all) HostTests.host().entry(s.soldierId).squad = i++ % squads + 1;
+        var o = order == null ? com.kuroneko87.bannerhost.host.Order.follow(me) : order;
+        for (int q = 1; q <= squads; q++) HostTests.host().squad(me, q).order = o;
+        for (var s : all) s.command(o);
+    }
+    static void baseline(Script t) {
+        t.section("api baseline");
+        t.run(() -> { at = nextSite(); spawn(100, "t:red", -12, "minecraft:iron_sword", true); spawn(100, "t:blue", 12, "minecraft:iron_sword", true); }).pause(400);
+        t.run(() -> at = nextSite()).pause(60); measure(t, "empty", 300, null);
+        for (int n : new int[]{50, 100, 200, 500}) {
+            t.run(() -> army(n, null)).pause(5).run(Bench::enlist).pause(160); measure(t, n + " in formation, standing", 300, null);
+            measure(t, n + " in formation, marching", 300, () -> SquadTests.step(0, 0.2));
+            t.run(() -> com.kuroneko87.bannerhost.menu.ArmyMenu.open(HostTests.p)); measure(t, n + " standing, army screen open", 100, null);
+            t.note(() -> { var b = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess()); com.kuroneko87.bannerhost.menu.ArmyMenu.collect(HostTests.p).write(b); return n + " soldiers on the army screen: " + b.writerIndex() + " bytes each time something changes"; });
+            t.run(() -> { HostTests.p.closeContainer(); com.kuroneko87.bannerhost.host.Command.garrison(HostTests.p, HostTests.p.blockPosition()); }); measure(t, n + " taking garrison posts", 200, null);
+            t.run(() -> { for (var s : HostTests.army(HostTests.p)) s.discard(); HostTests.leave(HostTests.p); });
+            t.run(() -> { at = nextSite(); Allegiance.setDiplomacy("t:red", "t:blue", Stance.ENEMY); spawn(n / 2, "t:red", -8, "minecraft:iron_sword", true); spawn(n / 2, "t:blue", 8, "minecraft:iron_sword", true); }).pause(60);
+            measure(t, n / 2 + " fighting " + n / 2, 300, null);
+            t.run(() -> { for (var s : List.copyOf(HostTests.host().loaded())) s.discard(); }).pause(20);
+        }
+        for (int n : new int[]{1000, 5000}) {
+            t.run(() -> { HostTests.p = HostTests.enter("Clerk" + n, 0); unloaded(n); }).pause(20); measure(t, n + " soldiers on the roster, none loaded", 300, null);
+            t.note(() -> {
+                try {
+                    var m = HostTests.host().getClass().getDeclaredMethod("write"); m.setAccessible(true); long a = System.nanoTime(); m.invoke(HostTests.host()); long b = System.nanoTime();
+                    return n + " on the roster: saving takes " + (b - a) / 1000000 + " ms, " + java.nio.file.Files.size(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/bannerhost.dat")) / 1024 + " KB";
+                } catch (Exception e) { return "PROBLEM " + e; }
+            }).run(() -> HostTests.leave(HostTests.p));
+        }
+    }
+    /** Where the time goes with many soldiers in formation. Writes a recording next to the world. */
+    static void profile(Script t) {
+        var r = new jdk.jfr.Recording[1];
+        t.section("profile").run(() -> army(500, null)).pause(5).run(Bench::enlist).pause(200).run(() -> { r[0] = new jdk.jfr.Recording(); r[0].enable("jdk.ExecutionSample").withPeriod(java.time.Duration.ofMillis(10)); r[0].enable("jdk.ObjectAllocationSample").with("throttle", "500/s"); r[0].start(); });
+        measure(t, "500 in formation, standing", 400, null);
+        t.run(() -> { r[0].stop(); try { r[0].dump(java.nio.file.Path.of("bench.jfr")); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); } });
+    }
+    @SuppressWarnings("unchecked")
+    private static void unloaded(int n) {
+        try {
+            var f = HostTests.host().getClass().getDeclaredField("roster"); f.setAccessible(true); var roster = (Map<UUID, com.kuroneko87.bannerhost.host.RosterEntry>) f.get(HostTests.host()); roster.clear();
+            for (int i = 0; i < n; i++) { var e = new com.kuroneko87.bannerhost.host.RosterEntry(UUID.randomUUID()); e.standing.owner = HostTests.p.getUUID(); e.name = "Soldier " + i; e.type = "bannerhost:militia"; e.dimension = "minecraft:overworld";
+                e.state = com.kuroneko87.bannerhost.host.RosterEntry.State.UNLOADED; e.squad = i % 8 + 1; e.health = e.maxHealth = 20; roster.put(e.id, e); }
+            for (int q = 1; q <= 8; q++) { var s = HostTests.host().squad(HostTests.p.getUUID(), q); s.duty = com.kuroneko87.bannerhost.host.Squad.Duty.GARRISON; s.order = com.kuroneko87.bannerhost.host.Order.guard("minecraft:overworld", at); }
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
 
     private static double baseline;
     private static String stats() {

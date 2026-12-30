@@ -18,6 +18,7 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [INTEGRATIONS.md](docs/INTEGRATIONS.md) | Magic, trinkets, money and equipment of other mods |
 | [examples](docs/examples/README.md) | A datapack to start from |
 | [BETA.md](docs/BETA.md) | What was tested for 0.9, speed, known limits |
+| [api](docs/api/README.md) | Design of an API for other mods. Not in the game yet |
 | [ORIGINAL.md](docs/ORIGINAL.md) | Every rule of Mine & Blade: Commander and what became of it |
 | [PHASE0.md](docs/PHASE0.md) | What has been proven, and what has not |
 | [DECISIONS.md](docs/DECISIONS.md) | Decisions and their reasons |

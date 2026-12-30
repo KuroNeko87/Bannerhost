@@ -200,3 +200,5 @@ Only the melee limit was chosen by the owner. The other numbers are starting val
 - Spell Engine is called through its internal code on tested versions only.
 - Free casting by default. Costs from the soldier's pack or the squad supply are options.
 - Death is permanent by default and gear drops.
+
+Decisions about the API for other mods have [a list of their own](api/API_DECISION_LOG.md).

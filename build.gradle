@@ -10,6 +10,8 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
     servertest {
+        // The proposed API is only a draft. The tests try it out, the mod does not contain it.
+        java { srcDir 'docs/api/contracts'; exclude 'examples/**' }
         compileClasspath += main.output + main.compileClasspath
         runtimeClasspath += main.output + main.runtimeClasspath
     }
