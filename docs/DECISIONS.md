@@ -200,3 +200,5 @@ Only the melee limit was chosen by the owner. The other numbers are starting val
 - Spell Engine is called through its internal code on tested versions only.
 - Free casting by default. Costs from the soldier's pack or the squad supply are options.
 - Death is permanent by default and gear drops.
+
+Set by the maintainer on 2026-12-30: Bannerhost is the mod for military command and armies. Settlements, civilians, work and economy are the affair of others, such as Ancient Warfare 2. Neither ever needs the other. Units of other mods stay theirs.

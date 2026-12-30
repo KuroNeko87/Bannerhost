@@ -61,6 +61,19 @@ Whole server tick, average of 400 ticks, one computer with two processor cores, 
 
 An empty world took 0.5 ms. The goal of 100 fighting within 8 ms is met. A tick may take 50 ms.
 
+## Large crowds, 0.9.2
+
+At every question about friend or foe a soldier built the same text anew. In a crowd that was most of the work. Now he remembers it. Average of 300 ticks each, before and after on the same computer, one after the other:
+
+| In formation, standing | 100 | 200 | 500 |
+|---|---|---|---|
+| 0.9.1 | 3.2 ms | 7.4 ms | 28.0 ms |
+| 0.9.2 | 3.0 ms | 6.3 ms | 18.4 ms |
+| Memory used for each tick, 0.9.1 | 1.2 MB | 3.6 MB | 17.4 MB |
+| 0.9.2 | 0.5 MB | 1.2 MB | 3.1 MB |
+
+Repeated runs differ by up to 15%, so the gain below 200 is within the noise, except for the memory. With 500, single ticks still take about 100 ms, mostly for finding ways and for Minecraft's own collisions. A further change, sharing the question among neighbours, brought nothing measurable and was left out.
+
 ## The pack
 
 Tested beside the 1.21.1 pack as it was on 2026-12-30, results in [PHASE2.md](PHASE2.md). The suite says nothing about FTB claims: what a claim allows soldiers has not been tried. Bannerhost does not ask FTB Teams, or Minecraft's own teams, who is friends with whom. Allies are decided by owner, faction and `/bannerhost diplomacy`.

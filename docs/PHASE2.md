@@ -153,6 +153,8 @@ Version 0.9.0 in the full pack on a real computer, 421 jars, real client, 2026-1
 
 Version 0.9.1 with both corrected, beside the pack jars and OverForged: integrations 87 of 87.
 
+Version 0.9.2, faster crowds: everything standalone 386 of 386.
+
 ## Open
 
 - The way round an enemy is a straight line to a point beside him. In narrow country a wing may not get there and attacks after 20 seconds from where it is.
