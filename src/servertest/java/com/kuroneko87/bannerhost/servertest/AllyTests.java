@@ -21,11 +21,12 @@ import static com.kuroneko87.bannerhost.servertest.ServerTests.*;
 final class AllyTests {
     private AllyTests() {}
     static final class Voice implements AllegianceProvider {
-        Relationship says; boolean veto, fails; int asked;
+        Relationship says; boolean veto, fails; int asked; UUID owner;
         @Override public boolean speaksFor(EntityType<?> t) { return t == EntityType.HUSK || t == EntityType.PIG || t == com.kuroneko87.bannerhost.Bannerhost.SOLDIER.get(); }
         @Override public Relationship relationship(Entity a, Entity b) { asked++; if (fails) throw new IllegalStateException("on purpose"); return says; }
         @Override public boolean forbidsHarm(Entity a, Entity b) { if (fails) throw new IllegalStateException("on purpose"); return veto; }
-        void quiet() { says = null; veto = fails = false; asked = 0; }
+        @Override public UUID serves(Entity e) { if (fails) throw new IllegalStateException("on purpose"); return e.getType() == EntityType.PIG ? owner : null; }
+        void quiet() { owner = null; says = null; veto = fails = false; asked = 0; }
     }
     static final Voice one = new Voice(), two = new Voice(); static int refused;
     static void register(IEventBus bus) { bus.addListener((RegisterUnitsEvent e) -> { e.allegiance(id("zeal"), two); e.allegiance(id("amity"), one); try { e.allegiance(id("zeal"), one); } catch (IllegalStateException x) { refused++; } }); }
@@ -49,6 +50,10 @@ final class AllyTests {
         t.section("allies: one's own").run(() -> { scene(EntityType.HUSK); one.says = two.says = Relationship.ENEMY; IdentityTests.a = null; mate = PhaseOneTests.mine(2, 0, Order.FREE); }).check("nobody can set a side against itself", () -> Allegiance.stance(s, mate) == Stance.ALLY && Allegiance.stance(ann, s) == Stance.ALLY, () -> "").run(() -> mate.discard())
          .check("the API says whom somebody serves: soldier, player, arrow, and nobody", () -> { var api = BannerhostApi.get(); var ann1 = java.util.Optional.of(ann.getUUID()); boolean y = api.serves(s).equals(ann1) && api.serves(ann).equals(ann1) && api.serves(new Arrow(level, s, new ItemStack(Items.ARROW), null)).equals(ann1) && api.serves(foe).isEmpty(); s.standing.faction = "bannerhost:red_host"; y &= api.serves(s).isEmpty(); s.standing.faction = null; return y; }, () -> BannerhostApi.get().serves(s))
          .run(() -> { scene(EntityType.HUSK); other = PhaseOneTests.mine(2, 0, Order.FREE); other.standing.owner = UUID.randomUUID(); Allegiance.setDiplomacy(Allegiance.side(s), Allegiance.side(other), Stance.ENEMY); }).check("diplomacy is one voice among them", () -> { boolean war = Allegiance.stance(s, other) == Stance.ENEMY; one.says = Relationship.NEUTRAL; return war && Allegiance.stance(s, other) == Stance.NEUTRAL; }, () -> Allegiance.stance(s, other)).run(() -> other.discard());
+        t.section("allies: somebody's people").run(() -> { scene(EntityType.PIG); other = PhaseOneTests.mine(2, 0, Order.FREE); other.setNoAi(true); other.standing.owner = UUID.randomUUID(); two.owner = s.standing.owner; })
+         .check("whoever a mod calls one's own is a friend, both ways", () -> is() == Stance.ALLY && Allegiance.stance(foe, s) == Stance.ALLY && BannerhostApi.get().serves(foe).equals(java.util.Optional.of(ann.getUUID())), AllyTests::told)
+         .check("a stranger's is not, and a war between the players counts for him too", () -> { two.owner = other.standing.owner; boolean y = is() == Stance.NEUTRAL; Allegiance.setDiplomacy(Allegiance.side(s), Allegiance.side(other), Stance.ENEMY); y &= is() == Stance.ENEMY && Allegiance.stance(other, foe) == Stance.ALLY; Allegiance.setDiplomacy(Allegiance.side(s), Allegiance.side(other), Stance.NEUTRAL); return y; }, AllyTests::told)
+         .check("a mistake there leaves him nobody's", () -> { two.fails = true; for (int i = 0; i < 4; i++) is(); return is() == Stance.NEUTRAL && BannerhostApi.get().serves(foe).isEmpty(); }, AllyTests::told).run(() -> { other.discard(); Providers.start(); });
         t.section("allies: veto").run(() -> { scene(EntityType.HUSK); two.veto = true; }).pause(60).check("an enemy under protection is not attacked", () -> is() == Stance.ENEMY && s.getTarget() == null && foe.getHealth() == was, AllyTests::told)
          .check("not on order either", () -> !Command.mayAttack(ann, foe) && !BannerhostApi.get().mayHarm(s, foe), AllyTests::told).run(() -> s.attack(foe)).pause(40).check("nor by a soldier who has it already", () -> foe.getHealth() == was && s.focus() == null, () -> foe.getHealth() + " " + s.focus())
          .run(() -> { s.hurt(level.damageSources().mobAttack(foe), 2); }).pause(40).check("nor in self-defence, nor may the other strike", () -> foe.getHealth() == was && s.getHealth() == s.getMaxHealth(), () -> foe.getHealth() + " " + s.getHealth())

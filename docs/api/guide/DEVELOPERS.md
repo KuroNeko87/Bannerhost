@@ -119,7 +119,7 @@ A mod with factions, teams or claims can have a say, with or without units:
 e.allegiance(ResourceLocation.fromNamespaceAndPath("your_mod", "factions"), new YourFactions());
 ```
 
-`BannerhostApi.get().serves(entity)` says which player is behind somebody, also for Bannerhost's own soldiers. Return null where you have no opinion. The most peaceful answer of all mods counts. `forbidsHarm` is a veto. Your units can ask `BannerhostApi.get().mayHarm(a, b)`.
+`BannerhostApi.get().serves(entity)` says which player is behind somebody, also for Bannerhost's own soldiers. If your creatures belong to players, override `serves` and they share his friends and enemies, without being on a roster. For everything else there is `relationship`. Return null where you have no opinion. The most peaceful answer of all mods counts. `forbidsHarm` is a veto. Your units can ask `BannerhostApi.get().mayHarm(a, b)`.
 
 ## 7. Being told
 

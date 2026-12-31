@@ -134,6 +134,7 @@ public final class Allegiance {
         else if (e instanceof OwnableEntity o && o.getOwnerUUID() != null) side = "player:" + o.getOwnerUUID();
         // Soldiers of other mods stand where whoever leads them stands.
         if (e != null && !(e instanceof Soldier) && !e.level().isClientSide) { var host = com.kuroneko87.bannerhost.host.HostStore.get(); if (host != null && !host.foreign.none() && e instanceof net.minecraft.world.entity.LivingEntity l) { var u = host.foreign.unit(l); if (u != null) side = "player:" + u.owner; } }
+        if (side == null && !(e instanceof Soldier)) { var known = Providers.owner(e); if (known != null) side = "player:" + known; }
         return side == null ? null : PLAYER_FACTION.getOrDefault(side, side);
     }
 
@@ -144,7 +145,7 @@ public final class Allegiance {
         if (e instanceof Player p) return p.getUUID();
         var host = e == null || e.level().isClientSide ? null : HostStore.get();
         if (host != null && !host.foreign.none() && e instanceof net.minecraft.world.entity.LivingEntity l) { var u = host.foreign.unit(l); if (u != null) return u.owner; }
-        return e instanceof OwnableEntity o ? o.getOwnerUUID() : null;
+        return e instanceof OwnableEntity o && o.getOwnerUUID() != null ? o.getOwnerUUID() : Providers.owner(e);
     }
 
     /** Who is really acting: the shooter of an arrow, the summoner of a summon. */

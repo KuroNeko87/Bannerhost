@@ -42,6 +42,7 @@ public interface com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T
 public interface com.kuroneko87.bannerhost.api.diplomacy.AllegianceProvider {
   public abstract boolean speaksFor(net.minecraft.world.entity.EntityType<?>);
   public abstract com.kuroneko87.bannerhost.api.diplomacy.Relationship relationship(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity);
+  public default java.util.UUID serves(net.minecraft.world.entity.Entity);
   public default boolean forbidsHarm(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity);
 }
 public final class com.kuroneko87.bannerhost.api.diplomacy.Relationship extends java.lang.Enum<com.kuroneko87.bannerhost.api.diplomacy.Relationship> {

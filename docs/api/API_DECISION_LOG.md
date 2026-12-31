@@ -54,4 +54,4 @@
 | D45 | Foreign units do not count towards the limit of soldiers unless the server says so | They count | Changes nothing for existing worlds. Their own mod has limits of its own |
 | D46 | `relationship` and `mayHarm` can be asked | Only Bannerhost asks | A mercenary in a squad has to know whom it spares |
 | D47 | The branch with the API is called 1.1.0-alpha.1 | The same number as the release line | Two different mods with one number: the first consumer ran into it |
-| D48 | `serves(entity)` names the player behind somebody, level 1.2 | Two entities are all a provider gets; `unit` also answers for Bannerhost's own | The first real provider could not tell whose soldier stood before it. An owner is enough, and says nothing about rights |
+| D48 | `serves(entity)` names the player behind somebody, level 1.2 | Two entities are all a provider gets; `unit` also answers for Bannerhost's own | The first real provider could not tell whose soldier stood before it. An owner is enough, and says nothing about rights. Providers can name an owner as well: without that, a war between two players did not reach the people of another mod |

@@ -51,6 +51,12 @@ public final class Providers {
         if (x.isEmpty() || x.equals(y)) return y; if (y.isEmpty()) return x;
         var both = new LinkedHashSet<>(x); both.addAll(y); return List.copyOf(both);
     }
+    /** The first who knows, in the order of their names. */
+    @Nullable static UUID owner(@Nullable Entity e) {
+        if (ALL.isEmpty() || e == null || e.level().isClientSide) return null;
+        for (var x : about(e)) { var id = x.<UUID>ask(null, e.level().getGameTime(), () -> x.provider.serves(e)); if (id != null) return id; }
+        return null;
+    }
     /** An error is no opinion. */
     @Nullable static Stance opinion(Entry e, Entity a, Entity b) { var r = e.ask(null, a.level().getGameTime(), () -> e.provider.relationship(a, b)); return r == null ? null : plain(r); }
     /** An error forbids: better one blow too few. */
