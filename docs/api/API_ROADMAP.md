@@ -84,13 +84,13 @@ State: built and tested on 2026-12-31.
 
 ## API-7 Consumers
 
-State on 2026-12-31: example mod, stand-in and the roster of the bridge are done. Orders through the bridge wait for Ancient Warfare. The two tests with other people have not been made.
+State on 2026-12-31: example mod, stand-in and the bridge with orders are done. The two tests with other people have not been made.
 
 | Criterion | Shown by |
 |---|---|
 | Example mod with five cases: simple guard, own fighting, summoned creature, morale, adapter for another mod | Build and tests |
 | Stand-in for Ancient Warfare with hunger, baton, teams, town hall and revival | Tests |
-| The bridge to Ancient Warfare, as a mod of its own: roster and absence with `HiredPeople` as it is, orders if it offers a seat for them by then | Tests with both mods |
+| The bridge to Ancient Warfare, as a mod of its own: roster and absence with `HiredPeople`, orders with `HiredOrders` | 53 of 53 with both mods |
 | Developer test: an adapter written from the published documents alone, by somebody who does not look at Bannerhost's source | Report |
 | Modpack test: the same with settings and datapacks | Report |
 

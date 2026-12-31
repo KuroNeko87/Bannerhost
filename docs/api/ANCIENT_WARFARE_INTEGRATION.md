@@ -35,13 +35,13 @@ One small public class, for example `HiredOrders`, as useful to any other mod as
 
 The rules inside are Ancient Warfare's: food and hunger before the order, protected friends are never attacked, the baton empties the seat. Proposed: goal after fighting (priority 9), an order "at once" before it, not saved.
 
-Until this exists, a bridge could show Ancient Warfare's soldiers in the roster, but not command them. It should not put goals into `HiredNpc` from outside.
+**It exists since 2026-12-31**, as `HiredOrders`, with these rules. [What does not match yet](https://github.com/KuroNeko87/bannerhost-ancientwarfare/blob/main/docs/REQUEST_TO_ANCIENT_WARFARE.md) is about archers holding a place, the distance of pursuit and path searches, not about the interface.
 
 ## The bridge
 
-A small mod of its own, `bannerhost_ancientwarfare`, needing both, with one adapter. Written against the public classes only. **Begun on 2026-12-31**, in a project of its own: the roster works with both unmodified mods, 11 of 11 checks. Orders wait for a public place in Ancient Warfare. What is asked for is written down there as `HiredOrders`.
+A small mod of its own, `bannerhost_ancientwarfare`, needing both, with one adapter. Written against the public classes only. **Begun on 2026-12-31**, in a project of its own: version 0.2.0 gives orders with both unmodified mods, 53 of 53 checks.
 
-What has run is the rest: an example mod with the same rules for persons, contracts, copies, owners, teams, hunger, baton and town hall, see [API_TEST_MATRIX.md](API_TEST_MATRIX.md).
+Before that, the rules were tried with a stand-in: an example mod with the same rules for persons, contracts, copies, owners, teams, hunger, baton and town hall, see [API_TEST_MATRIX.md](API_TEST_MATRIX.md).
 
 ## What the finished integration should do
 
@@ -55,4 +55,4 @@ What has run is the rest: an example mod with the same rules for persons, contra
 
 Workers, couriers, traders, priests and bards are never taken in. Bannerhost does not send anybody to a work site and does not take anybody from one.
 
-Open, for Ancient Warfare to decide: whether medics and engineers march along (proposed: medics yes, without attack), and whether a commanded soldier stays at his post during the town hall's alarm (proposed: yes).
+Decided by Ancient Warfare: soldiers of every trade march along, medics without attack, and a commanded soldier stays with his order during the town hall's alarm.
