@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="[4,)"
 license="GPL-3.0-only"
-issueTrackerURL="https://github.com/KuroNeko87/bannerhost/issues"
+issueTrackerURL="https://github.com/KuroNeko87/Bannerhost/issues"
 [[mixins]]
 config="bannerhost.spell_engine.mixins.json"
 [[mixins]]

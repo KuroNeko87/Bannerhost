@@ -11,7 +11,7 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 
 | Document | Contents |
 |---|---|
-| **[Player guide](docs/guide/PLAYER_GUIDE.md)** | From the first recruit to an army |
+| **[Player guide](docs/guide/PLAYER_GUIDE.md)** | Installing, and from the first recruit to an army |
 | [Prices](docs/guide/PRICES.md) | Promotions, recruits and equipment |
 | [Settings](docs/guide/SETTINGS.md) | Everything in the settings file |
 | [Guide for modpack makers](docs/guide/MODPACK_GUIDE.md) | What to change where |

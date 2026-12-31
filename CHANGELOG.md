@@ -2,6 +2,12 @@
 
 For Minecraft 1.21.1, NeoForge. Worlds of 0.4 and later load in every newer version.
 
+## 1.0.0-rc.2, release candidate, not published
+
+- Fixed: soldiers who had waited for a place at an enemy stayed in the server's memory after their place in the world had been unloaded, until the next restart. With a hundred soldiers at war and on journeys that was about 50 MB an hour.
+- Fixed: the roster kept every fallen or dismissed soldier for ever. Now they leave it after a day of the game. Older worlds clean up by themselves.
+- The player guide says how to install, update and remove the mod.
+
 ## 1.0.0-rc.1, release candidate, not published
 
 - No new features and no changes to the game since 0.9.2.

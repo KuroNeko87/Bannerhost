@@ -2,6 +2,17 @@
 
 Bannerhost gives you soldiers who stay with you: people with names, whom you hire, equip, promote and lead.
 
+## Installing
+
+1. Install [NeoForge](https://neoforged.net) for **Minecraft 1.21.1**, version 21.1.200 or later. Bannerhost needs no other mod.
+2. Put the Bannerhost file, `bannerhost-1.21.1-<version>.jar`, into the `mods` folder of the game. In a launcher such as Prism, CurseForge or Modrinth, that is the folder of the instance.
+3. Playing on a server: the same file goes into the `mods` folder of the server **and** of every player.
+4. Start the game. **Mods** in the main menu lists Bannerhost.
+
+Bannerhost can join a world that exists already. Outposts and muster halls then appear only where nobody has been before, so craft a recruitment board or explore. Make a backup first.
+
+**Updating:** close the game, replace the old file, never keep two. **Removing:** soldiers, boards and everything else of Bannerhost disappear from the world.
+
 ## Your first soldier
 
 ![The recruitment board](img/board.png) ![Who looks for service](img/board-screen.png)
