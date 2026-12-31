@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.kuroneko87.bannerhost.api;
 
+import com.kuroneko87.bannerhost.api.diplomacy.Relationship;
 import com.kuroneko87.bannerhost.api.order.MilitaryOrder;
 import com.kuroneko87.bannerhost.api.order.OrderStatus;
 import com.kuroneko87.bannerhost.api.unit.UnitView;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
@@ -57,6 +59,14 @@ public interface BannerhostApi {
      * of within a second. It takes nothing on trust and asks the adapter.
      */
     void changed(ResourceLocation adapter, UUID person);
+
+    /**
+     * What the one is to the other, all providers heard. For units that choose their own targets, so that they spare whom their squad spares.
+     * Somebody who acts for another, such as an arrow or a summoned creature, counts as that other.
+     */
+    Relationship relationship(Entity from, Entity to);
+    /** Whether a blow of the one against the other is allowed. False for allies, and when somebody has a veto. */
+    boolean mayHarm(Entity from, Entity to);
 
     /**
      * Ready-made walking for mobs with ordinary goals. It follows, keeps posts and takes places in the formation, and

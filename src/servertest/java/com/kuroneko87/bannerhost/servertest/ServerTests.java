@@ -44,7 +44,7 @@ import java.util.*;
 @Mod("bannerhost_tests")
 @net.neoforged.fml.common.EventBusSubscriber(modid = "bannerhost_tests")
 public final class ServerTests {
-    public ServerTests(net.neoforged.bus.api.IEventBus bus) { TestMonsters.register(bus); Trickster.register(bus); Giant.register(bus); }
+    public ServerTests(net.neoforged.bus.api.IEventBus bus) { TestMonsters.register(bus); Trickster.register(bus); Giant.register(bus); AllyTests.register(bus); }
 
     static MinecraftServer server;
     static ServerLevel level;
@@ -125,6 +125,8 @@ public final class ServerTests {
             case "bench_squads" -> Bench.squads(script);
             case "bench" -> Bench.add(script);
             case "identity" -> IdentityTests.add(script);
+            case "allies" -> AllyTests.add(script);
+            case "api_pictures" -> { ClientScenes.waitForPlayer(script); MixedTests.pictures(script); }
             case "mixed" -> MixedTests.add(script);
             case "unit_kill" -> MixedTests.kill(script);
             case "identity_write" -> IdentityTests.write(script);
@@ -146,7 +148,7 @@ public final class ServerTests {
     }
 
     /** Tests that run inside a real client. */
-    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "pack_flat", "pack_world", "pack_rest", "pack_beta");
+    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "api_pictures", "pack_flat", "pack_world", "pack_rest", "pack_beta");
 
     /** From the command line, or from a file in the game folder, which a launcher that is already open cannot overlook. */
     static final boolean BY_FILE = System.getProperty("bannerhost.test") == null && Files.exists(Path.of("bannerhost-test-mode.txt"));

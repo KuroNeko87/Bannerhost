@@ -64,6 +64,10 @@ public final class Unit {
     @Nullable public Foreign here() { return here; }
     public com.kuroneko87.bannerhost.host.Order order() { return Foreign.plain(standing); }
     public String name() { return name; }
+    /** His kind, as the game names it, and the mod he belongs to. */
+    public Component title() { var t = ResourceLocation.tryParse(type); var e = t == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(t).orElse(null); return e == null ? Component.literal(type) : e.getDescription(); }
+    public String mod() { return net.neoforged.fml.ModList.get().getModContainerById(key.adapter.getNamespace()).map(m -> m.getModInfo().getDisplayName()).orElse(key.adapter.getNamespace()); }
+    @Nullable public GlobalPos place() { return place; }
     public float health() { return health; }
     public float maxHealth() { return maxHealth; }
     @Nullable public MilitaryOrder held() { return held; }

@@ -38,8 +38,11 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
     @Nullable private ArmyMenu.Row row() { return chosen == null ? null : menu.data.rows().stream().filter(r -> r.id().equals(chosen)).findFirst().orElse(null); }
     private ArmyMenu.SquadInfo info() { return squad >= 1 && squad <= menu.data.squads().size() ? menu.data.squads().get(squad - 1) : new ArmyMenu.SquadInfo("", 0, 0, List.of()); }
 
-    private Button button(String key, int x, int y, int w, Runnable what) {
-        return addRenderableWidget(Button.builder(Component.translatable("bannerhost.army." + key), b -> what.run()).bounds(leftPos + x, topPos + y, w, 16).tooltip(Tooltip.create(Component.translatable("bannerhost.army." + key + ".tip"))).build());
+    /** The first click on "Let go" only asks. */
+    private boolean sure;
+    private Button button(String key, int x, int y, int w, Runnable what) { return button(key, x, y, w, 16, what); }
+    private Button button(String key, int x, int y, int w, int h, Runnable what) {
+        return addRenderableWidget(Button.builder(Component.translatable("bannerhost.army." + key), b -> what.run()).bounds(leftPos + x, topPos + y, w, h).tooltip(Tooltip.create(Component.translatable("bannerhost.army." + key + ".tip"))).build());
     }
     private void show(int n) { saveName(); squad = n; first = 0; page = 0; chosen = null; rebuildWidgets(); }
 
@@ -56,7 +59,8 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
         var r = row();
         if (menu.data.armies() > 0) button("switch", x, 200, w, () -> { chosen = null; wish(ArmyMenu.Wish.ARMY, NOBODY, 0, ""); });
         if (r != null) {
-            button("open", x, 122, w, () -> wish(ArmyMenu.Wish.OPEN, r.id(), 0, "")).active = r.state() == RosterEntry.State.ACTIVE.ordinal() && r.distance() >= 0 && r.distance() <= ArmyMenu.REACH;
+            if (r.guest() == null || r.guest().opens()) button(r.guest() == null ? "open" : "details", x, 122, w, () -> wish(ArmyMenu.Wish.OPEN, r.id(), 0, "")).active = r.state() == RosterEntry.State.ACTIVE.ordinal() && r.distance() >= 0 && r.distance() <= ArmyMenu.REACH;
+            if (r.guest() != null && menu.data.own()) button(sure ? "really" : "let_go", x, 157, w, 12, () -> { if (sure) wish(ArmyMenu.Wish.DISMISS, r.id(), 0, ""); sure = !sure; rebuildWidgets(); });
             button("pick", x, 140, w, () -> wish(ArmyMenu.Wish.PICK, r.id(), 0, "")).active = r.state() == RosterEntry.State.ACTIVE.ordinal();
             if (menu.data.own()) {
                 button("squad_less", x, 170, 20, () -> wish(ArmyMenu.Wish.SQUAD, r.id(), Math.floorMod(r.squad() - 1, Squad.MOST + 1), ""));
@@ -101,7 +105,7 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         int i = button == 0 ? over(mx, my) : -1;
-        if (i >= 0) { saveName(); var id = rows().get(i).id(); chosen = id.equals(chosen) ? null : id; rebuildWidgets(); return true; }
+        if (i >= 0) { saveName(); var id = rows().get(i).id(); chosen = id.equals(chosen) ? null : id; sure = false; rebuildWidgets(); return true; }
         return super.mouseClicked(mx, my, button);
     }
     @Override
@@ -130,6 +134,11 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
             int health = r.maxHealth() == 0 ? 0 : r.health() * 100 / r.maxHealth(), w = LIST - 12;
             g.fill(x + 7, b + ROW - 4, x + 7 + w * health / 100, b + ROW - 2, health > 60 ? 0xFF4E7A35 : health > 30 ? 0xFFB98A2B : 0xFFA2352B);
         }
+        var r = row();
+        if (r != null && r.guest() != null && r.guest().entity() >= 0 && minecraft != null && minecraft.level != null && minecraft.level.getEntity(r.guest().entity()) instanceof net.minecraft.world.entity.LivingEntity he) {
+            int left = x + imageWidth - 34, top = y + 78; int size = (int) Math.max(4, Math.min(20, 36 / Math.max(he.getBbHeight(), he.getBbWidth() * 1.3F)));
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, left, top, left + 28, top + 42, size, 0.0625F, mx, my, he);
+        }
         if (all.size() > SHOWN) { int h = SHOWN * ROW - 1, t = Math.max(8, h * SHOWN / all.size()), at = (h - t) * first / (all.size() - SHOWN); g.fill(x + LIST - 3, y + TOP + at, x + LIST, y + TOP + at + t, 0xFF7D6A47); }
     }
 
@@ -144,13 +153,13 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
             g.drawString(font, r.squad() == 0 ? "-" : String.valueOf(r.squad()), 10, y, PALE, false);
             var where = where(r, true); int right = font.width(where);
             g.drawString(font, where, LIST - 8 - right, y, PALE, false);
-            slide(g, Component.literal(r.name() + ", ").append(r.title()), 20, y, LIST - 36 - right, r.morale() == ArmyMenu.UNKNOWN ? PALE : color(r.mood()));
+            slide(g, plain(r) ? r.title() : Component.literal(r.name() + ", ").append(r.title()), 20, y, LIST - 36 - right, r.morale() == ArmyMenu.UNKNOWN ? PALE : color(r.mood()));
         }
         int x = LIST + 8, w = 106, y = 6;
         var r = row();
         if (r != null) {
             slide(g, Component.literal(r.name()), x, y, w, INK); y += 11;
-            for (var line : font.split(r.title(), w)) { g.drawString(font, line, x, y, INK, false); y += 9; }
+            if (!plain(r)) for (var line : font.split(r.title(), w)) { g.drawString(font, line, x, y, INK, false); y += 9; }
             y += 3;
             var lines = new ArrayList<MutableComponent>();
             lines.add(Component.translatable("bannerhost.screen.health", r.health(), r.maxHealth()));
@@ -158,6 +167,12 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
             lines.add(Component.empty().append(where(r, false))); lines.add(Component.literal(r.place()));
             for (var line : lines) { slide(g, line, x, y, w, INK); y += 10; }
             if (r.morale() != ArmyMenu.UNKNOWN) slide(g, Component.translatable("bannerhost.mood." + Morale.Mood.values()[Math.floorMod(r.mood(), 4)].name().toLowerCase(Locale.ROOT), r.morale()), x, y, w, color(r.mood()));
+            if (r.guest() != null) {
+                var he = r.guest().entity() < 0 || minecraft == null || minecraft.level == null ? null : minecraft.level.getEntity(r.guest().entity());
+                int wide = he instanceof net.minecraft.world.entity.LivingEntity ? w - 30 : w, line = y + 11;
+                slide(g, Component.literal(r.guest().mod()), x, y, wide, PALE);
+                for (var l : r.guest().lines()) { if (line > 111) break; slide(g, l, x, line, wide, INK); line += 10; }
+            }
             var label = r.squad() == 0 ? Component.translatable("bannerhost.army.no_squad") : Component.translatable("bannerhost.army.squad", r.squad());
             g.drawString(font, label, x + (w - font.width(label)) / 2, 174, INK, false);
         } else if (squad > 0) {
@@ -178,7 +193,10 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
             g.drawWordWrap(font, Component.translatable("bannerhost.army.hint"), x, 88, w, PALE);
         }
     }
+    /** Without a name of his own he is called what he is, and once is enough. */
+    private static boolean plain(ArmyMenu.Row r) { return r.guest() != null && r.name().equals(r.title().getString()); }
     private static Component where(ArmyMenu.Row r, boolean brief) {
+        if (r.distance() == ArmyMenu.NOWHERE && r.guest() != null) return r.guest().state();
         if (r.distance() < 0) return Component.translatable("bannerhost.army.elsewhere");
         if (r.state() != RosterEntry.State.ACTIVE.ordinal()) return Component.translatable(brief ? "bannerhost.army.asleep_brief" : "bannerhost.army.asleep", r.distance());
         return Component.translatable(brief ? "bannerhost.army.meters_brief" : "bannerhost.army.meters", r.distance());

@@ -16,8 +16,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue MAX_SOLDIERS, HORN_RANGE, LEASH, HORN_AUDIBLE, MELEE_LIMIT, RANGED_LIMIT, CASTER_LIMIT, BOARD_PLACES, RECRUIT_MINUTES, RALLY_RANGE, TRAVEL_RANGE, COVER, VICTORY, FROM_ONE, PATROL_REST, GARRISON_RADIUS, GARRISON_ROUNDS, MONEY_RATE;
     public static final ModConfigSpec.EnumValue<Immunity> IMMUNITY;
     public static final ModConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF, FROM_BEHIND;
-    public static final ModConfigSpec.BooleanValue SELL_EQUIPMENT, PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS, TRAVEL, BOUNTY_CREDIT, MORALE, ROUT;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS, MONSTER_ALLOW, MONSTER_DENY, TRAVEL_DENY, ADAPTERS_OFF;
+    public static final ModConfigSpec.BooleanValue SELL_EQUIPMENT, PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS, TRAVEL, BOUNTY_CREDIT, UNITS_COUNT, MORALE, ROUT;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS, MONSTER_ALLOW, MONSTER_DENY, TRAVEL_DENY, ADAPTERS_OFF, UNITS_BY_HAND, UNITS_NEVER;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -70,6 +70,11 @@ public final class Config {
         b.pop().comment("Soldiers of other mods that can serve in squads.").push("other_mods");
         ADAPTERS_OFF = b.comment("Unit adapters that are not used, by the id that the log names at the start, for example \"some_mod:guard\". Their units keep their places in their squads for later. Works at once.")
                 .defineListAllowEmpty(List.of("disabled_adapters"), List::of, o -> o instanceof String);
+        UNITS_BY_HAND = b.comment("Unit adapters whose units would join the army of their owner by themselves, and shall wait for the horn instead.")
+                .defineListAllowEmpty(List.of("only_by_hand"), List::of, o -> o instanceof String);
+        UNITS_NEVER = b.comment("Orders that a kind of unit never gets, for example \"some_mod:guard attack\". The orders are follow, guard and attack.")
+                .defineListAllowEmpty(List.of("refused_orders"), List::of, o -> o instanceof String);
+        UNITS_COUNT = b.comment("Whether they count towards max_soldiers_per_player.").define("count_towards_limit", false);
         b.pop();
         SPEC = b.build();
     }

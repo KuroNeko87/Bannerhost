@@ -12,5 +12,7 @@ public final class UnitAbilities {
     public static final ResourceLocation COMBAT_REPORT = id("combat_report");
     /** {@link PersonSource} */
     public static final ResourceLocation PERSON = id("person");
+    /** {@link UnitScreen} */
+    public static final ResourceLocation SCREEN = id("screen");
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("bannerhost", path); }
 }

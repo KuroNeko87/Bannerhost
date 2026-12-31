@@ -62,4 +62,4 @@ Bannerhost is under GPL-3.0-only. An adapter is compiled against Bannerhost's cl
 
 If every mod is to be invited, C is what counts, and B makes it easier to explain. If it is only about Ancient Warfare 2 and other free mods, A is enough and can be changed later. A permission once given cannot be taken back for versions already published.
 
-Only the copyright holder can grant it. It is the same kind of question as the one about Better Combat in [LICENSING.md](../LICENSING.md), and both could be settled in one text. **Nothing has been changed.**
+Only the copyright holder can grant it. The decision about Better Combat of 2026-12-31, no exception, was about that mod alone. Until something else is decided, option A holds. **Nothing has been changed.**

@@ -8,6 +8,7 @@ import com.kuroneko87.bannerhost.api.order.MilitaryOrder;
 import com.kuroneko87.bannerhost.api.unit.UnitState;
 import com.kuroneko87.bannerhost.foreign.Foreign;
 import com.kuroneko87.bannerhost.host.*;
+import com.kuroneko87.bannerhost.menu.ArmyMenu;
 import com.kuroneko87.bannerhost.military.Formation;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import com.kuroneko87.bannerhost_example.*;
@@ -36,6 +37,9 @@ final class MixedTests {
     private MixedTests() {}
     static final List<Soldier> own = new ArrayList<>(); static final List<Mercenary> theirs = new ArrayList<>(); static final List<IronGolem> giants = new ArrayList<>();
     static LivingEntity foe; static int n; static BlockPos old; static Vec3 stood; static double least;
+    static ArmyMenu menu() { return (ArmyMenu) ann.containerMenu; }
+    static UUID id(Mercenary m) { return as(m) == null ? new UUID(0, 0) : as(m).memberId(); }
+    static ArmyMenu.Row row(Mercenary m) { return ArmyMenu.collect(ann).rows().stream().filter(x -> x.id().equals(id(m))).findFirst().orElse(null); }
     static HostStore host() { return HostStore.get(); }
     static Foreign as(LivingEntity e) { var u = roster.unit(e); return u == null ? null : u.here(); }
     static Squad q() { return host().squad(ann.getUUID(), 1); }
@@ -72,7 +76,7 @@ final class MixedTests {
          .check("soldiers of both kinds join one squad", () -> n == 6 && men().size() == 6 && Command.strength(ann, 1)[0] == 6 && Command.strength(ann, 1)[1] == 6, MixedTests::say)
          .check("they are on one side", () -> Allegiance.stance(own.get(0), a) == Stance.ALLY && Allegiance.stance(a, own.get(0)) == Stance.ALLY && Allegiance.stance(ann, a) == Stance.ALLY, () -> Allegiance.stance(own.get(0), a))
          .check("follow", () -> (n = Command.follow(ann)) == 6 && all(m -> has(m).kind().equals(MilitaryOrder.FOLLOW)), MixedTests::say);
-        for (var f : new Formation[]{Formation.LINE, Formation.COLUMN, Formation.WEDGE, Formation.SQUARE, Formation.LOOSE}) t.run(() -> { Command.formation(ann, f); n = Command.go(ann, at.offset(4, 0, 10)); }).pause(110)
+        for (var f : new Formation[]{Formation.LINE, Formation.COLUMN, Formation.WEDGE, Formation.SQUARE, Formation.LOOSE}) t.run(() -> { Command.formation(ann, f); n = Command.go(ann, at.offset(4, 0, 10)); }).pause(140)
          .check("in place: " + f, () -> n == 6 && men().stream().allMatch(m -> off(m) < 1.6) && apart() > 1.2, () -> say() + " " + apart());
         t.run(() -> { Command.formation(ann, Formation.LINE); }).pause(10).check("the archer stands behind", () -> { var v = Vec3.directionFromRotation(0, q().facing); return men().stream().filter(m -> m != as(c)).allMatch(m -> m.slot().subtract(as(c).slot()).dot(v) > 1); }, MixedTests::say)
          .run(() -> { Command.formation(ann, Formation.NONE); n = Command.go(ann, at.offset(4, 0, 4)); }).pause(5).check("without a formation nobody keeps a place", () -> all(m -> ForBannerhost.slot(m) == null) && all(m -> has(m).post() != null), MixedTests::say)
@@ -119,9 +123,37 @@ final class MixedTests {
          .run(() -> ann.getMainHandItem().use(level, ann, InteractionHand.MAIN_HAND)).check("the second half of the same click is no order", () -> has(a) == null, () -> "").run(() -> ann.getCooldowns().removeCooldown(Bannerhost.COMMAND_HORN.get())).run(() -> ann.interactOn(a, InteractionHand.MAIN_HAND)).check("again: he is picked", () -> Command.picked(ann) == 1, () -> Command.picked(ann))
          .run(() -> ann.getCooldowns().removeCooldown(Bannerhost.COMMAND_HORN.get())).run(() -> ann.interactOn(b, InteractionHand.MAIN_HAND)).check("on somebody else's: nothing", () -> as(b) == null, () -> "").run(() -> ann.getCooldowns().removeCooldown(Bannerhost.COMMAND_HORN.get())).run(() -> { ann.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); ann.interactOn(a, InteractionHand.MAIN_HAND); }).check("without the horn the click is his mod's", () -> Command.picked(ann) == 1, () -> Command.picked(ann));
 
+        t.section("mixed: army screen").run(MixedTests::squad).pause(3).run(() -> { join(); a.hungry = true; Command.go(ann, at); ArmyMenu.open(ann); }).pause(25)
+         .check("they are listed with their mod, state and own lines", () -> { var r = row(a); return ArmyMenu.collect(ann).rows().size() == 6 && r != null && r.squad() == 1 && r.guest().mod().equals("Bannerhost API example") && r.guest().lines().size() == 2 && r.guest().lines().get(0).getString().equals("hungry") && r.guest().lines().get(1).getString().equals("Level 7") && r.guest().opens() && r.guest().entity() == a.getId() && r.distance() >= 0; }, () -> row(a))
+         .check("it survives the way to the client", () -> { var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess()); var d = ArmyMenu.collect(ann); d.write(buf); return ArmyMenu.Data.read(buf).equals(d) && buf.readableBytes() == 0; }, () -> "")
+         .run(() -> { n = ForBannerhost.opened; menu().wish(ArmyMenu.Wish.SQUAD, id(a), 5, ""); menu().wish(ArmyMenu.Wish.PICK, id(b), 0, ""); }).check("squad and pick", () -> as(a).unit().squad == 5 && Command.picked(ann) == 1, () -> as(a).unit().squad)
+         .run(() -> menu().wish(ArmyMenu.Wish.OPEN, id(a), 0, "")).check("the mod's own screen", () -> ForBannerhost.opened == n + 1, () -> ForBannerhost.opened).run(() -> ArmyMenu.open(ann)).pause(5).run(() -> { to(ann, 0, -60); menu().wish(ArmyMenu.Wish.OPEN, id(a), 0, ""); }).check("not from too far away", () -> ForBannerhost.opened == n + 1, () -> ForBannerhost.opened)
+         .run(() -> { to(ann, 0, -4); paper = c.pack(); }).pause(3).run(() -> ArmyMenu.open(ann)).check("one who is packed is still listed", () -> { var r = ArmyMenu.collect(ann).rows().stream().filter(x -> x.guest() != null && x.guest().entity() < 0).findFirst().orElse(null); return r != null && r.distance() == ArmyMenu.NOWHERE && r.squad() == 1 && r.guest().state().getString().equals("Packed"); }, () -> ArmyMenu.collect(ann).rows())
+         .run(() -> { ArmyMenu.open(ben); Command.army(ben, ann.getUUID()); ((ArmyMenu) ben.containerMenu).wish(ArmyMenu.Wish.DISMISS, id(a), 0, ""); ((ArmyMenu) ben.containerMenu).wish(ArmyMenu.Wish.SQUAD, id(a), 2, ""); ((ArmyMenu) ben.containerMenu).wish(ArmyMenu.Wish.OPEN, id(a), 0, ""); ((ArmyMenu) ben.containerMenu).wish(ArmyMenu.Wish.PICK, id(a), 0, ""); }).check("a stranger's forged messages do nothing", () -> as(a) != null && as(a).unit().squad == 5 && Command.picked(ben) == 0 && ForBannerhost.opened == n + 1, () -> "")
+         .run(() -> { Command.grant(ann, 5, ben.getUUID(), "MixBen", Squad.ORDERS); Command.army(ben, ann.getUUID()); var m = (ArmyMenu) ben.containerMenu; m.wish(ArmyMenu.Wish.DISMISS, id(a), 0, ""); m.wish(ArmyMenu.Wish.SQUAD, id(a), 2, ""); }).check("somebody he is lent to sees him, but cannot dismiss or move him", () -> ArmyMenu.collect(ben).rows().size() == 1 && as(a) != null && as(a).unit().squad == 5, () -> ArmyMenu.collect(ben).rows())
+         .run(() -> { ben.closeContainer(); menu().wish(ArmyMenu.Wish.DISMISS, id(a), 0, ""); }).check("Ann lets him go", () -> as(a) == null && a.isAlive() && has(a) == null, () -> "").run(() -> ann.closeContainer());
+        t.section("mixed: settings").run(MixedTests::squad).pause(3).run(() -> { com.kuroneko87.bannerhost.Config.UNITS_NEVER.set(List.of(ForBannerhost.MERCENARY + " attack")); join(); enemy(0, 12); n = Command.attack(ann, foe); }).check("an order that the pack forbids is not offered", () -> n == 3 && all(m -> m.getTarget() == null), MixedTests::say)
+         .run(() -> { com.kuroneko87.bannerhost.Config.UNITS_NEVER.set(List.of()); com.kuroneko87.bannerhost.Config.UNITS_COUNT.set(true); com.kuroneko87.bannerhost.Config.MAX_SOLDIERS.set((int) host().owned(ann.getUUID())); a = hire(0, -8, ann); theirs.add(a); }).check("the limit counts everybody if it shall", () -> BannerhostApi.get().enlist(ann, a) != null && host().owned(ann.getUUID()) >= 6, () -> host().owned(ann.getUUID()))
+         .run(() -> { com.kuroneko87.bannerhost.Config.UNITS_COUNT.set(false); com.kuroneko87.bannerhost.Config.MAX_SOLDIERS.set(100); }).check("and otherwise only soldiers", () -> BannerhostApi.get().enlist(ann, a) == null, () -> "");
         t.section("mixed: every way of letting go").run(MixedTests::squad).pause(3).run(() -> { join(); Command.go(ann, at.offset(2, 0, 6)); }).pause(40).run(() -> { BannerhostApi.get().dismiss(ForBannerhost.MERCENARY, a.person); b.owner = ben.getUUID(); c.civilian = true; }).pause(30)
          .check("each lives his own life again", () -> all(m -> has(m) == null && ForBannerhost.slot(m) == null && m.getNavigation().isDone()) && as(a) == null && as(b) == null && as(c) != null && q().number == as(c).unit().squad, MixedTests::say)
          .run(() -> { clear(); for (var p : List.of(ann, ben, cal)) HostTests.leave(p); });
+    }
+
+    /** For a real game window: a mixed squad outlined, in line, and on the army screen. */
+    static void pictures(Script t) {
+        var v = new ServerPlayer[1];
+        t.section("api pictures").run(() -> { v[0] = ClientScenes.viewer; level.setDayTime(6000); ann = v[0]; at = nextSite(); ben = HostTests.enter("PicBen", 40); cal = HostTests.enter("PicCal", 41); }).run(MixedTests::squad).pause(5).run(() -> { a.hungry = true; a.setCustomName(net.minecraft.network.chat.Component.literal("Aldric")); join(); ann.setGameMode(net.minecraft.world.level.GameType.CREATIVE); ann.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Bannerhost.COMMAND_HORN.get())); Command.go(ann, at.offset(0, 0, 4)); }).pause(100)
+         .run(() -> { ann.getAbilities().flying = true; ann.onUpdateAbilities(); ann.teleportTo(level, at.getX() + 6, at.getY() + 2.5, at.getZ() + 9, 135, 22); }).pause(40);
+        ClientScenes.picture(t, "mixed_line"); t.pause(20);
+        t.run(() -> ArmyMenu.open(ann)).pause(40); ClientScenes.picture(t, "mixed_army");
+        t.run(() -> { var rows = ArmyMenu.collect(ann).rows(); int i = 0; while (rows.get(i).guest() == null) i++; int y = 36 + i * 16 + 5; ClientScenes.CLIENT.add(() -> ClientScenes.eyes.click(60, y)); }).pause(20); ClientScenes.picture(t, "mixed_guest");
+        t.run(() -> ClientScenes.CLIENT.add(() -> ClientScenes.eyes.click(250, 163))).pause(10); ClientScenes.picture(t, "mixed_really");
+        t.run(() -> n = roster.units().size()).run(() -> ClientScenes.CLIENT.add(() -> ClientScenes.eyes.click(250, 163))).pause(20).check("two clicks let him go", () -> roster.units().size() == n - 1, () -> roster.units().size()).run(() -> ann.closeContainer());
+        t.run(() -> { clear(); for (int i = 0; i < 3; i++) { var g = EntityType.IRON_GOLEM.create(level); g.setPlayerCreated(true); g.moveTo(spot(i * 3, 0)); level.addFreshEntity(g); giants.add(g); } for (int i = 0; i < 4; i++) own.add(PhaseOneTests.mine(i * 2, 3, Order.FREE)); }).pause(3).run(() -> { join(); Command.go(ann, at.offset(0, 0, 4)); }).pause(150).run(() -> ann.teleportTo(level, at.getX() + 7, at.getY() + 4, at.getZ() + 11, 140, 28)).pause(30);
+        ClientScenes.picture(t, "giants_line");
+        t.run(() -> { ArmyMenu.open(ann); }).pause(30).run(() -> { var rows = ArmyMenu.collect(ann).rows(); int i = 0; while (rows.get(i).guest() == null) i++; int y = 36 + i * 16 + 5; ClientScenes.CLIENT.add(() -> ClientScenes.eyes.click(60, y)); }).pause(20); ClientScenes.picture(t, "giant_guest");
+        t.run(() -> ann.closeContainer());
     }
 
     // ---- the server is killed at any moment ----

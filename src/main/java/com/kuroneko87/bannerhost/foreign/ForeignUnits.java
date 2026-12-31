@@ -2,6 +2,7 @@
 package com.kuroneko87.bannerhost.foreign;
 
 import com.kuroneko87.bannerhost.Bannerhost;
+import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.api.order.MilitaryOrder;
 import com.kuroneko87.bannerhost.api.order.OrderStatus;
 import com.kuroneko87.bannerhost.api.unit.*;
@@ -79,7 +80,10 @@ public final class ForeignUnits {
         return new UnitView(u.key.person(), u.body, u.key.adapter(), Objects.requireNonNullElse(ResourceLocation.tryParse(u.type), Bannerhost.id("unknown")), u.owner, Component.literal(u.name), state(u), u.squad,
                 u.place, u.health, u.maxHealth, u.held != null ? u.held : u.standing, u.held != null, u.reason, Set.copyOf(abilities));
     }
-    private Set<ResourceLocation> orders(Adapter<LivingEntity> a, LivingEntity e) { return a.ask(Set.<ResourceLocation>of(), now(), () -> a.unit.orders(e)); }
+    private Set<ResourceLocation> orders(Adapter<LivingEntity> a, LivingEntity e) {
+        var all = a.ask(Set.<ResourceLocation>of(), now(), () -> a.unit.orders(e)); var no = Config.UNITS_NEVER.get(); if (no.isEmpty()) return all;
+        return all.stream().filter(o -> !no.contains(a.id + " " + o.getPath())).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
 
     // ---- taken in and let go ----
 
@@ -95,6 +99,7 @@ public final class ForeignUnits {
         if (!counts(a, k, e)) return say("not_the_one");
         var old = units.get(k);
         if (old != null && old.serves() && old.owner.equals(p.getUUID())) { if (old.entity != e) meet(e); return null; }
+        if (full(p.getUUID())) return Component.translatable("bannerhost.refused.limit", Config.MAX_SOLDIERS.get());
         begin(a, k, e, p.getUUID());
         return null;
     }
@@ -117,7 +122,7 @@ public final class ForeignUnits {
         var u = units.get(k); if (u == null || u.state == UnitState.DISMISSED) return;
         Adapter<LivingEntity> a = of(k.adapter());
         // Whoever is taken in by himself must be remembered, or he would be back at once.
-        if (a == null || a.ask(Enlistment.BY_HAND, now(), a.unit::enlistment) != Enlistment.AUTOMATIC) units.remove(k, u);
+        if (a == null || way(a) != Enlistment.AUTOMATIC) units.remove(k, u);
         else { u.state = UnitState.DISMISSED; u.squad = 0; u.standing = null; u.revoked = false; u.reason = null; }
         end(u, Release.DISCHARGED); host.changed();
     }
@@ -238,6 +243,18 @@ public final class ForeignUnits {
     void place(Unit u, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 facing, boolean hold) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; if (a != null && a.formation != null) a.ask(null, now(), () -> { a.formation.place(e, at, facing, hold); return null; }); }
     void leave(Unit u) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; if (a != null && a.formation != null) a.ask(null, now(), () -> { a.formation.leave(e); return null; }); }
 
+    /** What his mod wants to be read about him. */
+    public List<Component> lines(Unit u) {
+        Adapter<LivingEntity> a = of(u.entity); var e = u.entity;
+        return a == null || a.screen == null ? List.of() : a.ask(List.<Component>of(), now(), () -> a.screen.lines(e).stream().filter(Objects::nonNull).limit(UnitScreen.LINES).toList());
+    }
+    public boolean opens(Unit u, ServerPlayer p) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; return a != null && a.screen != null && a.ask(false, now(), () -> a.screen.opensFor(e, p)); }
+    public void open(Unit u, ServerPlayer p) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; if (opens(u, p)) a.ask(null, now(), () -> { a.screen.open(e, p); return null; }); }
+    /** Those of this player who count towards his limit. */
+    public long owned(UUID p) { return Config.UNITS_COUNT.get() ? units.values().stream().filter(u -> u.serves() && p.equals(u.owner)).count() : 0; }
+    private boolean full(UUID p) { return Config.UNITS_COUNT.get() && host.owned(p) >= Config.MAX_SOLDIERS.get(); }
+    private Enlistment way(Adapter<LivingEntity> a) { var w = a.ask(Enlistment.BY_HAND, now(), a.unit::enlistment); return w == Enlistment.AUTOMATIC && Config.UNITS_BY_HAND.get().contains(a.id.toString()) ? Enlistment.BY_HAND : w; }
+
     public boolean none() { return bodies.isEmpty(); }
     public Collection<Foreign> here() { var out = new ArrayList<Foreign>(bodies.size()); for (var u : units.values()) if (u.here != null) out.add(u.here); return out; }
     @Nullable public Unit byMember(UUID id) { for (var u : units.values()) if (u.member.equals(id)) return u; return null; }
@@ -280,7 +297,7 @@ public final class ForeignUnits {
         var u = units.get(k);
         if (u != null && !u.owner.equals(owner)) { sold(u); u = null; }
         if (u == null) {
-            if (owner != null && a.ask(Enlistment.BY_HAND, now(), a.unit::enlistment) == Enlistment.AUTOMATIC && eligible(a, e) && counts(a, k, e)) begin(a, k, e, owner);
+            if (owner != null && way(a) == Enlistment.AUTOMATIC && !full(owner) && eligible(a, e) && counts(a, k, e)) begin(a, k, e, owner);
             return;
         }
         if (u.entity == e || !u.serves() || !counts(a, k, e)) return;

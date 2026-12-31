@@ -17,10 +17,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 /** Everything between the two mods. */
-public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource<Mercenary>, FormationMember<Mercenary>, Combatant<Mercenary> {
+public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource<Mercenary>, FormationMember<Mercenary>, Combatant<Mercenary>, UnitScreen<Mercenary> {
     public static final ResourceLocation MERCENARY = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "mercenary"), WOLF = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "wolf");
     static void register(IEventBus bus) {
-        bus.addListener((RegisterUnitsEvent e) -> { var a = new ForBannerhost(); e.unit(MERCENARY, Mercenary.TYPE.get(), a).person(a).formation(a).combat(a);
+        bus.addListener((RegisterUnitsEvent e) -> { var a = new ForBannerhost(); e.unit(MERCENARY, Mercenary.TYPE.get(), a).person(a).formation(a).combat(a).screen(a);
             var w = new WolfGuard(); e.unit(WOLF, EntityType.WOLF, w).formation(w); });
     }
 
@@ -73,6 +73,12 @@ public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource
         if (!seat(m).leave(o) || m.errand == null) return; // an old message, or the baton has already taken him
         SLOTS.remove(m); m.errand = null; m.setTarget(null); m.getNavigation().stop();
     }
+
+    @Override public List<Component> lines(Mercenary m) { return List.of(Component.literal("Level " + m.level)); }
+    @Override public boolean opensFor(Mercenary m, ServerPlayer p) { return p.getUUID().equals(m.owner); }
+    /** A real mod would open a menu here. */
+    @Override public void open(Mercenary m, ServerPlayer p) { opened++; p.closeContainer(); p.displayClientMessage(Component.literal("The contract of " + m.getName().getString()), true); }
+    public static int opened;
 
     @Override public UUID personOf(Mercenary m) { return m.person; }
     @Override public Mercenary bodyOf(MinecraftServer s, UUID p) { return Mercenary.Company.find(p); }

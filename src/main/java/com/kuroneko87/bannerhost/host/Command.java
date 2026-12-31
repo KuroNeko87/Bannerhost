@@ -254,7 +254,7 @@ public final class Command {
         return c.count();
     }
     /** Enemies, and monsters that are still calm. Nobody can be sent against a villager, an animal or another player's people at peace. */
-    public static boolean mayAttack(ServerPlayer p, LivingEntity e) { var s = Allegiance.stance(p, e); return e.isAlive() && (s == Stance.ENEMY || s == Stance.NEUTRAL && e instanceof Enemy && Allegiance.side(e) == null); }
+    public static boolean mayAttack(ServerPlayer p, LivingEntity e) { var s = Allegiance.stance(p, e); return e.isAlive() && !Allegiance.vetoed(p, e) && (s == Stance.ENEMY || s == Stance.NEUTRAL && e instanceof Enemy && Allegiance.side(e) == null); }
 
     // ---- squads ----
 

@@ -32,5 +32,7 @@ public final class ApiAccess implements BannerhostApi {
     @Override @Nullable public Component enlist(ServerPlayer owner, LivingEntity e) { Objects.requireNonNull(owner); Objects.requireNonNull(e); var f = units(); return f == null ? Component.translatable("bannerhost.unit.absent") : f.enlist(owner, e); }
     @Override public void dismiss(ResourceLocation adapter, UUID person) { var f = units(); if (f != null) f.dismiss(new Unit.Key(adapter, person)); }
     @Override public void changed(ResourceLocation adapter, UUID person) { var f = units(); if (f != null) f.changed(new Unit.Key(adapter, person)); }
+    @Override public com.kuroneko87.bannerhost.api.diplomacy.Relationship relationship(net.minecraft.world.entity.Entity a, net.minecraft.world.entity.Entity b) { units(); return com.kuroneko87.bannerhost.allegiance.Providers.outside(com.kuroneko87.bannerhost.allegiance.Allegiance.stance(a, b)); }
+    @Override public boolean mayHarm(net.minecraft.world.entity.Entity a, net.minecraft.world.entity.Entity b) { units(); return com.kuroneko87.bannerhost.allegiance.Allegiance.mayHarm(a, b); }
     @Override public <T extends PathfinderMob> Walker<T> walker(int priority, double speed, Function<T, Component> hindrance) { return new March<>(priority, speed, Objects.requireNonNull(hindrance)); }
 }

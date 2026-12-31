@@ -41,6 +41,7 @@ public final class HostCommands {
                         .then(literal("remove").then(argument("player", EntityArgument.player()).executes(c -> commander(c, (e2, u) -> e2.standing.commanders.remove(u))))))
                 .then(literal("give").then(argument("soldier", EntityArgument.entity()).then(argument("player", EntityArgument.player()).executes(HostCommands::give))))
                 .then(literal("accept").executes(HostCommands::accept))
+                .then(literal("why").requires(s -> s.hasPermission(2)).then(argument("from", EntityArgument.entity()).then(argument("to", EntityArgument.entity()).executes(c -> { var l = com.kuroneko87.bannerhost.allegiance.Allegiance.why(EntityArgument.getEntity(c, "from"), EntityArgument.getEntity(c, "to")); l.forEach(x -> c.getSource().sendSuccess(() -> x, false)); return l.size(); }))))
                 .then(literal("faction").requires(s -> s.hasPermission(2)).then(argument("player", EntityArgument.player())
                         .then(literal("none").executes(c -> faction(c, null)))
                         .then(literal("set").then(argument("name", StringArgumentType.word()).executes(c -> faction(c, StringArgumentType.getString(c, "name")))))))

@@ -7,6 +7,8 @@ public interface com.kuroneko87.bannerhost.api.BannerhostApi {
   public abstract net.minecraft.network.chat.Component enlist(net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.LivingEntity);
   public abstract void dismiss(net.minecraft.resources.ResourceLocation, java.util.UUID);
   public abstract void changed(net.minecraft.resources.ResourceLocation, java.util.UUID);
+  public abstract com.kuroneko87.bannerhost.api.diplomacy.Relationship relationship(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity);
+  public abstract boolean mayHarm(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity);
   public abstract <T extends net.minecraft.world.entity.PathfinderMob> com.kuroneko87.bannerhost.api.BannerhostApi$Walker<T> walker(int, double, java.util.function.Function<T, net.minecraft.network.chat.Component>);
 }
 public final class com.kuroneko87.bannerhost.api.BannerhostApi$Holder {
@@ -23,14 +25,29 @@ public interface com.kuroneko87.bannerhost.api.BannerhostApi$Walker<T extends ne
 public final class com.kuroneko87.bannerhost.api.RegisterUnitsEvent extends net.neoforged.bus.api.Event implements net.neoforged.fml.event.IModBusEvent {
   public com.kuroneko87.bannerhost.api.RegisterUnitsEvent(com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Receiver);
   public <T extends net.minecraft.world.entity.LivingEntity> com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> unit(net.minecraft.resources.ResourceLocation, net.minecraft.world.entity.EntityType<T>, com.kuroneko87.bannerhost.api.unit.UnitAdapter<T>);
+  public void allegiance(net.minecraft.resources.ResourceLocation, com.kuroneko87.bannerhost.api.diplomacy.AllegianceProvider);
 }
 public interface com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Receiver {
   public abstract <T extends net.minecraft.world.entity.LivingEntity> com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> unit(net.minecraft.resources.ResourceLocation, net.minecraft.world.entity.EntityType<T>, com.kuroneko87.bannerhost.api.unit.UnitAdapter<T>);
+  public abstract void allegiance(net.minecraft.resources.ResourceLocation, com.kuroneko87.bannerhost.api.diplomacy.AllegianceProvider);
 }
 public interface com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T extends net.minecraft.world.entity.LivingEntity> {
   public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> person(com.kuroneko87.bannerhost.api.unit.PersonSource<T>);
   public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> formation(com.kuroneko87.bannerhost.api.formation.FormationMember<T>);
   public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> combat(com.kuroneko87.bannerhost.api.unit.Combatant<T>);
+  public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> screen(com.kuroneko87.bannerhost.api.unit.UnitScreen<T>);
+}
+public interface com.kuroneko87.bannerhost.api.diplomacy.AllegianceProvider {
+  public abstract boolean speaksFor(net.minecraft.world.entity.EntityType<?>);
+  public abstract com.kuroneko87.bannerhost.api.diplomacy.Relationship relationship(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity);
+  public default boolean forbidsHarm(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity);
+}
+public final class com.kuroneko87.bannerhost.api.diplomacy.Relationship extends java.lang.Enum<com.kuroneko87.bannerhost.api.diplomacy.Relationship> {
+  public static final com.kuroneko87.bannerhost.api.diplomacy.Relationship ALLY;
+  public static final com.kuroneko87.bannerhost.api.diplomacy.Relationship NEUTRAL;
+  public static final com.kuroneko87.bannerhost.api.diplomacy.Relationship ENEMY;
+  public static com.kuroneko87.bannerhost.api.diplomacy.Relationship[] values();
+  public static com.kuroneko87.bannerhost.api.diplomacy.Relationship valueOf(java.lang.String);
 }
 public interface com.kuroneko87.bannerhost.api.formation.FormationMember<T extends net.minecraft.world.entity.LivingEntity> {
   public abstract com.kuroneko87.bannerhost.api.formation.FormationMember$Shape shape(T);
@@ -139,6 +156,7 @@ public final class com.kuroneko87.bannerhost.api.unit.UnitAbilities {
   public static final net.minecraft.resources.ResourceLocation FORMATION;
   public static final net.minecraft.resources.ResourceLocation COMBAT_REPORT;
   public static final net.minecraft.resources.ResourceLocation PERSON;
+  public static final net.minecraft.resources.ResourceLocation SCREEN;
 }
 public interface com.kuroneko87.bannerhost.api.unit.UnitAdapter<T extends net.minecraft.world.entity.LivingEntity> {
   public abstract boolean eligible(T);
@@ -149,6 +167,12 @@ public interface com.kuroneko87.bannerhost.api.unit.UnitAdapter<T extends net.mi
   public abstract com.kuroneko87.bannerhost.api.order.OrderStatus offer(T, com.kuroneko87.bannerhost.api.order.MilitaryOrder);
   public abstract com.kuroneko87.bannerhost.api.order.OrderStatus check(T, com.kuroneko87.bannerhost.api.order.MilitaryOrder);
   public abstract void release(T, com.kuroneko87.bannerhost.api.order.MilitaryOrder, com.kuroneko87.bannerhost.api.unit.Release);
+}
+public interface com.kuroneko87.bannerhost.api.unit.UnitScreen<T extends net.minecraft.world.entity.LivingEntity> {
+  public static final int LINES = 3;
+  public default java.util.List<net.minecraft.network.chat.Component> lines(T);
+  public default boolean opensFor(T, net.minecraft.server.level.ServerPlayer);
+  public default void open(T, net.minecraft.server.level.ServerPlayer);
 }
 public final class com.kuroneko87.bannerhost.api.unit.UnitState extends java.lang.Enum<com.kuroneko87.bannerhost.api.unit.UnitState> {
   public static final com.kuroneko87.bannerhost.api.unit.UnitState ACTIVE;

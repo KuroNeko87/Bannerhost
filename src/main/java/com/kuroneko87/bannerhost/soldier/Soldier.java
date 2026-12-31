@@ -232,7 +232,7 @@ public class Soldier extends PathfinderMob implements Member {
         record Seen(LivingEntity e, double cost) {}
         var near = new ArrayList<Seen>();
         for (var e : EnemyScan.around(this, 32))
-            if (e != this && e.isAlive() && e.level() == level() && distanceToSqr(e) < range * range && Allegiance.stance(this, e) == Stance.ENEMY && canAttack(e) && inLeash(e) && unreachable.getOrDefault(e, 0L) < now) near.add(new Seen(e, distanceTo(e) - help(e)));
+            if (e != this && e.isAlive() && e.level() == level() && distanceToSqr(e) < range * range && Allegiance.stance(this, e) == Stance.ENEMY && canAttack(e) && !Allegiance.vetoed(this, e) && inLeash(e) && unreachable.getOrDefault(e, 0L) < now) near.add(new Seen(e, distanceTo(e) - help(e)));
         near.sort(Comparator.comparingDouble(Seen::cost));
         int looked = 0;
         for (var x : near) {

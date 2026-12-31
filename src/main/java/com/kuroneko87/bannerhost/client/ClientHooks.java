@@ -63,6 +63,7 @@ public final class ClientHooks {
     public static void horn(Net.Horn h) { Minecraft.getInstance().getSoundManager().play(new HornSound(h)); }
 
     private static final java.util.Set<Integer> MARKED = new java.util.HashSet<>();
+    public static boolean isMarked(int id) { return MARKED.contains(id); }
     public static void marked(int[] ids) { MARKED.clear(); for (int i : ids) MARKED.add(i); }
 
     /** Works only while the horn is in hand, so it does not get in the way of the same key elsewhere. */

@@ -11,6 +11,7 @@ public final class ExampleMod {
     public static final String ID = "bannerhost_example";
     public ExampleMod(IEventBus bus) {
         Mercenary.register(bus);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ExampleClient.register(bus);
         // Only a class that is not loaded otherwise may mention the API.
         if (ModList.get().isLoaded("bannerhost")) ForBannerhost.register(bus);
     }

@@ -63,6 +63,7 @@ public final class HostStore {
         active = new HostStore(server);
         active.read();
         active.foreign.start();
+        com.kuroneko87.bannerhost.allegiance.Providers.start();
     }
     static void close() {
         if (active != null && active.dirty) active.write();
@@ -177,7 +178,7 @@ public final class HostStore {
     public Collection<Member> members() { if (foreign.none()) return Collections.unmodifiableCollection(live.values()); var all = new ArrayList<Member>(live.values()); all.addAll(foreign.here()); return all; }
     @Nullable public Member member(UUID id) { var s = live.get(id); if (s != null || foreign.none()) return s; var u = foreign.byMember(id); return u == null ? null : u.here(); }
     public List<CompoundTag> held() { return Collections.unmodifiableList(held); }
-    public long owned(UUID player) { return roster.values().stream().filter(e -> e.alive() && player.equals(e.standing.owner)).count(); }
+    public long owned(UUID player) { return roster.values().stream().filter(e -> e.alive() && player.equals(e.standing.owner)).count() + foreign.owned(player); }
 
     @Nullable public Order rally(UUID player) { return rally.get(player); }
     public void rally(UUID player, @Nullable Order o) { if (o == null) rally.remove(player); else rally.put(player, o); dirty = true; }

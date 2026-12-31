@@ -68,10 +68,12 @@ public final class Allegiance {
         var b = principal(to);
         if (a == b) return Stance.ALLY;
         String sa = side(a), sb = side(b);
-        if (sa != null && sb != null) {
-            if (sa.equals(sb)) return Stance.ALLY;
-            return DIPLOMACY.getOrDefault(Set.of(sa, sb), Stance.NEUTRAL);
-        }
+        if (sa != null && sa.equals(sb)) return Stance.ALLY;
+        // Whoever has an explicit opinion is heard, and the most peaceful counts.
+        Stance said = sa != null && sb != null ? DIPLOMACY.get(Set.of(sa, sb)) : null;
+        for (var x : Providers.about(a, b)) { var o = Providers.opinion(x, a, b); if (o != null && (said == null || o.compareTo(said) < 0)) said = o; }
+        if (said != null) return said;
+        if (sa != null && sb != null) return Stance.NEUTRAL;
         if (menace(a, b) != menace(b, a)) return Stance.ENEMY;
         return Stance.NEUTRAL;
     }
@@ -84,9 +86,34 @@ public final class Allegiance {
         return t != null && (t == to || side(t) != null && side(t).equals(side(to)));
     }
 
+    /** Whether some mod protects the one from the other, whatever they think of each other. */
+    public static boolean vetoed(Entity from, Entity to) {
+        var a = principal(from); var b = principal(to);
+        for (var x : Providers.about(a, b)) if (Providers.forbids(x, a, b)) return true;
+        return false;
+    }
+
+    /** Line by line how the answer comes about, for /bannerhost why. */
+    public static java.util.List<net.minecraft.network.chat.Component> why(Entity from, Entity to) {
+        var out = new java.util.ArrayList<net.minecraft.network.chat.Component>(); var a = principal(from); var b = principal(to); String sa = side(a), sb = side(b);
+        java.util.function.BiConsumer<String, Object[]> say = (k, x) -> out.add(net.minecraft.network.chat.Component.translatable("bannerhost.why." + k, x));
+        if (a != from) say.accept("acts_for", new Object[]{from.getName(), a.getName()}); if (b != to) say.accept("acts_for", new Object[]{to.getName(), b.getName()});
+        say.accept("side", new Object[]{a.getName(), sa == null ? "-" : sa}); say.accept("side", new Object[]{b.getName(), sb == null ? "-" : sb});
+        if (a == b || sa != null && sa.equals(sb)) say.accept("same", new Object[0]);
+        else {
+            var d = sa != null && sb != null ? DIPLOMACY.get(Set.of(sa, sb)) : null; if (d != null) say.accept("diplomacy", new Object[]{name(d)});
+            for (var x : Providers.about(a, b)) { var o = Providers.opinion(x, a, b); if (x.broken()) say.accept("broken", new Object[]{x.id.toString()}); else say.accept("provider", new Object[]{x.id.toString(), o == null ? "-" : name(o)}); }
+        }
+        for (var x : Providers.about(a, b)) if (Providers.forbids(x, a, b)) say.accept("veto", new Object[]{x.id.toString()});
+        say.accept("result", new Object[]{a.getName(), b.getName(), name(stance(from, to)), net.minecraft.network.chat.Component.translatable("bannerhost.why." + (mayHarm(from, to) ? "may" : "may_not"))});
+        return out;
+    }
+    private static net.minecraft.network.chat.Component name(Stance s) { return net.minecraft.network.chat.Component.translatable("bannerhost.stance." + s.name().toLowerCase(java.util.Locale.ROOT)); }
+
     /** Intentional or accidental harm. Neutral parties cannot be harmed by accident, only allies' orders change that. */
     public static boolean mayHarm(Entity from, Entity to) {
         var s = stance(from, to);
+        if (s == Stance.ALLY || vetoed(from, to)) return false;
         if (s == Stance.ENEMY) return true;
         // Neutral soldiers may still answer an attack on themselves.
         return s == Stance.NEUTRAL && principal(from) instanceof Soldier me && me.isProvokedBy(principal(to));

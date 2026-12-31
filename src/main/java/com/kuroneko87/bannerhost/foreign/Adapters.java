@@ -24,13 +24,15 @@ public final class Adapters {
 
     public static final class Adapter<T extends LivingEntity> implements RegisterUnitsEvent.Registration<T> {
         public final ResourceLocation id; public final EntityType<T> type; public final UnitAdapter<T> unit;
-        @Nullable PersonSource<T> person; @Nullable FormationMember<T> formation; @Nullable Combatant<T> combat;
+        @Nullable PersonSource<T> person; @Nullable FormationMember<T> formation; @Nullable Combatant<T> combat; @Nullable UnitScreen<T> screen;
         private int faults, errors; private long lastFault; private boolean broken;
 
         Adapter(ResourceLocation id, EntityType<T> type, UnitAdapter<T> unit) { this.id = id; this.type = type; this.unit = unit; }
         @Override public Adapter<T> person(PersonSource<T> p) { person = p; return this; }
         @Override public Adapter<T> formation(FormationMember<T> p) { formation = p; return this; }
         @Override public Adapter<T> combat(Combatant<T> p) { combat = p; return this; }
+
+        @Override public Adapter<T> screen(UnitScreen<T> p) { screen = p; return this; }
 
         public boolean broken() { return broken; }
         void reset() { faults = 0; lastFault = 0; broken = false; }
@@ -53,7 +55,7 @@ public final class Adapters {
         void quietly(Runnable r) { try { r.run(); } catch (RuntimeException | LinkageError | StackOverflowError e) { Bannerhost.LOG.debug("The unit adapter {} failed while giving back", id, e); } }
         Set<ResourceLocation> parts() {
             var s = new LinkedHashSet<ResourceLocation>();
-            if (person != null) s.add(UnitAbilities.PERSON); if (formation != null) s.add(UnitAbilities.FORMATION); if (combat != null) s.add(UnitAbilities.COMBAT_REPORT);
+            if (person != null) s.add(UnitAbilities.PERSON); if (formation != null) s.add(UnitAbilities.FORMATION); if (combat != null) s.add(UnitAbilities.COMBAT_REPORT); if (screen != null) s.add(UnitAbilities.SCREEN);
             return s;
         }
     }
@@ -64,6 +66,7 @@ public final class Adapters {
     public static void collect() {
         ModLoader.postEvent(new RegisterUnitsEvent(new RegisterUnitsEvent.Receiver() {
             @Override public <T extends LivingEntity> RegisterUnitsEvent.Registration<T> unit(ResourceLocation id, EntityType<T> type, UnitAdapter<T> adapter) { return register(id, type, adapter); }
+            @Override public void allegiance(ResourceLocation id, com.kuroneko87.bannerhost.api.diplomacy.AllegianceProvider provider) { com.kuroneko87.bannerhost.allegiance.Providers.register(id, provider); }
         }));
         if (!ALL.isEmpty()) Bannerhost.LOG.info("Units of other mods: {}", ALL.keySet());
     }

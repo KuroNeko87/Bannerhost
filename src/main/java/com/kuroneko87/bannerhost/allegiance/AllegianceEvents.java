@@ -39,7 +39,7 @@ public final class AllegianceEvents {
         var attacker = e.getSource().getEntity();
         if (attacker == null || e.getEntity().level().isClientSide || !Allegiance.concerns(attacker, e.getEntity())) return;
         // A player may always strike a neutral soldier on purpose. The soldier then remembers it.
-        if (Allegiance.principal(attacker) instanceof Player && Allegiance.stance(attacker, e.getEntity()) != Stance.ALLY) return;
+        if (Allegiance.principal(attacker) instanceof Player && Allegiance.stance(attacker, e.getEntity()) != Stance.ALLY && !Allegiance.vetoed(attacker, e.getEntity())) return;
         if (!Allegiance.mayHarm(attacker, e.getEntity())) e.setCanceled(true);
     }
 
@@ -96,6 +96,7 @@ public final class AllegianceEvents {
     public static void onTarget(LivingChangeTargetEvent e) {
         if (e.getNewAboutToBeSetTarget() != null && Allegiance.concerns(e.getEntity(), e.getNewAboutToBeSetTarget())
                 && Allegiance.stance(e.getEntity(), e.getNewAboutToBeSetTarget()) == Stance.ALLY) e.setCanceled(true);
+        else if (e.getNewAboutToBeSetTarget() != null && e.getEntity() instanceof Soldier && Allegiance.vetoed(e.getEntity(), e.getNewAboutToBeSetTarget())) e.setCanceled(true);
     }
 
     /** Arrows and spell projectiles fly past allies instead of stopping in them. */

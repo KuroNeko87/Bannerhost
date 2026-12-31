@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.kuroneko87.bannerhost.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["OutlineMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
