@@ -40,6 +40,10 @@ Only the copyright holder of Bannerhost can grant A. It covers no code of others
 >
 > If you modify Bannerhost, or any covered work, by linking or combining it with the Minecraft mod Better Combat (or a modified version of it), the copyright holders of Bannerhost grant you additional permission to convey the resulting work. This permission covers only calls from Bannerhost's optional Better Combat module to that mod. It does not permit including any part of Better Combat in Bannerhost, gives no rights to Better Combat itself, and does not change the terms of any other mod or library.
 
+## Logo and banners
+
+Set by the maintainer on 2026-12-31: the artwork in `docs/branding` is under GPL-3.0-only like everything else here. Nothing is reserved. Forks may use and change it under the same terms.
+
 ## Sources
 
 The license files in the mod repositories (branches 1.20.1, 1.21.1 and master) and in the jars listed in [PORT_1_21_1.md](PORT_1_21_1.md).
