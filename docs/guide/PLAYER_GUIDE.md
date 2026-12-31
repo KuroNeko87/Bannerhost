@@ -65,7 +65,7 @@ Use it on the ground to name a rally point. Soldiers within 48 blocks come to it
 
 ## Classes and ranks
 
-A soldier earns experience by fighting. After 40 a recruit can be promoted on his screen for a little gold, later steps need 100.
+A soldier earns experience by fighting. After 40 a recruit can be promoted on his screen for a little gold, later steps need 100 or 150. All steps, recruits and equipment with their prices are in the [price list](PRICES.md).
 
 ```
 Recruit ─┬─ Militia ─┬─ Man at Arms ─┬─ Knight        shield wall
@@ -102,5 +102,5 @@ The army screen (**Army** on the squad screen) lists everybody, also those aslee
 | "Nobody hears you" | Come within 15 blocks, or select the squad on the screen. Somebody else's soldiers need his permission |
 | He will not take a weapon | His class may not use it. The class shows on his screen |
 | He does not walk back to his post | He has fled from there and enemies are still near. Regroup |
-| Soldiers attack a friend's soldiers, or do not attack an enemy's | `/bannerhost diplomacy` decides between players |
+| Soldiers attack a friend's soldiers, or do not attack an enemy's | Players are at peace until an operator says otherwise: `/bannerhost faction <player> set red`, the other one `blue`, then `/bannerhost diplomacy red blue enemy`, `neutral` or `ally` |
 | Creepers ignore soldiers | On purpose. `creepers_attack_soldiers` in the [settings](SETTINGS.md) |
