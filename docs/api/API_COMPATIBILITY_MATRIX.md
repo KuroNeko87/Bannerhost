@@ -8,4 +8,4 @@
 | Consumer | Version | Uses | State |
 |---|---|---|---|
 | Example mod, `src/example` | With each commit | Everything | Tested with each change |
-| [Bannerhost and Ancient Warfare](https://github.com/KuroNeko87/bannerhost-ancientwarfare) | 0.2.0, experimental | `UnitAdapter`, `PersonSource`, `Combatant`, `FormationMember` | Roster and orders work with a development build of Ancient Warfare 2. [Its own table](https://github.com/KuroNeko87/bannerhost-ancientwarfare/blob/main/docs/COMPATIBILITY.md) |
+| [Bannerhost and Ancient Warfare](https://github.com/KuroNeko87/bannerhost-ancientwarfare) | 0.2.0, experimental | `UnitAdapter`, `PersonSource`, `Combatant`, `FormationMember` | Roster and orders work with Ancient Warfare 2 3.0.0-alpha.12.1. [Its own table](https://github.com/KuroNeko87/bannerhost-ancientwarfare/blob/main/docs/COMPATIBILITY.md) |

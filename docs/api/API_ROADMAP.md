@@ -90,7 +90,7 @@ State on 2026-12-31: example mod, stand-in and the bridge with orders are done. 
 |---|---|
 | Example mod with five cases: simple guard, own fighting, summoned creature, morale, adapter for another mod | Build and tests |
 | Stand-in for Ancient Warfare with hunger, baton, teams, town hall and revival | Tests |
-| The bridge to Ancient Warfare, as a mod of its own: roster and absence with `HiredPeople`, orders with `HiredOrders` | 53 of 53 with both mods |
+| The bridge to Ancient Warfare, as a mod of its own: roster and absence with `HiredPeople`, orders with `HiredOrders` | 65 of 65 with both mods |
 | Developer test: an adapter written from the published documents alone, by somebody who does not look at Bannerhost's source | Report |
 | Modpack test: the same with settings and datapacks | Report |
 

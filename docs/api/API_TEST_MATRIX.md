@@ -45,7 +45,7 @@
 | Summoned creature, treaties between mercenaries | API-7 | Passed |
 | Mixed squads, all together | API-3 to 7 | 73 of 73 |
 | The bridge with the real Ancient Warfare 3.0.0-alpha.12: who can serve, packed, new body, copy, sold with and without a contract, fallen, nothing written into his data | API-7 | 11 of 11 |
-| Bridge 0.2.0 with a development build of Ancient Warfare (`e1508d9`): follow, go, attack, retreat, regroup, patrol, garrison, formations, baton against horn, hunger, medic, refusals, packed, sold, fallen, restart with an order | API-7 | 53 of 53 |
+| Bridge 0.2.0 with Ancient Warfare 3.0.0-alpha.12.1 (`6ce133d`): follow, go, attack, retreat, regroup, patrol, garrison, formations, baton against horn, hunger, medic, refusals, packed, sold, fallen, restart with an order | API-7 | 65 of 65 |
 | Beside the 1.21.1 pack: mixed squads 73, friend or foe 19, the rules 136, the integrations with magic, money, trinkets and equipment 87 | API-8 | All passed. A villager in a test had to become a pig, because a mod of the pack replaces villagers |
 | Bannerhost's complete suite after API-3, after API-5 and after API-6 | API-8 | 386 of 386 each time |
 | Everything else in [API_ROADMAP.md](API_ROADMAP.md) | API-7, API-8 | Not made |

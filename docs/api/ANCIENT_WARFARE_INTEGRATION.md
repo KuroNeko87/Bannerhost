@@ -35,11 +35,11 @@ One small public class, for example `HiredOrders`, as useful to any other mod as
 
 The rules inside are Ancient Warfare's: food and hunger before the order, protected friends are never attacked, the baton empties the seat. Proposed: goal after fighting (priority 9), an order "at once" before it, not saved.
 
-**It exists since 2026-12-31**, as `HiredOrders`, with these rules. [What does not match yet](https://github.com/KuroNeko87/bannerhost-ancientwarfare/blob/main/docs/REQUEST_TO_ANCIENT_WARFARE.md) is about archers holding a place, the distance of pursuit and path searches, not about the interface.
+**It exists since 2026-12-31**, as `HiredOrders`, with these rules. [Four faults found with it](https://github.com/KuroNeko87/bannerhost-ancientwarfare/blob/main/docs/REQUEST_TO_ANCIENT_WARFARE.md) are repaired in 3.0.0-alpha.12.1.
 
 ## The bridge
 
-A small mod of its own, `bannerhost_ancientwarfare`, needing both, with one adapter. Written against the public classes only. **Begun on 2026-12-31**, in a project of its own: version 0.2.0 gives orders with both unmodified mods, 53 of 53 checks.
+A small mod of its own, `bannerhost_ancientwarfare`, needing both, with one adapter. Written against the public classes only. **Begun on 2026-12-31**, in a project of its own: version 0.2.0 gives orders with both unmodified mods, 65 of 65 checks.
 
 Before that, the rules were tried with a stand-in: an example mod with the same rules for persons, contracts, copies, owners, teams, hunger, baton and town hall, see [API_TEST_MATRIX.md](API_TEST_MATRIX.md).
 
