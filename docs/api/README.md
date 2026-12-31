@@ -1,6 +1,6 @@
 # Public Military Command API
 
-Lets other mods put their own soldiers, guards and creatures under Bannerhost's command, while those stay what they are. The design is approved, API-1 to API-3 are built, and nothing is released. Not for use yet. Work happens on the branch `feature/public-command-api` and does not touch the road to Bannerhost 1.0.
+Lets other mods put their own soldiers, guards and creatures under Bannerhost's command, while those stay what they are. The design is approved, API-1 to API-6 are built, a first mod uses it, and nothing is released. Not for use yet. Work happens on the branch `feature/public-command-api` and does not touch the road to Bannerhost 1.0.
 
 | Read | For |
 |---|---|
@@ -10,7 +10,6 @@ Lets other mods put their own soldiers, guards and creatures under Bannerhost's 
 | [SAFETY.md](SAFETY.md) | Rules for command on loan: old messages, repetition, rights, errors, threads |
 | [src/api](../../src/api/java/com/kuroneko87/bannerhost/api) | The interfaces |
 | [src/example](../../src/example/java/com/kuroneko87/bannerhost_example) | A mod that uses them: a mercenary with a mind of his own, and a wolf in 15 lines |
-| [contracts](contracts) | Drafts for later milestones |
 | [UNIT_IDENTITY.md](UNIT_IDENTITY.md) | One person, many bodies: packing, revival, new owners, copies, crashes |
 | [RESPONSIBILITY_MATRIX.md](RESPONSIBILITY_MATRIX.md) | Who decides what |
 | [ANCIENT_WARFARE_INTEGRATION.md](ANCIENT_WARFARE_INTEGRATION.md) | How Ancient Warfare 2 would use it |

@@ -39,7 +39,7 @@ Until this exists, a bridge could show Ancient Warfare's soldiers in the roster,
 
 ## The bridge
 
-A small mod of its own, `bannerhost_ancientwarfare`, needing both, with one adapter. Written against the public classes only. `contracts/examples/AwStyleAdapter.java` is that adapter, with today's `HiredPeople` and a drafted `HiredOrders`. It compiles and has not run.
+A small mod of its own, `bannerhost_ancientwarfare`, needing both, with one adapter. Written against the public classes only. **Begun on 2026-12-31**, in a project of its own: the roster works with both unmodified mods, 11 of 11 checks. Orders wait for a public place in Ancient Warfare. What is asked for is written down there as `HiredOrders`.
 
 What has run is the rest: an example mod with the same rules for persons, contracts, copies, owners, teams, hunger, baton and town hall, see [API_TEST_MATRIX.md](API_TEST_MATRIX.md).
 

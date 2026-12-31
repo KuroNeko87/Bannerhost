@@ -12,5 +12,7 @@
 | API-I8 | An example mod's soldier taken in at the moment he appeared was offered his order twice, which took him from his mod's own command. Sold at that moment, he was not let go | Prototype | Corrected. Both cases are tested, and have to be again in API-2 |
 | API-I9 | Soldiers may be about 4 to 6% slower on the branch. Five runs of each version, but runs of the same version differ by up to 14% | `Member` | Inconclusive, not a confirmed regression. Measured again with [the new method](../BENCHMARK.md) before a merge |
 | API-I10 | A dismissal, a failed offer and the ready-made walker each left units in the wrong state for a moment or longer. Another adapter took over from a broken one | `foreign` | Corrected before the first commit, each has a test |
-| API-I11 | Between API-2 and API-5 a player cannot let go of a foreign unit without his own mod or a command | | Open, API-5 |
-| API-I12 | Foreign units do not count towards `max_soldiers_per_player` | `foreign` | Setting planned with API-5 |
+| API-I11 | Between API-2 and API-5 a player cannot let go of a foreign unit without his own mod or a command | | **Corrected in API-5** |
+| API-I12 | Foreign units do not count towards `max_soldiers_per_player` | `foreign` | **Corrected in API-5**: `count_towards_limit`, off as delivered |
+| API-I13 | The ready-made walker left an iron golem 2.7 blocks short of his place now and then, because path finding was content | `foreign/March` | Corrected, found beside the pack |
+| API-I14 | Outlines for foreign units need a mixin into the client. If another mod prevents it, only Bannerhost's soldiers are outlined | `client/mixin` | Accepted |

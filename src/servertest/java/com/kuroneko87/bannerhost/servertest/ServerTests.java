@@ -114,6 +114,7 @@ public final class ServerTests {
             case "travel_write" -> PhaseOneTests.crashWrite(script);
             case "travel_read" -> PhaseOneTests.crashRead(script);
             case "monsters" -> { ClientScenes.rehearse(); MonsterTests.add(script); } // with a player far away, as in a real game
+            case "net_units" -> NetTests.units(script);
             case "net" -> NetTests.add(script);
             case "beta" -> BetaTests.add(script);
             case "mods_write" -> BetaTests.write(script);

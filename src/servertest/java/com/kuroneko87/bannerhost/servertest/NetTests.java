@@ -78,4 +78,20 @@ final class NetTests {
         t.section("both fight").run(() -> { for (int i = 0; i < 4; i++) dummy(at, i * 1.5 - 2, 14).setHealth(20); }).pause(200); tell(t, A, "pic fight"); tell(t, B, "see"); t.check("both games are still well", () -> who(A) != null && who(B) != null, () -> answer);
         tell(t, A, "quit"); tell(t, B, "quit"); t.pause(20);
     }
+
+    /** The same two games with a soldier of another mod: taken in with a real click, lent, refused by his mod, let go on the screen. */
+    static void units(Script t) {
+        var m = new com.kuroneko87.bannerhost_example.Mercenary[1]; var ex = com.kuroneko87.bannerhost_example.ForBannerhost.MERCENARY; java.util.function.Supplier<com.kuroneko87.bannerhost.foreign.Unit> u = () -> host().foreign.unit(m[0]);
+        t.section("two real players, somebody else's soldier").until(6000, () -> who(A) != null && who(B) != null).pause(100).run(() -> { at = nextSite(); p = who(A); q = who(B); alice = p.getUUID(); for (var x : List.of(p, q)) { x.getInventory().clearContent(); x.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); x.setInvulnerable(true); }
+            m[0] = com.kuroneko87.bannerhost_example.Mercenary.TYPE.get().create(level); m[0].owner = alice; m[0].moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5); level.addFreshEntity(m[0]);
+            p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 2.7, 180, 8); q.teleportTo(level, at.getX() + 4.5, at.getY(), at.getZ() + 4.5, 150, 5);
+            for (var x : List.of(p, q)) { x.getInventory().setItem(5, item("bannerhost:command_horn")); x.getInventory().selected = 5; x.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(5)); } }).pause(60);
+        tell(t, A, "use"); t.pause(10).check("her click with the horn takes him in, and is no order", () -> u.get() != null && u.get().owner.equals(alice) && u.get().held() == null, () -> u.get()); tell(t, A, "pic taken_in");
+        t.pause(15); tell(t, A, "use"); t.pause(10).check("the next one picks him", () -> Command.picked(p) == 1, () -> Command.picked(p)); key(t, A, "g"); tell(t, A, "button " + (CommandMenu.JOIN + 1)); t.pause(10).check("into the first squad, and he follows", () -> u.get().squad == 1 && u.get().order().equals(Order.follow(alice)), () -> u.get().squad); tell(t, A, "close");
+        t.run(() -> { Command.grant(p, 1, q.getUUID(), B, Squad.ORDERS); Command.army(q, alice); }); key(t, B, "g"); tell(t, B, "button 1"); tell(t, B, "button " + CommandMenu.GUARD); t.pause(10).check("lent, but his mod does not know Bob: he goes on following her", () -> u.get().order().equals(Order.follow(alice)), () -> u.get().order());
+        t.run(() -> com.kuroneko87.bannerhost_example.ForBannerhost.TEAMS.add(List.of(alice, q.getUUID()))).pause(15); tell(t, B, "button " + CommandMenu.GUARD); t.pause(10).check("with his mod's consent he obeys Bob", () -> u.get().order().kind() == Order.Kind.GUARD && q.getUUID().equals(u.get().standing().issuer()), () -> u.get().order()); tell(t, B, "close");
+        t.run(() -> com.kuroneko87.bannerhost_example.ForBannerhost.TEAMS.clear()).pause(25).check("the consent gone, Bob's order ends", () -> u.get().held() == null, () -> u.get().order());
+        key(t, A, "g"); tell(t, A, "button " + CommandMenu.ARMY); t.pause(25); tell(t, A, "click 60 41"); t.pause(5); tell(t, A, "pic army"); tell(t, B, "see"); tell(t, A, "click 250 163"); t.pause(5).check("one click on Let go only asks", () -> u.get() != null, () -> ""); tell(t, A, "click 250 163"); t.pause(10).check("two let him go, and he lives", () -> u.get() == null && m[0].isAlive(), () -> u.get()); tell(t, A, "close");
+        t.check("both games are still well", () -> who(A) != null && who(B) != null, () -> ""); tell(t, A, "quit"); tell(t, B, "quit"); t.pause(20);
+    }
 }

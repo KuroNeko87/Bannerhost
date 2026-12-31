@@ -53,6 +53,8 @@ State: built and tested on 2026-12-31. Pictures come with API-5, when there is s
 
 ## API-4 Friend or foe, and rights
 
+State: built and tested on 2026-12-31. Spells go through the same question as arrows and blows, and the test beside the RPG Series passes unchanged. No spell has been cast at a unit with a provider of its own.
+
 | Criterion | Shown by |
 |---|---|
 | Providers in any order give the same answer. A veto holds against orders and self-defence | Tests |
@@ -62,6 +64,8 @@ State: built and tested on 2026-12-31. Pictures come with API-5, when there is s
 
 ## API-5 Screens
 
+State: built and tested on 2026-12-31. [Line](img/mixed-line.png), [army screen](img/army-screen.png).
+
 | Criterion | Shown by |
 |---|---|
 | Foreign units on the army screen with name, picture, mod, health, squad, order and state. Only buttons that work | Pictures, tests |
@@ -70,6 +74,8 @@ State: built and tested on 2026-12-31. Pictures come with API-5, when there is s
 
 ## API-6 Optional
 
+State: built and tested on 2026-12-31.
+
 | Criterion | Shown by |
 |---|---|
 | Morale for units that want it | Example mod |
@@ -77,6 +83,8 @@ State: built and tested on 2026-12-31. Pictures come with API-5, when there is s
 | Events after the fact: taken in, left, order changed. Never in each tick | Tests |
 
 ## API-7 Consumers
+
+State on 2026-12-31: example mod, stand-in and the roster of the bridge are done. Orders through the bridge wait for Ancient Warfare. The two tests with other people have not been made.
 
 | Criterion | Shown by |
 |---|---|
@@ -87,6 +95,8 @@ State: built and tested on 2026-12-31. Pictures come with API-5, when there is s
 | Modpack test: the same with settings and datapacks | Report |
 
 ## API-8 Ready
+
+State on 2026-12-31: suites done, documents reviewed. Speed is measured before the merge. The license question is open for mods that do not go with the GPL.
 
 | Criterion | Shown by |
 |---|---|

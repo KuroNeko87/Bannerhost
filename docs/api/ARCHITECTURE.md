@@ -103,7 +103,7 @@ Morale, food, equipment, classes, promotion, trade and spells of foreign units a
 
 ## The interfaces
 
-As Java in [src/api](../../src/api/java/com/kuroneko87/bannerhost/api). What comes with API-4 is still a draft in [contracts](contracts). The rules about old messages, repetition, errors and threads are in [SAFETY.md](SAFETY.md).
+As Java in [src/api](../../src/api/java/com/kuroneko87/bannerhost/api). The rules about old messages, repetition, errors and threads are in [SAFETY.md](SAFETY.md).
 
 | Type | Purpose | From |
 |---|---|---|

@@ -37,7 +37,17 @@
 | The leader leaves the server or goes to another world | API-3 | Passed |
 | Horn on one's own mercenary, on somebody else's, twice, and without the horn | API-3 | Passed |
 | After every way of letting go: no order, no place, no path, no goal of Bannerhost's | API-3 | Passed |
-| Everything else in [API_ROADMAP.md](API_ROADMAP.md) | API-4 to 8 | Not written |
+| Two voices in all nine combinations and either order, treaty, veto against orders, targets, self-defence and damage from anywhere, a voice that fails | API-4 | 19 of 19 |
+| Two real games on a server: taken in by a real click, picked, lent with and without the mod's consent, consent withdrawn, let go on the screen | API-4, API-5 | 9 of 9. The ordinary test of two games: 28 of 28 |
+| Army screen: mod, state, own lines and screen, packed ones, forged messages of strangers and of friends with a lent squad | API-5 | Passed |
+| Settings: orders refused, limit | API-5 | Passed |
+| Courage, events once each and afterwards, profiles from packs, a wrong file | API-6 | Passed |
+| Summoned creature, treaties between mercenaries | API-7 | Passed |
+| Mixed squads, all together | API-3 to 7 | 73 of 73 |
+| The bridge with the real Ancient Warfare 3.0.0-alpha.12: who can serve, packed, new body, copy, sold with and without a contract, fallen, nothing written into his data | API-7 | 11 of 11 |
+| Beside the 1.21.1 pack: mixed squads 73, friend or foe 19, the rules 136, the integrations with magic, money, trinkets and equipment 87 | API-8 | All passed. A villager in a test had to become a pig, because a mod of the pack replaces villagers |
+| Bannerhost's complete suite after API-3, after API-5 and after API-6 | API-8 | 386 of 386 each time |
+| Everything else in [API_ROADMAP.md](API_ROADMAP.md) | API-7, API-8 | Not made |
 
 ## What has to be shown before a milestone counts
 

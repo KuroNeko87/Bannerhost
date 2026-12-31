@@ -45,3 +45,11 @@
 | D37 | A foreign unit whose leader is gone for 3 seconds stands guard where it is | Bannerhost brings it along like a soldier | Its mod may do so itself, and only its mod may move it between worlds |
 | D38 | The widest unit sets the distance for the whole formation | Each his own | Straight rows, and the arithmetic of formations stays as it is |
 | D39 | Whoever serves in somebody's squad is on his side | Wait for API-4 | Soldiers would strike at a monster in their own ranks |
+| | **API-2 and API-3 approved on 2026-12-31. API-4 to API-8 follow without further approval** | | |
+| D40 | An error in a provider: no opinion about friendship, but harm is forbidden while it lasts | Ignored altogether | Better one blow too few |
+| D41 | Bannerhost tells a unit what happens around it, and its mod decides what that does | Bannerhost keeps morale for foreign units | Their courage is theirs |
+| D42 | Foreign comrades count for the courage of soldiers, and their deaths as well | Only soldiers count | They stand in the same line |
+| D43 | Events come one tick later | At once | A listener may call the API without disturbing an order in progress |
+| D44 | Profiles and settings only restrict | A pack can add orders or creatures | The mod alone knows what its unit can do |
+| D45 | Foreign units do not count towards the limit of soldiers unless the server says so | They count | Changes nothing for existing worlds. Their own mod has limits of its own |
+| D46 | `relationship` and `mayHarm` can be asked | Only Bannerhost asks | A mercenary in a squad has to know whom it spares |
