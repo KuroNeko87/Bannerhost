@@ -5,6 +5,8 @@ Method: docs/BENCHMARK.md. Needs Linux, git and a tree that builds (libs/ filled
 import os, pathlib, random, re, shutil, statistics as st, subprocess, sys, time
 
 LIMIT = 1.05
+# Java compiles in the foreground and collects garbage in one way, or each run would be a little different program.
+QUIET = dict(os.environ, JAVA_TOOL_OPTIONS="-Xbatch -XX:+UseSerialGC -XX:-UseAdaptiveSizePolicy", _JAVA_OPTIONS="")
 here = pathlib.Path(__file__).resolve().parent.parent
 ref = sys.argv[1]; most = int(sys.argv[2]) if len(sys.argv) > 2 else 6
 old = here.parent / (here.name + "-reference")
@@ -31,7 +33,7 @@ for d in (old, here):
 def measure(d):
     shutil.rmtree(d / run / "world", ignore_errors=True)
     while os.getloadavg()[0] > 0.7: time.sleep(5)  # not before the computer is quiet
-    out = subprocess.run(["gradle", "runServer", "-x", "downloadAssets", "-PserverTest=compare", "--console=plain"], cwd=d, capture_output=True, text=True).stdout
+    out = subprocess.run(["gradle", "runServer", "-x", "downloadAssets", "-PserverTest=compare", "--console=plain"], cwd=d, capture_output=True, text=True, env=QUIET).stdout
     rows = re.findall(r"\[COMPARE\] (.+?)\|\d+\|([\d.]+)\|([\d.]+)\|([\d.]+)\|(\d+)", out)
     if len(rows) != 24: sys.exit(f"{d}: only {len(rows)} of 24 blocks\n" + out[-2000:])
     r = {}

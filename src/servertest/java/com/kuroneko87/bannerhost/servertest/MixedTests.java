@@ -129,7 +129,7 @@ final class MixedTests {
     static final BlockPos YARD = new BlockPos(3000, -60, 4000);
     /** Checks what the last run left, does things at random with saves in between, and is killed. Run it again and again on the same world. */
     static void kill(Script t) {
-        var seen = Path.of("unit-kill.dat"); var dice = new Random(); var ends = 300 + dice.nextInt(500); var papers = new ArrayList<ItemStack>(); var count = new int[1];
+        var seen = Path.of("world", "unit-kill.dat"); var dice = new Random(); var ends = 300 + dice.nextInt(500); var papers = new ArrayList<ItemStack>(); var count = new int[1];
         t.section("killed").run(() -> { at = YARD; roster = host().foreign; for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) level.setChunkForced((at.getX() >> 4) + x, (at.getZ() >> 4) + z, true); }).pause(120).run(() -> { ann = HostTests.enter("KillAnn", 0); at = YARD; }).pause(60);
         if (Files.exists(seen)) t.check("nobody is commanded twice, nobody whom the last save knew is forgotten", () -> {
             try {
