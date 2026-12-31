@@ -1,4 +1,4 @@
-# Bannerhost
+<h1 align="center"><img src="docs/branding/logo.png" alt="Bannerhost" width="800"></h1>
 
 Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.21.1, NeoForge. The branch `main` has the version for 1.20.1, Forge.
 
@@ -35,6 +35,8 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [PHASE2.md](docs/PHASE2.md) | Squads, formations and tactics |
 | [THIRD_PARTY.md](docs/THIRD_PARTY.md) | Licenses, checksums and source revisions |
 
+<p align="center"><img src="docs/branding/divider.png" alt="" width="800"></p>
+
 ## Playing
 
 1. Find a recruitment outpost or a muster hall, or craft and place a **Recruitment Board**: planks, any banner, 2 paper and a gold ingot. A board lists people who look for service. Hire one, and he or she comes walking to you.
@@ -59,6 +61,8 @@ Java 21. Third-party jars are not included. Put these in `libs/`, then run `grad
 | `owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar` | 0.12.15.6-beta.1 |
 
 `gradlew runServer -PserverTest` runs the regression suite.
+
+<p align="center"><img src="docs/branding/divider.png" alt="" width="800"></p>
 
 ## Credits
 

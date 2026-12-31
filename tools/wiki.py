@@ -14,6 +14,10 @@ PAGES = {  # page: (document, title in the sidebar)
 GROUPS = {"Playing": ["Player-Guide", "Recruitment", "Classes-and-Ranks", "Squads-and-Army", "Morale", "Prices", "Other-Mods"], "Servers and modpacks": ["Settings", "Modpack-Guide", "Example-Datapack", "Compatibility", "Horn-Calls"], "About": ["Changes"]}
 where = {(root / f).resolve(): p for p, (f, _) in PAGES.items()}; wrong = []
 
+def picture(name, alt, width):
+    if not (root / f"docs/branding/{name}.png").exists(): wrong.append(f"docs/branding/{name}.png"); return ""
+    return f'<p align="center"><img src="https://raw.githubusercontent.com/KuroNeko87/Bannerhost/{branch}/docs/branding/{name}.png" alt="{alt}" width="{width}"></p>\n\n'
+
 def page(name, file):
     src = root / file; text = src.read_text(encoding="utf-8")
     def link(m):
@@ -26,12 +30,13 @@ def page(name, file):
         if full in where: return f"[{label}]({where[full]}{'#' + part if part else ''})"
         return f"[{label}]({repo}/{'tree' if full.is_dir() else 'blob'}/{branch}/{rel}{'#' + part if part else ''})"
     text = re.sub(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)", link, text)
-    return re.sub(r"\A# .*\n+", "", text)  # the wiki shows the name of the page by itself
+    text = re.sub(r"\A# .*\n+", "", text)  # the wiki shows the name of the page by itself
+    return picture(name.lower(), PAGES[name][1], 900) + text
 
 if out.exists(): shutil.rmtree(out)
 out.mkdir(parents=True)
 for p, (f, _) in PAGES.items(): (out / f"{p}.md").write_text(page(p, f), encoding="utf-8")
-(out / "Home.md").write_text(f"""Raise, equip and lead a host of soldiers under your banner. For Minecraft 1.21.1 and NeoForge.
+(out / "Home.md").write_text(picture("logo", "Bannerhost", 800) + f"""Raise, equip and lead a host of soldiers under your banner. For Minecraft 1.21.1 and NeoForge.
 
 ![The squad screen](https://raw.githubusercontent.com/KuroNeko87/Bannerhost/{branch}/docs/guide/img/squad-screen.png)
 
@@ -47,7 +52,7 @@ for p, (f, _) in PAGES.items(): (out / f"{p}.md").write_text(page(p, f), encodin
 | [Other mods](Other-Mods) | Mages, trinkets, coins, more weapons |
 | [Settings](Settings), [guide for modpacks](Modpack-Guide) | For servers and packs |
 
-Something is wrong? [Report it]({repo}/issues) with the version, `latest.log` and what your soldiers were doing.
+{picture("divider", "", 800)}Something is wrong? [Report it]({repo}/issues) with the version, `latest.log` and what your soldiers were doing.
 
 By KuroNeko87. Inspired by *Mine & Blade: Commander* by Nerd-Boy.
 """, encoding="utf-8")
