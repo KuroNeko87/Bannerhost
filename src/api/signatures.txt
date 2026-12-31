@@ -1,0 +1,184 @@
+public interface com.kuroneko87.bannerhost.api.BannerhostApi {
+  public static final int GENERATION = 1;
+  public static final int LEVEL = 1;
+  public static com.kuroneko87.bannerhost.api.BannerhostApi get();
+  public abstract java.util.Optional<com.kuroneko87.bannerhost.api.unit.UnitView> unit(net.minecraft.world.entity.LivingEntity);
+  public abstract java.util.Optional<com.kuroneko87.bannerhost.api.unit.UnitView> unit(net.minecraft.resources.ResourceLocation, java.util.UUID);
+  public abstract net.minecraft.network.chat.Component enlist(net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.LivingEntity);
+  public abstract void dismiss(net.minecraft.resources.ResourceLocation, java.util.UUID);
+  public abstract void changed(net.minecraft.resources.ResourceLocation, java.util.UUID);
+  public abstract <T extends net.minecraft.world.entity.PathfinderMob> com.kuroneko87.bannerhost.api.BannerhostApi$Walker<T> walker(int, double, java.util.function.Function<T, net.minecraft.network.chat.Component>);
+}
+public final class com.kuroneko87.bannerhost.api.BannerhostApi$Holder {
+  public static void install(com.kuroneko87.bannerhost.api.BannerhostApi);
+}
+public interface com.kuroneko87.bannerhost.api.BannerhostApi$Walker<T extends net.minecraft.world.entity.PathfinderMob> {
+  public abstract com.kuroneko87.bannerhost.api.order.OrderStatus offer(T, com.kuroneko87.bannerhost.api.order.MilitaryOrder);
+  public abstract com.kuroneko87.bannerhost.api.order.OrderStatus check(T, com.kuroneko87.bannerhost.api.order.MilitaryOrder);
+  public abstract void release(T, com.kuroneko87.bannerhost.api.order.MilitaryOrder);
+  public abstract void place(T, net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3, boolean);
+  public abstract void leave(T);
+  public abstract void revoke(T);
+}
+public final class com.kuroneko87.bannerhost.api.RegisterUnitsEvent extends net.neoforged.bus.api.Event implements net.neoforged.fml.event.IModBusEvent {
+  public com.kuroneko87.bannerhost.api.RegisterUnitsEvent(com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Receiver);
+  public <T extends net.minecraft.world.entity.LivingEntity> com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> unit(net.minecraft.resources.ResourceLocation, net.minecraft.world.entity.EntityType<T>, com.kuroneko87.bannerhost.api.unit.UnitAdapter<T>);
+}
+public interface com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Receiver {
+  public abstract <T extends net.minecraft.world.entity.LivingEntity> com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> unit(net.minecraft.resources.ResourceLocation, net.minecraft.world.entity.EntityType<T>, com.kuroneko87.bannerhost.api.unit.UnitAdapter<T>);
+}
+public interface com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T extends net.minecraft.world.entity.LivingEntity> {
+  public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> person(com.kuroneko87.bannerhost.api.unit.PersonSource<T>);
+  public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> formation(com.kuroneko87.bannerhost.api.formation.FormationMember<T>);
+  public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> combat(com.kuroneko87.bannerhost.api.unit.Combatant<T>);
+}
+public interface com.kuroneko87.bannerhost.api.formation.FormationMember<T extends net.minecraft.world.entity.LivingEntity> {
+  public abstract com.kuroneko87.bannerhost.api.formation.FormationMember$Shape shape(T);
+  public abstract void place(T, net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3, boolean);
+  public abstract void leave(T);
+}
+public final class com.kuroneko87.bannerhost.api.formation.FormationMember$Role extends java.lang.Enum<com.kuroneko87.bannerhost.api.formation.FormationMember$Role> {
+  public static final com.kuroneko87.bannerhost.api.formation.FormationMember$Role SHIELD;
+  public static final com.kuroneko87.bannerhost.api.formation.FormationMember$Role MELEE;
+  public static final com.kuroneko87.bannerhost.api.formation.FormationMember$Role LONG_WEAPON;
+  public static final com.kuroneko87.bannerhost.api.formation.FormationMember$Role RANGED;
+  public static final com.kuroneko87.bannerhost.api.formation.FormationMember$Role CASTER;
+  public static com.kuroneko87.bannerhost.api.formation.FormationMember$Role[] values();
+  public static com.kuroneko87.bannerhost.api.formation.FormationMember$Role valueOf(java.lang.String);
+}
+public final class com.kuroneko87.bannerhost.api.formation.FormationMember$Shape extends java.lang.Record {
+  public com.kuroneko87.bannerhost.api.formation.FormationMember$Shape(com.kuroneko87.bannerhost.api.formation.FormationMember$Role, double);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.kuroneko87.bannerhost.api.formation.FormationMember$Role role();
+  public double room();
+}
+public final class com.kuroneko87.bannerhost.api.order.CommandSeat {
+  public static final int LEASE = 100;
+  public com.kuroneko87.bannerhost.api.order.CommandSeat();
+  public void take(com.kuroneko87.bannerhost.api.order.MilitaryOrder, long);
+  public boolean renew(com.kuroneko87.bannerhost.api.order.MilitaryOrder, long);
+  public boolean leave(com.kuroneko87.bannerhost.api.order.MilitaryOrder);
+  public void clear();
+  public com.kuroneko87.bannerhost.api.order.MilitaryOrder order(long);
+}
+public final class com.kuroneko87.bannerhost.api.order.MilitaryOrder extends java.lang.Record {
+  public static final net.minecraft.resources.ResourceLocation FOLLOW;
+  public static final net.minecraft.resources.ResourceLocation GUARD;
+  public static final net.minecraft.resources.ResourceLocation ATTACK;
+  public com.kuroneko87.bannerhost.api.order.MilitaryOrder(java.util.UUID, net.minecraft.resources.ResourceLocation, com.kuroneko87.bannerhost.api.order.MilitaryOrder$Urgency, java.util.UUID, java.util.UUID, net.minecraft.core.GlobalPos, java.util.UUID);
+  public com.kuroneko87.bannerhost.api.order.MilitaryOrder again();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.UUID id();
+  public net.minecraft.resources.ResourceLocation kind();
+  public com.kuroneko87.bannerhost.api.order.MilitaryOrder$Urgency urgency();
+  public java.util.UUID issuer();
+  public java.util.UUID leader();
+  public net.minecraft.core.GlobalPos post();
+  public java.util.UUID target();
+}
+public final class com.kuroneko87.bannerhost.api.order.MilitaryOrder$Urgency extends java.lang.Enum<com.kuroneko87.bannerhost.api.order.MilitaryOrder$Urgency> {
+  public static final com.kuroneko87.bannerhost.api.order.MilitaryOrder$Urgency ROUTINE;
+  public static final com.kuroneko87.bannerhost.api.order.MilitaryOrder$Urgency COMMAND;
+  public static final com.kuroneko87.bannerhost.api.order.MilitaryOrder$Urgency AT_ONCE;
+  public static com.kuroneko87.bannerhost.api.order.MilitaryOrder$Urgency[] values();
+  public static com.kuroneko87.bannerhost.api.order.MilitaryOrder$Urgency valueOf(java.lang.String);
+}
+public final class com.kuroneko87.bannerhost.api.order.OrderStatus extends java.lang.Record {
+  public static final com.kuroneko87.bannerhost.api.order.OrderStatus ACTIVE;
+  public static final com.kuroneko87.bannerhost.api.order.OrderStatus DONE;
+  public com.kuroneko87.bannerhost.api.order.OrderStatus(com.kuroneko87.bannerhost.api.order.OrderStatus$State, net.minecraft.network.chat.Component);
+  public static com.kuroneko87.bannerhost.api.order.OrderStatus suspended(net.minecraft.network.chat.Component);
+  public static com.kuroneko87.bannerhost.api.order.OrderStatus rejected(net.minecraft.network.chat.Component);
+  public static com.kuroneko87.bannerhost.api.order.OrderStatus revoked(net.minecraft.network.chat.Component);
+  public static com.kuroneko87.bannerhost.api.order.OrderStatus failed(net.minecraft.network.chat.Component);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.kuroneko87.bannerhost.api.order.OrderStatus$State state();
+  public net.minecraft.network.chat.Component reason();
+}
+public final class com.kuroneko87.bannerhost.api.order.OrderStatus$State extends java.lang.Enum<com.kuroneko87.bannerhost.api.order.OrderStatus$State> {
+  public static final com.kuroneko87.bannerhost.api.order.OrderStatus$State ACTIVE;
+  public static final com.kuroneko87.bannerhost.api.order.OrderStatus$State SUSPENDED;
+  public static final com.kuroneko87.bannerhost.api.order.OrderStatus$State DONE;
+  public static final com.kuroneko87.bannerhost.api.order.OrderStatus$State REJECTED;
+  public static final com.kuroneko87.bannerhost.api.order.OrderStatus$State FAILED;
+  public static final com.kuroneko87.bannerhost.api.order.OrderStatus$State REVOKED;
+  public static com.kuroneko87.bannerhost.api.order.OrderStatus$State[] values();
+  public static com.kuroneko87.bannerhost.api.order.OrderStatus$State valueOf(java.lang.String);
+}
+public interface com.kuroneko87.bannerhost.api.unit.Combatant<T extends net.minecraft.world.entity.LivingEntity> {
+  public abstract net.minecraft.world.entity.LivingEntity target(T);
+}
+public final class com.kuroneko87.bannerhost.api.unit.Enlistment extends java.lang.Enum<com.kuroneko87.bannerhost.api.unit.Enlistment> {
+  public static final com.kuroneko87.bannerhost.api.unit.Enlistment AUTOMATIC;
+  public static final com.kuroneko87.bannerhost.api.unit.Enlistment BY_HAND;
+  public static final com.kuroneko87.bannerhost.api.unit.Enlistment TEMPORARY;
+  public static com.kuroneko87.bannerhost.api.unit.Enlistment[] values();
+  public static com.kuroneko87.bannerhost.api.unit.Enlistment valueOf(java.lang.String);
+}
+public interface com.kuroneko87.bannerhost.api.unit.PersonSource<T extends net.minecraft.world.entity.LivingEntity> {
+  public abstract java.util.UUID personOf(T);
+  public abstract T bodyOf(net.minecraft.server.MinecraftServer, java.util.UUID);
+  public default com.kuroneko87.bannerhost.api.unit.UnitState whereabouts(net.minecraft.server.MinecraftServer, java.util.UUID);
+}
+public final class com.kuroneko87.bannerhost.api.unit.Release extends java.lang.Enum<com.kuroneko87.bannerhost.api.unit.Release> {
+  public static final com.kuroneko87.bannerhost.api.unit.Release NO_ORDER;
+  public static final com.kuroneko87.bannerhost.api.unit.Release DISCHARGED;
+  public static final com.kuroneko87.bannerhost.api.unit.Release NEW_OWNER;
+  public static final com.kuroneko87.bannerhost.api.unit.Release NOT_THE_ONE;
+  public static final com.kuroneko87.bannerhost.api.unit.Release SHUT_DOWN;
+  public static com.kuroneko87.bannerhost.api.unit.Release[] values();
+  public static com.kuroneko87.bannerhost.api.unit.Release valueOf(java.lang.String);
+}
+public final class com.kuroneko87.bannerhost.api.unit.UnitAbilities {
+  public static final net.minecraft.resources.ResourceLocation FORMATION;
+  public static final net.minecraft.resources.ResourceLocation COMBAT_REPORT;
+  public static final net.minecraft.resources.ResourceLocation PERSON;
+}
+public interface com.kuroneko87.bannerhost.api.unit.UnitAdapter<T extends net.minecraft.world.entity.LivingEntity> {
+  public abstract boolean eligible(T);
+  public abstract java.util.UUID owner(T);
+  public default boolean mayCommand(T, net.minecraft.server.level.ServerPlayer, boolean);
+  public default com.kuroneko87.bannerhost.api.unit.Enlistment enlistment();
+  public default java.util.Set<net.minecraft.resources.ResourceLocation> orders(T);
+  public abstract com.kuroneko87.bannerhost.api.order.OrderStatus offer(T, com.kuroneko87.bannerhost.api.order.MilitaryOrder);
+  public abstract com.kuroneko87.bannerhost.api.order.OrderStatus check(T, com.kuroneko87.bannerhost.api.order.MilitaryOrder);
+  public abstract void release(T, com.kuroneko87.bannerhost.api.order.MilitaryOrder, com.kuroneko87.bannerhost.api.unit.Release);
+}
+public final class com.kuroneko87.bannerhost.api.unit.UnitState extends java.lang.Enum<com.kuroneko87.bannerhost.api.unit.UnitState> {
+  public static final com.kuroneko87.bannerhost.api.unit.UnitState ACTIVE;
+  public static final com.kuroneko87.bannerhost.api.unit.UnitState UNLOADED;
+  public static final com.kuroneko87.bannerhost.api.unit.UnitState PACKED;
+  public static final com.kuroneko87.bannerhost.api.unit.UnitState AWAITING_REVIVAL;
+  public static final com.kuroneko87.bannerhost.api.unit.UnitState TEMPORARILY_UNAVAILABLE;
+  public static final com.kuroneko87.bannerhost.api.unit.UnitState DISMISSED;
+  public static final com.kuroneko87.bannerhost.api.unit.UnitState PERMANENTLY_DEAD;
+  public static com.kuroneko87.bannerhost.api.unit.UnitState[] values();
+  public static com.kuroneko87.bannerhost.api.unit.UnitState valueOf(java.lang.String);
+}
+public final class com.kuroneko87.bannerhost.api.unit.UnitView extends java.lang.Record {
+  public com.kuroneko87.bannerhost.api.unit.UnitView(java.util.UUID, java.util.UUID, net.minecraft.resources.ResourceLocation, net.minecraft.resources.ResourceLocation, java.util.UUID, net.minecraft.network.chat.Component, com.kuroneko87.bannerhost.api.unit.UnitState, int, net.minecraft.core.GlobalPos, float, float, com.kuroneko87.bannerhost.api.order.MilitaryOrder, boolean, net.minecraft.network.chat.Component, java.util.Set<net.minecraft.resources.ResourceLocation>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.UUID person();
+  public java.util.UUID entity();
+  public net.minecraft.resources.ResourceLocation adapter();
+  public net.minecraft.resources.ResourceLocation entityType();
+  public java.util.UUID owner();
+  public net.minecraft.network.chat.Component name();
+  public com.kuroneko87.bannerhost.api.unit.UnitState state();
+  public int squad();
+  public net.minecraft.core.GlobalPos place();
+  public float health();
+  public float maxHealth();
+  public com.kuroneko87.bannerhost.api.order.MilitaryOrder order();
+  public boolean commanded();
+  public net.minecraft.network.chat.Component reason();
+  public java.util.Set<net.minecraft.resources.ResourceLocation> abilities();
+}

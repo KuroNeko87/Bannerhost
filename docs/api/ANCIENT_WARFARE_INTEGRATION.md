@@ -30,7 +30,8 @@ One small public class, for example `HiredOrders`, as useful to any other mod as
 | `give(entity, order, …)` | Go and stay, follow, attack. Replaces the baton's order, following and written patrol for the time being. Answers: on it, own needs first, refused |
 | `ask(entity, order)` | The same, or: another task by now, target dead |
 | `place(entity, position)` | The place in the ranks |
-| `clear(entity)` | He goes on with his own life, written patrol included |
+| `clear(entity, order)` | He goes on with his own life, written patrol included. **Nothing if he has another order by now** |
+| Time | An order nobody asks about for 100 ticks ends by itself. [Why](SAFETY.md#nobody-is-left-behind) |
 
 The rules inside are Ancient Warfare's: food and hunger before the order, protected friends are never attacked, the baton empties the seat. Proposed: goal after fighting (priority 9), an order "at once" before it, not saved.
 

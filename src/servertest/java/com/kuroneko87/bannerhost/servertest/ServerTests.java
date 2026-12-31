@@ -44,7 +44,7 @@ import java.util.*;
 @Mod("bannerhost_tests")
 @net.neoforged.fml.common.EventBusSubscriber(modid = "bannerhost_tests")
 public final class ServerTests {
-    public ServerTests(net.neoforged.bus.api.IEventBus bus) { TestMonsters.register(bus); Mercenary.register(bus); }
+    public ServerTests(net.neoforged.bus.api.IEventBus bus) { TestMonsters.register(bus); Trickster.register(bus); }
 
     static MinecraftServer server;
     static ServerLevel level;

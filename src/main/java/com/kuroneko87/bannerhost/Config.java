@@ -17,7 +17,7 @@ public final class Config {
     public static final ModConfigSpec.EnumValue<Immunity> IMMUNITY;
     public static final ModConfigSpec.DoubleValue BOSS_DAMAGE, CROWD_FALLOFF, FROM_BEHIND;
     public static final ModConfigSpec.BooleanValue SELL_EQUIPMENT, PLAYER_LOOT, OWNER_EXPERIENCE, KILL_CREDIT, HEAL_OUT_OF_COMBAT, MONSTERS, CREEPERS, TRAVEL, BOUNTY_CREDIT, MORALE, ROUT;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS, MONSTER_ALLOW, MONSTER_DENY, TRAVEL_DENY;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> REFUSED_MODIFIERS, MONSTER_ALLOW, MONSTER_DENY, TRAVEL_DENY, ADAPTERS_OFF;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -67,6 +67,9 @@ public final class Config {
         OWNER_EXPERIENCE = b.comment("Experience orbs.").define("experience", false);
         KILL_CREDIT = b.comment("Advancements and statistics.").define("kill_credit", false);
         BOUNTY_CREDIT = b.comment("Bountiful only: a kill by soldiers alone counts for the bounties of every player nearby, as Bountiful does it by itself. A kill that a player took part in always counts.").define("bountiful_nearby_players", false);
+        b.pop().comment("Soldiers of other mods that can serve in squads.").push("other_mods");
+        ADAPTERS_OFF = b.comment("Unit adapters that are not used, by the id that the log names at the start, for example \"some_mod:guard\". Their units keep their places in their squads for later. Works at once.")
+                .defineListAllowEmpty(List.of("disabled_adapters"), List::of, o -> o instanceof String);
         b.pop();
         SPEC = b.build();
     }

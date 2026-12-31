@@ -103,20 +103,21 @@ Morale, food, equipment, classes, promotion, trade and spells of foreign units a
 
 ## The interfaces
 
-As Java in [contracts](contracts), 15 types. They compile, also with a sample for each kind of consumer.
+As Java in [src/api](../../src/api/java/com/kuroneko87/bannerhost/api). What comes with API-4 is still a draft in [contracts](contracts). The rules about old messages, repetition, errors and threads are in [SAFETY.md](SAFETY.md).
 
 | Type | Purpose | From |
 |---|---|---|
 | `RegisterUnitsEvent` | An adapter for an entity type, with a permanent id | API-1 |
 | `UnitAdapter` | The only thing everybody writes: `eligible`, `owner`, `mayCommand`, `orders`, `offer`, `check`, `release` | API-1 |
 | `MilitaryOrder`, `OrderStatus` | An order and its answer | API-1 |
+| `CommandSeat` | Keeps one order in the unit and settles old messages, repetition and expiry | API-1 |
 | `UnitView`, `UnitState`, `UnitAbilities` | What the roster knows, as a copy | API-1 |
 | `BannerhostApi` | Look up, take in, hint at a change, ready-made walker | API-1 to 3 |
 | `PersonSource`, `Enlistment`, `Release` | People and their lives | API-2 |
 | `FormationMember`, `Combatant` | Optional abilities | API-3 |
 | `AllegianceProvider`, `Relationship` | Factions, teams, claims, also of mods without units | API-4 |
 
-**The walker** gives a mob two goals for walking. It is meant for the mod that owns the mob. A mod in between must not put goals into somebody else's mob without that mod's consent.
+**The walker** gives a mob one goal for walking. It is meant for the mod that owns the mob. A mod in between must not put goals into somebody else's mob without that mod's consent.
 
 ## Who depends on whom
 

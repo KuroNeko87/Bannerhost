@@ -9,19 +9,30 @@ base { archivesName = "bannerhost-${minecraft_version}" }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
+    // What other mods may use. It cannot see the rest of Bannerhost, so nothing internal slips into it. Part of the normal jar.
+    api {}
+    main {
+        compileClasspath += api.output
+        runtimeClasspath += api.output
+    }
+    // A mod that uses the API and nothing else of Bannerhost. Not part of any release.
+    example {
+        compileClasspath += api.output
+    }
     servertest {
-        // The proposed API is only a draft. The tests try it out, the mod does not contain it.
-        java { srcDir 'docs/api/contracts'; exclude 'examples/**' }
-        compileClasspath += main.output + main.compileClasspath
-        runtimeClasspath += main.output + main.runtimeClasspath
+        compileClasspath += api.output + example.output + main.output + main.compileClasspath
+        runtimeClasspath += api.output + example.output + main.output + main.runtimeClasspath
     }
 }
 
 neoForge {
     version = neoforge_version
     addModdingDependenciesTo sourceSets.servertest
+    addModdingDependenciesTo sourceSets.api
+    addModdingDependenciesTo sourceSets.example
     mods {
-        bannerhost { sourceSet sourceSets.main }
+        bannerhost { sourceSet sourceSets.main; sourceSet sourceSets.api }
+        bannerhost_example { sourceSet sourceSets.example }
         bannerhost_tests { sourceSet sourceSets.servertest }
     }
     runs {
@@ -36,7 +47,7 @@ neoForge {
             if (project.hasProperty('clientTest')) {
                 gameDirectory = file('run-clienttest')
                 systemProperty 'bannerhost.test', project.findProperty('clientTest') ?: 'client'
-                loadedMods = [mods.bannerhost, mods.bannerhost_tests]
+                loadedMods = [mods.bannerhost, mods.bannerhost_tests, mods.bannerhost_example]
             }
         }
         server {
@@ -48,7 +59,7 @@ neoForge {
                 gameDirectory = file('run-servertest')
                 systemProperty 'bannerhost.test', project.findProperty('serverTest') ?: 'core'
                 if (project.hasProperty('crash')) systemProperty 'bannerhost.crash', project.findProperty('crash') // what is saved before the simulated crash
-                loadedMods = [mods.bannerhost, mods.bannerhost_tests]
+                loadedMods = [mods.bannerhost, mods.bannerhost_tests, mods.bannerhost_example]
             }
         }
     }
@@ -73,13 +84,49 @@ tasks.withType(AbstractArchiveTask).configureEach {
 }
 
 tasks.named('jar', Jar).configure {
+    from sourceSets.api.output
     from 'LICENSE', 'NOTICE'
     manifest { attributes('Implementation-Version': project.version) }
 }
 // The regression suite as a mod of its own, for test instances only
 tasks.register('testJar', Jar) {
     archiveClassifier = 'tests'
-    from sourceSets.servertest.output
+    // Two mods in one file: the tests and the example they need.
+    from(sourceSets.servertest.output) { exclude 'META-INF/neoforge.mods.toml' }
+    from(sourceSets.example.output) { exclude 'META-INF/neoforge.mods.toml' }
+    from('src/servertest/pack') { into 'META-INF' }
 }
+
+// ---- for developers of other mods: docs/api/VERSIONING.md ----
+
+def apiVersion = { def s = file('src/api/java/com/kuroneko87/bannerhost/api/BannerhostApi.java').text; "${(s =~ /int GENERATION = (\d+)/)[0][1]}.${(s =~ /int LEVEL = (\d+)/)[0][1]}" }()
+tasks.register('apiJar', Jar) {
+    archiveBaseName = "bannerhost-api-${minecraft_version}"; archiveVersion = apiVersion
+    from sourceSets.api.output; from 'LICENSE'
+}
+tasks.register('apiSourcesJar', Jar) {
+    archiveBaseName = "bannerhost-api-${minecraft_version}"; archiveVersion = apiVersion; archiveClassifier = 'sources'
+    from sourceSets.api.allSource; from 'LICENSE'
+}
+tasks.register('apiJavadoc', Javadoc) {
+    source = sourceSets.api.allJava; classpath = sourceSets.api.compileClasspath; destinationDir = layout.buildDirectory.dir('docs/api').get().asFile
+    title = "Bannerhost API ${apiVersion} for Minecraft ${minecraft_version}"; options.addStringOption('Xdoclint:all,-missing', '-quiet')
+}
+
+/** Everything a consumer can see, one line each. */
+def apiSignatures = {
+    def dir = sourceSets.api.output.classesDirs.singleFile, names = []
+    dir.eachFileRecurse { if (it.name.endsWith('.class') && it.name != 'package-info.class') names << dir.toPath().relativize(it.toPath()).toString().replace(File.separator, '.').replaceAll(/\.class$/, '') }
+    def out = new StringWriter()
+    java.util.spi.ToolProvider.findFirst('javap').get().run(new PrintWriter(out), new PrintWriter(System.err), *(['-protected', '-constants', '-cp', dir.path] + names.sort()))
+    out.toString().readLines().findAll { !it.startsWith('Compiled from') }.join('\n') + '\n'
+}
+// gradlew apiDump after a change that is meant. The difference in the file shows whether LEVEL or GENERATION has to rise.
+tasks.register('apiDump') { dependsOn 'apiClasses'; doLast { file('src/api/signatures.txt').text = apiSignatures() } }
+tasks.register('apiCheck') {
+    dependsOn 'apiClasses'
+    doLast { if (!file('src/api/signatures.txt').exists() || file('src/api/signatures.txt').text.normalize() != apiSignatures().normalize()) throw new GradleException('The public API has changed. Read docs/api/VERSIONING.md, raise LEVEL or GENERATION, and run apiDump.') }
+}
+tasks.named('check') { dependsOn 'apiCheck' }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

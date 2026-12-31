@@ -28,3 +28,12 @@
 | D22 | Bannerhost asks once a second, `changed` is only a hint | Events from the mod | A forgotten event does no harm |
 | D23 | An adapter that fails three times is off until the next start | An error stops the server | Somebody else's mistake must not cost a world |
 | D24 | Goals only through the walker, and only by the mod that owns the mob | A bridge puts goals into foreign mobs | **Wanted by the maintainer**: no touching of foreign AI |
+| | **The second version of the architecture was approved by the maintainer on 2026-12-30**, with seven requirements for building it. D25 to D32 follow from them | | |
+| D25 | Each offer has a new number. `release` names the order it means | `release(unit)` | An old message must not cancel a newer order |
+| D26 | `CommandSeat` in the API | Each mod does it by itself | Three rules that are easy to get wrong are written and tested once. Nobody has to use it |
+| D27 | Command runs out after 100 ticks without a question | Trust that `release` always comes | The only net that also holds if Bannerhost fails |
+| D28 | A standing order needs its giver's right for as long as it stands | Asked only when it is given | A right taken back would go on working |
+| D29 | An error is no answer. No sale, no death, no new owner follows from it | Null and errors alike | One mistake would have cost a squad its men. Found while reading the code again |
+| D30 | A broken adapter keeps its type | The next one takes over | The settings decide, not an accident. A test's log showed it |
+| D31 | Wrong thread: an exception | Moving the call to the server thread silently | The caller would believe it had happened |
+| D32 | Friend or foe is not registered before API-4 | The event has it already without effect | Nothing public that does nothing |

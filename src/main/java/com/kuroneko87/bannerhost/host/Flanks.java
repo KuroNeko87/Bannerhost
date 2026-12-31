@@ -2,7 +2,6 @@
 package com.kuroneko87.bannerhost.host;
 
 import com.kuroneko87.bannerhost.combat.Engagement;
-import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -17,13 +16,13 @@ final class Flanks {
     private Flanks() {}
     private static final int PATIENCE = 400;
 
-    private static final class Wing { final List<Soldier> men; final double dx, dz; Vec3 around = Vec3.ZERO; Wing(List<Soldier> men, double dx, double dz) { this.men = new ArrayList<>(men); this.dx = dx; this.dz = dz; } }
-    private record Plan(LivingEntity foe, List<Wing> wings, List<Soldier> front, long until) {}
+    private static final class Wing { final List<Member> men; final double dx, dz; Vec3 around = Vec3.ZERO; Wing(List<Member> men, double dx, double dz) { this.men = new ArrayList<>(men); this.dx = dx; this.dz = dz; } }
+    private record Plan(LivingEntity foe, List<Wing> wings, List<Member> front, long until) {}
     private static final List<Plan> PLANS = new ArrayList<>();
     static void clear() { PLANS.clear(); }
 
     /** @param wings the soldiers of each wing. One alone takes the side it is closer to, several take turns. */
-    static void begin(Vec3 from, LivingEntity foe, List<Soldier> front, List<List<Soldier>> wings) {
+    static void begin(Vec3 from, LivingEntity foe, List<Member> front, List<List<Member>> wings) {
         double x = foe.getX() - from.x, z = foe.getZ() - from.z, d = Math.max(0.01, Math.sqrt(x * x + z * z));
         x /= d; z /= d;
         var plan = new Plan(foe, new ArrayList<>(), new ArrayList<>(front), foe.level().getGameTime() + PATIENCE);

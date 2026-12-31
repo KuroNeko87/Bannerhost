@@ -3,6 +3,7 @@ package com.kuroneko87.bannerhost.host;
 
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
+import com.kuroneko87.bannerhost.foreign.ForeignUnits;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -43,9 +44,12 @@ public final class HostStore {
     private final Map<UUID, Soldier> live = new HashMap<>();
     private final Map<UUID, Squad[]> squads = new HashMap<>();
     private boolean dirty;
+    /** Units of other mods. */
+    public final ForeignUnits foreign;
 
     private HostStore(MinecraftServer server) {
         this.server = server;
+        foreign = new ForeignUnits(server, this);
         file = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("bannerhost.dat");
     }
 
@@ -57,6 +61,7 @@ public final class HostStore {
         Allegiance.clear();
         active = new HostStore(server);
         active.read();
+        active.foreign.start();
     }
     static void close() {
         if (active != null && active.dirty) active.write();
@@ -80,7 +85,7 @@ public final class HostStore {
                 return;
             } catch (IOException | RuntimeException e) {
                 Bannerhost.LOG.error("Cannot read {}", p, e);
-                roster.clear(); journal.clear(); voided.clear(); held.clear(); rally.clear(); squads.clear();
+                roster.clear(); journal.clear(); voided.clear(); held.clear(); rally.clear(); squads.clear(); foreign.load(new ListTag());
                 try { Files.copy(p, p.resolveSibling(p.getFileName() + ".damaged"), StandardCopyOption.REPLACE_EXISTING); } catch (IOException ignored) {}
             }
         }
@@ -94,6 +99,7 @@ public final class HostStore {
         for (var x : t.getList("Rally", Tag.TAG_COMPOUND)) { var r = (CompoundTag) x; var o = Order.load(r.getCompound("Order")); if (o.kind() == Order.Kind.GUARD) rally.put(r.getUUID("Player"), o); }
         for (var x : t.getList("Squads", Tag.TAG_COMPOUND)) { var q = Squad.load((CompoundTag) x); if (q.number > 0 && q.number <= Squad.MOST) squads.computeIfAbsent(q.owner, k -> new Squad[Squad.MOST + 1])[q.number] = q; }
         Allegiance.load(t.getCompound("Allegiance"));
+        foreign.load(ForeignUnits.list(t));
     }
 
     private void write() {
@@ -106,6 +112,7 @@ public final class HostStore {
         var g = new ListTag(); rally.forEach((u, o) -> { var r = new CompoundTag(); r.putUUID("Player", u); r.put("Order", o.save()); g.add(r); }); t.put("Rally", g);
         var h = new ListTag(); squads().forEach(q -> h.add(q.save())); t.put("Squads", h);
         t.put("Allegiance", Allegiance.save());
+        var units = foreign.save(); if (!units.isEmpty()) t.put("Units", units);
         try {
             Files.createDirectories(file.getParent());
             var next = file.resolveSibling("bannerhost.dat_new");
@@ -125,8 +132,8 @@ public final class HostStore {
     public List<Squad> squads() { var out = new ArrayList<Squad>(); for (var a : squads.values()) for (var q : a) if (q != null) out.add(q); return out; }
     /** The squad with that number. It exists from the first time somebody asks for it. */
     public Squad squad(UUID owner, int number) { var a = squads.computeIfAbsent(owner, k -> new Squad[Squad.MOST + 1]); if (a[number] == null) { a[number] = new Squad(owner, number); dirty = true; } return a[number]; }
-    @Nullable public Squad squadOf(Soldier s) {
-        var e = roster.get(s.soldierId);
+    @Nullable public Squad squadOf(Member s) {
+        var e = roster.get(s.memberId());
         return e == null || e.squad <= 0 || e.squad > Squad.MOST || e.standing.owner == null ? null : squad(e.standing.owner, e.squad);
     }
 
@@ -153,6 +160,9 @@ public final class HostStore {
     @Nullable public Soldier live(UUID soldier) { return live.get(soldier); }
     /** Soldiers in loaded chunks of all dimensions. */
     public Collection<Soldier> loaded() { return live.values(); }
+    /** Everybody in loaded chunks who can be given orders. */
+    public Collection<Member> members() { return Collections.unmodifiableCollection(live.values()); }
+    @Nullable public Member member(UUID id) { return live.get(id); }
     public List<CompoundTag> held() { return Collections.unmodifiableList(held); }
     public long owned(UUID player) { return roster.values().stream().filter(e -> e.alive() && player.equals(e.standing.owner)).count(); }
 
@@ -268,6 +278,7 @@ public final class HostStore {
             if (t.settledAt == 0) t.settledAt = now;
             else if (now - t.settledAt > 200) { i.remove(); dirty = true; }
         }
+        foreign.tick();
         travel.tick(server);
         ranks.tick(server);
         Command.tick(server, this);

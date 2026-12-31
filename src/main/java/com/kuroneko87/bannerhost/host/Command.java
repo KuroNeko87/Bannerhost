@@ -8,7 +8,6 @@ import com.kuroneko87.bannerhost.combat.Engagement;
 import com.kuroneko87.bannerhost.item.CommandHornItem;
 import com.kuroneko87.bannerhost.military.Formation;
 import com.kuroneko87.bannerhost.net.Net;
-import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +36,7 @@ public final class Command {
     static void forget(UUID player) { SELECTED.remove(player); }
     private static Selection of(ServerPlayer p) { return SELECTED.computeIfAbsent(p.getUUID(), k -> new Selection()); }
 
-    private record Called(Map<Squad, List<Soldier>> squads, List<Soldier> singles) {
+    private record Called(Map<Squad, List<Member>> squads, List<Member> singles) {
         int count() { return singles.size() + squads.values().stream().mapToInt(List::size).sum(); }
     }
 
@@ -68,7 +67,7 @@ public final class Command {
         var q = host.squad(owner.getUUID(), number); bits &= Squad.ALL;
         if (bits == 0) q.rights.remove(to); else q.rights.put(to, new Squad.Grant(name, bits));
         if ((bits & Squad.ORDERS) == 0) for (var e : host.roster()) if (e.alive() && e.squad == number && q.owner.equals(e.standing.owner) && e.order.kind() == Order.Kind.FOLLOW && to.equals(e.order.leader())) {
-            var s = host.live(e.id);
+            var s = host.member(e.id);
             if (s != null) s.guardHere(); else host.order(e, Order.guard(e.dimension, e.pos));
             if (q.order.equals(Order.follow(to))) q.ordered(e.order);
         }
@@ -95,26 +94,26 @@ public final class Command {
     public static void selectNone(ServerPlayer p) { of(p).squads = 0; of(p).picked.clear(); }
     public static int picked(ServerPlayer p) { var host = HostStore.get(); of(p).picked.removeIf(u -> host == null || host.entry(u) == null || !host.entry(u).alive()); return of(p).picked.size(); }
     /** @return whether he is picked now */
-    public static boolean pick(ServerPlayer p, Soldier s) { var x = of(p).picked; if (x.remove(s.soldierId)) return false; x.add(s.soldierId); return true; }
+    public static boolean pick(ServerPlayer p, Member s) { var x = of(p).picked; if (x.remove(s.memberId())) return false; x.add(s.memberId()); return true; }
 
-    private static boolean owns(ServerPlayer p, Soldier s) { return army(p).equals(s.standing.owner); }
+    private static boolean owns(ServerPlayer p, Member s) { return army(p).equals(s.standing().owner); }
 
-    private static List<Soldier> heard(ServerPlayer p, HostStore host) {
+    private static List<Member> heard(ServerPlayer p, HostStore host) {
         double r = Config.HORN_RANGE.get();
-        return host.loaded().stream().filter(s -> s.level() == p.level() && s.isAlive() && s.distanceToSqr(p) <= r * r && s.mayOrder(p.getUUID()) && (owns(p, s) || of(p).army == null && s.standing.commanders.contains(p.getUUID()))).sorted(Comparator.comparingInt(Soldier::getId)).toList();
+        return host.members().stream().filter(s -> s.level() == p.level() && s.isAlive() && s.distanceToSqr(p) <= r * r && s.mayOrder(p.getUUID()) && (owns(p, s) || of(p).army == null && s.standing().commanders.contains(p.getUUID()))).sorted(Comparator.comparingInt(Member::getId)).toList();
     }
 
     private static Called called(ServerPlayer p, HostStore host) {
         var sel = of(p); picked(p);
         boolean all = sel.squads == 0 && sel.picked.isEmpty();
-        var squads = new TreeMap<Squad, List<Soldier>>(Comparator.comparingInt(q -> q.number)); var singles = new ArrayList<Soldier>();
+        var squads = new TreeMap<Squad, List<Member>>(Comparator.comparingInt(q -> q.number)); var singles = new ArrayList<Member>();
         for (var s : heard(p, host)) {
             var q = owns(p, s) ? host.squadOf(s) : null;
-            if (sel.picked.contains(s.soldierId) || all && q == null) singles.add(s);
+            if (sel.picked.contains(s.memberId()) || all && q == null) singles.add(s);
             else if (q != null && (all || (sel.squads >> q.number & 1) != 0)) squads.putIfAbsent(q, new ArrayList<>());
         }
-        if (!squads.isEmpty()) for (var s : host.loaded()) {
-            var q = s.level() == p.level() && s.isAlive() && owns(p, s) && !sel.picked.contains(s.soldierId) ? host.squadOf(s) : null;
+        if (!squads.isEmpty()) for (var s : host.members()) {
+            var q = s.level() == p.level() && s.isAlive() && owns(p, s) && !sel.picked.contains(s.memberId()) ? host.squadOf(s) : null;
             if (q != null && squads.containsKey(q)) squads.get(q).add(s);
         }
         return new Called(squads, singles);
@@ -122,18 +121,18 @@ public final class Command {
 
     // ---- orders. Each returns how many obey. ----
 
-    private static void give(HostStore host, Squad q, List<Soldier> all, Order o) { q.ordered(o); for (var s : all) s.command(o); host.changed(); }
+    private static void give(HostStore host, Squad q, List<Member> all, Order o) { q.ordered(o); for (var s : all) s.command(o); host.changed(); }
 
-    static void guard(HostStore host, Squad q, List<Soldier> all, float facing) {
+    static void guard(HostStore host, Squad q, List<Member> all, float facing) {
         var at = q.order.kind() == Order.Kind.FOLLOW && q.base != null && q.formation != Formation.NONE ? q.base : null;
         if (at == null) {
-            double x = all.stream().mapToDouble(Soldier::getX).average().orElse(0), z = all.stream().mapToDouble(Soldier::getZ).average().orElse(0);
+            double x = all.stream().mapToDouble(Member::getX).average().orElse(0), z = all.stream().mapToDouble(Member::getZ).average().orElse(0);
             at = all.stream().min(Comparator.comparingDouble(s -> s.distanceToSqr(x, s.getY(), z))).orElseThrow().position();
         }
         q.facing = facing;
         var o = Order.guard(all.get(0).level().dimension().location().toString(), BlockPos.containing(at.x, at.y + 0.1, at.z));
         // Without a formation everybody has a post of his own.
-        if (q.formation == Formation.NONE) { q.ordered(o); all.forEach(Soldier::guardHere); host.changed(); } else give(host, q, all, o);
+        if (q.formation == Formation.NONE) { q.ordered(o); all.forEach(Member::guardHere); host.changed(); } else give(host, q, all, o);
     }
 
     public static int follow(ServerPlayer p) {
@@ -186,15 +185,15 @@ public final class Command {
         if (all.isEmpty()) return 0;
         var to = toRally(p) ? host.rally(p.getUUID()).pos() : p.blockPosition();
         // From the new place towards their enemies, or if they have none towards where they come from.
-        var foes = all.stream().map(Soldier::getTarget).filter(Objects::nonNull).distinct().toList();
-        var from = foes.isEmpty() ? all : foes;
-        double x = from.stream().mapToDouble(LivingEntity::getX).average().orElse(0) - to.getX() - 0.5, z = from.stream().mapToDouble(LivingEntity::getZ).average().orElse(0) - to.getZ() - 0.5;
+        var foes = all.stream().map(Member::getTarget).filter(Objects::nonNull).distinct().toList();
+        var from = foes.isEmpty() ? all.stream().map(Member::position).toList() : foes.stream().map(LivingEntity::position).toList();
+        double x = from.stream().mapToDouble(Vec3::x).average().orElse(0) - to.getX() - 0.5, z = from.stream().mapToDouble(Vec3::z).average().orElse(0) - to.getZ() - 0.5;
         // Pressed by an enemy, archers and casters cover the others. A second call takes them along at once.
-        var cover = foes.isEmpty() || Config.COVER.get() == 0 ? List.<Soldier>of() : all.stream().filter(s -> s.fightsAs() != Engagement.Kind.MELEE && !s.covering() && !s.breakingOff() && !s.morale.fleeing()).toList();
+        var cover = foes.isEmpty() || Config.COVER.get() == 0 ? List.<Member>of() : all.stream().filter(s -> s.fightsAs() != Engagement.Kind.MELEE && !s.covering() && !s.breakingOff() && !s.fleeing()).toList();
         var others = all.stream().filter(s -> !cover.contains(s)).toList();
         int n = go(p, host, c, to, x * x + z * z < 4 ? p.getYRot() : (float) Math.toDegrees(Math.atan2(-x, z)));
-        others.forEach(Soldier::breakOff);
-        if (others.isEmpty()) cover.forEach(Soldier::breakOff); else cover.forEach(s -> s.cover(others, Vec3.atBottomCenterOf(to)));
+        others.forEach(Member::breakOff);
+        if (others.isEmpty()) cover.forEach(Member::breakOff); else cover.forEach(s -> s.cover(others, Vec3.atBottomCenterOf(to)));
         return n;
     }
     /** Everybody leaves his enemy and returns to his place. Whoever was sent away from his squad comes back to it. */
@@ -202,15 +201,15 @@ public final class Command {
         var host = HostStore.get(); if (host == null) return 0;
         var c = called(p, host); var me = Order.follow(p.getUUID());
         c.squads.forEach((q, all) -> {
-            if ((q.formation == Formation.NONE || q.duty == Squad.Duty.GARRISON) && q.order.kind() == Order.Kind.GUARD) all.forEach(s -> s.command(s.order.kind() == Order.Kind.GUARD ? s.order : q.order)); // each has a post of his own
+            if ((q.formation == Formation.NONE || q.duty == Squad.Duty.GARRISON) && q.order.kind() == Order.Kind.GUARD) all.forEach(s -> s.command(s.order().kind() == Order.Kind.GUARD ? s.order() : q.order)); // each has a post of his own
             else give(host, q, all, q.order.kind() == Order.Kind.FREE ? me : q.order);
         });
-        for (var s : c.singles) s.command(s.order.kind() == Order.Kind.FREE ? me : s.order);
+        for (var s : c.singles) s.command(s.order().kind() == Order.Kind.FREE ? me : s.order());
         // Whoever has lost his courage finds it again first.
-        everybody(c).forEach(s -> { s.morale.rally(); s.breakOff(); });
+        everybody(c).forEach(s -> { s.takeHeart(); s.breakOff(); });
         return c.count();
     }
-    private static List<Soldier> everybody(Called c) { var all = new ArrayList<>(c.singles); c.squads.values().forEach(all::addAll); return all; }
+    private static List<Member> everybody(Called c) { var all = new ArrayList<>(c.singles); c.squads.values().forEach(all::addAll); return all; }
 
     /** Those told to attack leave their places for this one enemy and come back when it is dead. */
     public static int attack(ServerPlayer p, LivingEntity e) {
@@ -227,11 +226,11 @@ public final class Command {
     public static int flank(ServerPlayer p, LivingEntity e) {
         var host = HostStore.get(); if (host == null || !mayAttack(p, e)) return 0;
         var c = called(p, host);
-        var groups = new ArrayList<List<Soldier>>(c.squads.values());
+        var groups = new ArrayList<List<Member>>(c.squads.values());
         if (!c.singles.isEmpty()) { if (groups.isEmpty()) groups.add(c.singles); else { var one = new ArrayList<>(groups.get(0)); one.addAll(c.singles); groups.set(0, one); } }
         groups.removeIf(List::isEmpty);
         if (groups.isEmpty()) return 0;
-        var front = groups.size() > 1 ? groups.remove(0) : List.<Soldier>of();
+        var front = groups.size() > 1 ? groups.remove(0) : List.<Member>of();
         front.forEach(s -> s.attack(e));
         Flanks.begin(p.position(), e, front, groups);
         return c.count();
@@ -250,7 +249,7 @@ public final class Command {
     for (var q : meant(p, host)) {
         boolean regroup = f != q.formation && (f == Formation.NONE || q.formation == Formation.NONE) && q.order.kind() == Order.Kind.GUARD && q.duty == Squad.Duty.NONE;
         q.formation = f; q.signature = null; q.narrowUntil = 0;
-        var all = regroup ? host.loaded().stream().filter(s -> s.isAlive() && s.level() == p.level() && host.squadOf(s) == q).toList() : List.<Soldier>of();
+        var all = regroup ? host.members().stream().filter(s -> s.isAlive() && s.level() == p.level() && host.squadOf(s) == q).toList() : List.<Member>of();
         if (!all.isEmpty()) guard(host, q, all, q.facing);
     } host.changed(); }
     public static void hold(ServerPlayer p, boolean hold) { var host = HostStore.get(); if (host == null) return; for (var q : meant(p, host)) { q.hold = hold; q.signature = null; } host.changed(); }
@@ -261,7 +260,7 @@ public final class Command {
         var host = HostStore.get(); if (host == null || number < 0 || number > Squad.MOST || of(p).army != null) return 0;
         var who = new ArrayList<RosterEntry>();
         if (picked(p) > 0) { for (var u : of(p).picked) { var e = host.entry(u); if (p.getUUID().equals(e.standing.owner)) who.add(e); } }
-        else if (number > 0) for (var s : heard(p, host)) if (owns(p, s) && host.squadOf(s) == null) who.add(host.entry(s.soldierId));
+        else if (number > 0) for (var s : heard(p, host)) if (owns(p, s) && host.squadOf(s) == null) who.add(host.entry(s.memberId()));
         of(p).picked.clear();
         return assign(p, host, who, number);
     }
@@ -359,7 +358,7 @@ public final class Command {
         var host = HostStore.get(); int n = 0, here = 0, flee = 0; double health = 0, full = 0;
         if (host != null) for (var e : host.roster()) if (e.alive() && e.squad == number && army(p).equals(e.standing.owner) && commands(p, host.squad(army(p), number))) {
             n++; health += e.health; full += e.maxHealth;
-            var s = host.live(e.id); if (s != null && s.level() == p.level()) { here++; if (s.morale.fleeing()) flee++; }
+            var s = host.member(e.id); if (s != null && s.level() == p.level()) { here++; if (s.fleeing()) flee++; }
         }
         return new int[]{n, here, full == 0 ? 0 : (int) Math.round(health / full * 100), flee};
     }

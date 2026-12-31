@@ -3,15 +3,11 @@ package com.kuroneko87.bannerhost.host;
 
 import net.minecraft.world.phys.shapes.CollisionContext;
 import com.kuroneko87.bannerhost.Bannerhost;
-import com.kuroneko87.bannerhost.combat.Engagement;
-import com.kuroneko87.bannerhost.combat.WeaponProfiles;
 import com.kuroneko87.bannerhost.military.Formation;
-import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -32,10 +28,10 @@ final class Ranks {
     void tick(MinecraftServer server) {
         if (server.getTickCount() % EVERY != 0 || host.squads().isEmpty()) return;
         long now = server.getTickCount();
-        var members = new HashMap<Squad, List<Soldier>>();
-        for (var s : host.loaded()) {
+        var members = new HashMap<Squad, List<Member>>();
+        for (var s : host.members()) {
             var q = host.squadOf(s);
-            if (q == null || q.formation == Formation.NONE || !s.isAlive() || s.order.kind() == Order.Kind.FREE || !s.order.equals(q.order)) { s.leaveRanks(); continue; }
+            if (q == null || q.formation == Formation.NONE || !s.isAlive() || s.order().kind() == Order.Kind.FREE || !s.order().equals(q.order)) { s.leaveRanks(); continue; }
             members.computeIfAbsent(q, k -> new ArrayList<>()).add(s);
         }
         // Several squads behind one leader march one after the other.
@@ -46,7 +42,7 @@ final class Ranks {
             ServerLevel level; Vec3 base;
             if (q.order.kind() == Order.Kind.FOLLOW) {
                 var p = server.getPlayerList().getPlayer(q.order.leader());
-                if (p == null) { all.forEach(Soldier::leaveRanks); return; }
+                if (p == null) { all.forEach(Member::leaveRanks); return; }
                 level = p.serverLevel();
                 // The first squad is drawn by the leader, each further one by the last row of the squad before it.
                 var v = Vec3.directionFromRotation(0, p.getYRot());
@@ -72,20 +68,11 @@ final class Ranks {
         });
     }
 
-    /** Lower numbers stand further forward: shields, other close fighters, long weapons, archers, casters. */
-    private static int role(Soldier s) {
-        return switch (s.fightsAs()) {
-            case RANGED -> 3;
-            case MAGIC -> 4;
-            case MELEE -> s.healsOnly() ? 4 : WeaponProfiles.of(s.getMainHandItem(), s).range() >= Engagement.LONG ? 2 : s.getOffhandItem().getItem() instanceof ShieldItem ? 0 : 1;
-        };
-    }
-
-    private void place(Squad q, ServerLevel l, Vec3 base, List<Soldier> all, long now) {
+    private void place(Squad q, ServerLevel l, Vec3 base, List<Member> all, long now) {
         var form = now < q.narrowUntil ? Formation.COLUMN : q.formation;
-        var roles = new HashMap<Soldier, Integer>();
-        for (var s : all) roles.put(s, role(s));
-        all.sort(Comparator.<Soldier>comparingInt(roles::get).thenComparing(s -> s.soldierId));
+        var roles = new HashMap<Member, Integer>();
+        for (var s : all) roles.put(s, s.row());
+        all.sort(Comparator.<Member>comparingInt(roles::get).thenComparing(s -> s.memberId()));
         var signature = new StringBuilder(form.name());
         for (var s : all) signature.append(s.getId()).append(':').append(roles.get(s)).append(' ');
         boolean again = !signature.toString().equals(q.signature);
@@ -94,14 +81,14 @@ final class Ranks {
         q.placedAt = base; q.placedX = q.fx; q.placedZ = q.fz; q.placedTick = now;
         int without = 0;
         for (var s : all) {
-            var i = q.places.get(s.soldierId);
+            var i = q.places.get(s.memberId());
             var at = i == null ? null : ground(l, base, q.spots.get(i), q);
             if (at == null) { without++; s.leaveRanks(); } else s.takeRank(at, q.fx, q.fz, q.hold);
         }
         if (without * 3 > all.size() && form != Formation.COLUMN) { q.narrowUntil = now + NARROW; place(q, l, base, all, now); }
         else if (form != q.formation && without * 3 <= all.size() && q.narrowUntil - now <= EVERY && !fits(q, l, base, all.size() - shooters(all, roles), shooters(all, roles))) q.narrowUntil = now + NARROW;
     }
-    private static int shooters(List<Soldier> all, Map<Soldier, Integer> roles) { return (int) all.stream().filter(s -> roles.get(s) >= 3).count(); }
+    private static int shooters(List<Member> all, Map<Member, Integer> roles) { return (int) all.stream().filter(s -> roles.get(s) >= Member.ARCHERS).count(); }
 
     private static boolean fits(Squad q, ServerLevel l, Vec3 base, int fighters, int shooters) {
         var spots = q.formation.spots(fighters, shooters);
@@ -109,7 +96,7 @@ final class Ranks {
     }
 
     /** Everyone to a place in his row, left to left and right to right, so that nobody has to cross the others. */
-    private static void assign(Squad q, Formation form, List<Soldier> all, Map<Soldier, Integer> roles, Vec3 base) {
+    private static void assign(Squad q, Formation form, List<Member> all, Map<Member, Integer> roles, Vec3 base) {
         int back = shooters(all, roles);
         q.spots = form.spots(all.size() - back, back);
         q.places.clear();
@@ -121,7 +108,7 @@ final class Ranks {
             var where = new ArrayList<Integer>();
             for (int k = i; k < end; k++) where.add(k);
             where.sort(Comparator.comparingDouble(k -> q.spots.get(k).right()));
-            for (int k = 0; k < who.size(); k++) q.places.put(who.get(k).soldierId, where.get(k));
+            for (int k = 0; k < who.size(); k++) q.places.put(who.get(k).memberId(), where.get(k));
             i = end;
         }
     }
@@ -148,7 +135,7 @@ final class Ranks {
     void halt(UUID leader) {
         for (var q : host.squads()) {
             if (q.order.kind() != Order.Kind.FOLLOW || !leader.equals(q.order.leader())) continue;
-            var all = host.loaded().stream().filter(s -> host.squadOf(s) == q && s.order.equals(q.order)).toList();
+            var all = host.members().stream().filter(s -> host.squadOf(s) == q && s.order().equals(q.order)).toList();
             if (all.isEmpty()) continue;
             Command.guard(host, q, all, (float) Math.toDegrees(Math.atan2(-q.fx, q.fz)));
         }

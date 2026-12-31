@@ -25,7 +25,9 @@ final class AwStyleAdapter<T extends PathfinderMob> implements UnitAdapter<T>, P
         boolean soldier(Entity e); boolean attacks(Entity e); boolean shoots(Entity e);
         /** One seat for orders from outside. A new one replaces the one before, the baton empties it. */
         Answer give(Entity e, UUID order, @Nullable Vec3 post, @Nullable UUID follow, @Nullable UUID attack, boolean atOnce);
-        Answer ask(Entity e, UUID order); void place(Entity e, @Nullable Vec3 place, boolean stay); void clear(Entity e);
+        Answer ask(Entity e, UUID order); void place(Entity e, @Nullable Vec3 place, boolean stay); 
+        /** Does nothing if he has another order by now. */
+        void clear(Entity e, UUID order);
     }
     private final HiredPeople people; private final HiredOrders orders;
     private AwStyleAdapter(HiredPeople p, HiredOrders o) { people = p; orders = o; }
@@ -46,7 +48,7 @@ final class AwStyleAdapter<T extends PathfinderMob> implements UnitAdapter<T>, P
     @Override public Set<ResourceLocation> orders(T s) { return orders.attacks(s) ? Set.of(MilitaryOrder.FOLLOW, MilitaryOrder.GUARD, MilitaryOrder.ATTACK) : Set.of(MilitaryOrder.FOLLOW, MilitaryOrder.GUARD); }
     @Override public OrderStatus offer(T s, MilitaryOrder o) { return say(orders.give(s, o.id(), o.post() == null ? null : o.post().pos().getBottomCenter(), o.leader(), o.target(), o.urgency() == MilitaryOrder.Urgency.AT_ONCE)); }
     @Override public OrderStatus check(T s, MilitaryOrder o) { return say(orders.ask(s, o.id())); }
-    @Override public void release(T s, Release why) { orders.clear(s); }
+    @Override public void release(T s, MilitaryOrder o, Release why) { orders.clear(s, o.id()); }
 
     @Override public UUID personOf(T s) { return people.personOf(s).orElse(null); }
     @SuppressWarnings("unchecked") @Override public T bodyOf(MinecraftServer server, UUID person) { return (T) people.find(server, person).orElse(null); }

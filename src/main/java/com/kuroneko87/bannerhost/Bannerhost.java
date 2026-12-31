@@ -106,6 +106,8 @@ public final class Bannerhost {
         mod.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(SOLDIER.get(), Soldier.attributes().build()));
         bus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(CompatManager::load));
+        com.kuroneko87.bannerhost.api.BannerhostApi.Holder.install(new com.kuroneko87.bannerhost.foreign.ApiAccess());
+        bus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(com.kuroneko87.bannerhost.foreign.Adapters::collect));
         bus.addListener(Net::register);
     }
 

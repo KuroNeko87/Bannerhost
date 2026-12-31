@@ -4,12 +4,12 @@ Each ends with: the complete suite of Bannerhost still passing, the tests of the
 
 ## API-0 Audit and architecture
 
-State: second version of 2026-12-30 after the maintainer's direction, **waiting for approval**.
+State: **approved on 2026-12-30** in its second version.
 
 | Criterion | Shown by |
 |---|---|
 | Every use of `Soldier` is listed and classified | [DEPENDENCY_MATRIX.csv](DEPENDENCY_MATRIX.csv) |
-| Proposed contracts compile, and a consumer can be written with them alone | [contracts](contracts) |
+| Proposed contracts compile, and a consumer can be written with them alone | [src/api](../../src/api/java/com/kuroneko87/bannerhost/api) |
 | Baseline with 50, 100, 200 and 500 | [audits](audits) |
 | Life, ownership, identity and whose word counts are tried out | Prototype with an example mod |
 | Reviewed against the contract of Ancient Warfare 2 | [ANCIENT_WARFARE_INTEGRATION.md](ANCIENT_WARFARE_INTEGRATION.md) |
@@ -19,9 +19,11 @@ State: second version of 2026-12-30 after the maintainer's direction, **waiting 
 | Criterion | Shown by |
 |---|---|
 | Source set `api` that cannot see Bannerhost's inside, and the artifact for developers | Build |
-| `Soldier` is a `Member`, `Command`, `Ranks`, `Duties`, `Flanks`, `Battles` work with members | Complete suite, old worlds |
+| `Soldier` is a `Member`. `Command`, `Ranks`, `Duties`, `Flanks` work with members. `Battles` is about morale only and stays with soldiers until API-6 | Complete suite, old worlds |
 | Not slower than the baseline by more than 5%, measured one after the other | Benchmark |
 | Registration of adapters, two for one type, errors inside an adapter | Tests |
+| [Old messages, repetition, lost rights, errors in every method, threads](SAFETY.md), and quick changes between two mods' orders | Tests |
+| Rules for versions, promises and deprecation, and a check that notices changes | [VERSIONING.md](VERSIONING.md), `apiCheck` |
 | An example mod, compiled separately against the artifact, registers a guard | Build and test |
 
 ## API-2 Roster

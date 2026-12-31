@@ -6,17 +6,44 @@
 |---|---|
 | Source | A source set of its own, `src/api`, which cannot see the rest of Bannerhost. So nothing internal can slip into it |
 | In the game | The API is inside the normal Bannerhost jar. Nobody installs anything else, and no class exists twice |
-| For developers | `bannerhost-api` with classes, sources and Javadoc, to compile against only |
+| For developers | `bannerhost-api` with classes, sources and Javadoc, to compile against only. `gradlew apiJar apiSourcesJar apiJavadoc` |
 | Where | Proposed: a Maven repository as static files on GitHub Pages of the project. No account and no token needed, unlike GitHub Packages. JitPack would be the way with less work and less control |
 
 A mod with optional support keeps its adapter in one class that is loaded only when Bannerhost is there. `RegisterUnitsEvent` arrives on the mod's own event bus.
 
 ## Versions
 
-- The API counts for itself: `GENERATION` for changes that break consumers, `LEVEL` for additions. The file is called `bannerhost-api-1.21.1-<generation>.<level>`.
-- **Experimental** until a real mod uses it: may change with every version, with a note in the change log.
-- **Stable** afterwards: no method is removed or changed within a generation. What goes is marked for at least two Bannerhost versions first. New methods in interfaces that others implement always have a default.
-- Everything outside `com.kuroneko87.bannerhost.api` is internal and may change at any time.
+The API counts for itself: `BannerhostApi.GENERATION` and `LEVEL`. The file is called `bannerhost-api-1.21.1-<generation>.<level>`.
+
+| Change | Rises | Allowed when stable |
+|---|---|---|
+| Something new: a type, a method in what Bannerhost implements, a method with a default in what mods implement, an ability, an order kind | `LEVEL` | In every Bannerhost version |
+| Something is marked as deprecated | `LEVEL` | In every version |
+| Something is removed, renamed or gets other parameters. A record gets a component. A method without default in what mods implement. The meaning changes so that a correct consumer would go wrong | `GENERATION`, and `LEVEL` begins at 1 | Only after the time below, and not in a third number of Bannerhost's version |
+| A fault is corrected so that the documentation is right | Nothing | Always, with a note |
+
+### Promises
+
+- **Experimental**, marked `@ApiStatus.Experimental`: may change with every version, with a note in [API_CHANGELOG.md](API_CHANGELOG.md). Everything is experimental until a real mod uses it (API-7).
+- **Stable**, without that mark: an adapter compiled against generation *g* and level *n* runs with every Bannerhost of generation *g* and level *n* or above, for the same Minecraft version. Without compiling it again.
+- **Internal**, marked `@ApiStatus.Internal`, and everything outside `com.kuroneko87.bannerhost.api`: may change at any time.
+- A consumer has to bear what it does not know: an order kind it has not heard of is refused, a `Release` or `UnitState` it has not heard of is treated like `NO_ORDER` or `TEMPORARILY_UNAVAILABLE`. New values can appear with a new level, so a `switch` over them needs a `default`.
+- Another Minecraft version is another artifact. The same generation there means the same promises, not the same file.
+- Adapter ids and the entries in saved worlds are kept over generations. Whoever changes his id loses the entries.
+
+### Deprecation
+
+1. The old way is marked `@Deprecated(since = "<generation>.<level>", forRemoval = true)`, with the new way in its Javadoc and in the change log. It goes on working.
+2. It stays for **at least two minor versions of Bannerhost and at least three months**, whichever is longer.
+3. It goes with the next generation. The change log has a section on how to move over.
+
+A fault that endangers worlds or servers can force a faster way. Then the change log says so at the top.
+
+### How it is watched
+
+`src/api/signatures.txt` lists everything a consumer can see. `gradlew check` compares it with the code and fails if they differ. Whoever changes the API on purpose reads this page, raises the number and runs `gradlew apiDump`. The difference in the commit shows what has changed.
+
+A mod asks for what it needs in its `neoforge.mods.toml` by Bannerhost's version. [API_COMPATIBILITY_MATRIX.md](API_COMPATIBILITY_MATRIX.md) says which one has which level.
 
 ## License: a decision is needed
 

@@ -5,3 +5,4 @@ Nothing published yet.
 - 2026-12-30: first draft of the contracts, generation 1, level 1.
 - 2026-12-30: `UnitTicket`, `PersistentIdentity`, `Suspension`, `Refusal`, `suspend`, `examine`. `UnitAdapter.unitId` removed, states named anew.
 - 2026-12-30, second version: `PersonSource` with `personOf`, `bodyOf`, `whereabouts`. `REVOKED`. `UnitAbilities`. `orders` and `mayCommand` for each unit and player. Gone: `UnitTicket`, `PersistentIdentity`, `Suspension`, `Refusal`, `Fate`, `suspend`, `examine`, `lost`.
+- 2026-12-30, API-1, still generation 1, level 1, because nothing has been published: `CommandSeat`, `MilitaryOrder.again`, `BannerhostApi.dismiss`. `UnitAdapter.release` and the walker's `release` name the order. `RegisterUnitsEvent` in its final form, `allegiance` left out until API-4. Everything marked as experimental.

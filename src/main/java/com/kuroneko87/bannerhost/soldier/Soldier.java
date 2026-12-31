@@ -11,6 +11,7 @@ import com.kuroneko87.bannerhost.combat.*;
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.compat.CompatManager;
 import com.kuroneko87.bannerhost.host.HostStore;
+import com.kuroneko87.bannerhost.host.Member;
 import com.kuroneko87.bannerhost.host.Order;
 import com.kuroneko87.bannerhost.menu.SoldierMenu;
 import com.kuroneko87.bannerhost.military.ClassRegistry;
@@ -52,7 +53,7 @@ import java.util.*;
  * The only soldier entity type. Class, side, gear and history are data.
  * Deliberately not an OwnableEntity: other mods would then judge it as somebody's pet.
  */
-public class Soldier extends PathfinderMob {
+public class Soldier extends PathfinderMob implements Member {
     private static final ResourceLocation CLASS_BONUS = Bannerhost.id("class_bonus");
 
     public UUID soldierId = UUID.randomUUID();
@@ -367,13 +368,13 @@ public class Soldier extends PathfinderMob {
 
     /** He stays and shoots while his comrades fall back. */
     private long coverUntil;
-    private List<Soldier> comrades = List.of();
+    private List<? extends Member> comrades = List.of();
     private Vec3 refuge = Vec3.ZERO;
     private int shotsBefore;
     private int shots() { for (var a : controller.actions()) if (a instanceof BowAction b) return b.shots; return 0; }
     public boolean covering() { return coverUntil > 0; }
     /** Comes after the order that says where to. */
-    public void cover(List<Soldier> whom, Vec3 to) {
+    @Override public void cover(List<? extends Member> whom, Vec3 to) {
         if (morale.fleeing()) return;
         focus = null; coverUntil = level().getGameTime() + Config.COVER.get() * 20L; comrades = whom; refuge = to; shotsBefore = shots();
         getNavigation().stop();
@@ -385,7 +386,7 @@ public class Soldier extends PathfinderMob {
         // At least one arrow each.
         if (controller.current() != null || getTarget() != null && fightsAs() == Engagement.Kind.RANGED && shots() == shotsBefore) return false;
         double mine = Math.max(3, Math.sqrt(distanceToSqr(refuge)) - 6);
-        return comrades.stream().noneMatch(s -> s.isAlive() && s.breakingOff && s.level() == level() && Math.sqrt(s.distanceToSqr(refuge)) > mine);
+        return comrades.stream().noneMatch(s -> s.isAlive() && s.breakingOff() && s.level() == level() && Math.sqrt(s.distanceToSqr(refuge)) > mine);
     }
 
     /** On his way round an enemy, whom he attacks when his squad is in position. */
@@ -401,6 +402,23 @@ public class Soldier extends PathfinderMob {
             checkedAt = level().getGameTime(); checked = position();
         }
         round = by; roundFoe = foe;
+    }
+
+    // ---- one of an army ----
+
+    @Override public UUID memberId() { return soldierId; }
+    @Override public Standing standing() { return standing; }
+    @Override public Order order() { return order; }
+    @Override public boolean fleeing() { return morale.fleeing(); }
+    @Override public boolean afraid() { return morale.afraid(); }
+    @Override public void takeHeart() { morale.rally(); }
+    @Override public void feel(float by) { morale.change(by); }
+    @Override public int row() {
+        return switch (fightsAs()) {
+            case RANGED -> ARCHERS;
+            case MAGIC -> CASTERS;
+            case MELEE -> healsOnly() ? CASTERS : WeaponProfiles.of(getMainHandItem(), this).range() >= Engagement.LONG ? LONG : getOffhandItem().getItem() instanceof net.minecraft.world.item.ShieldItem ? SHIELDS : CLOSE;
+        };
     }
 
     public void attack(LivingEntity e) {

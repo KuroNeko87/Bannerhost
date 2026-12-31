@@ -3,13 +3,12 @@ package com.kuroneko87.bannerhost.item;
 
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.host.HostStore;
+import com.kuroneko87.bannerhost.host.Member;
 import com.kuroneko87.bannerhost.host.Order;
 import com.kuroneko87.bannerhost.host.Places;
-import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -34,10 +33,10 @@ public final class MusterBannerItem extends Item {
         var level = p.serverLevel(); var to = c.getClickedPos().relative(c.getClickedFace()); var d = level.dimension().location().toString();
         host.rally(p.getUUID(), Order.guard(d, to));
         double r = Config.RALLY_RANGE.get(); var center = Vec3.atCenterOf(to);
-        var called = host.loaded().stream().filter(s -> s.level() == level && s.isAlive() && s.distanceToSqr(center) <= r * r && p.getUUID().equals(s.standing.owner)).sorted(Comparator.comparingInt(Entity::getId)).toList();
+        var called = host.members().stream().filter(s -> s.level() == level && s.isAlive() && s.distanceToSqr(center) <= r * r && p.getUUID().equals(s.standing().owner)).sorted(Comparator.comparingInt(Member::getId)).toList();
         int i = 0;
-        for (Soldier s : called) s.morale.rally();
-        for (Soldier s : called) s.command(Order.guard(d, Places.around(level, to, i++)));
+        for (var s : called) s.takeHeart();
+        for (var s : called) s.command(Order.guard(d, Places.around(level, to, i++)));
         HornCall.RALLY.sound(p);
         p.displayClientMessage(Component.translatable("bannerhost.rally.set", called.size()), true);
         return InteractionResult.CONSUME;

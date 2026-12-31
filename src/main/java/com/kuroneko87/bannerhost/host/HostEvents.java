@@ -19,6 +19,9 @@ public final class HostEvents {
 
     @SubscribeEvent public static void open(ServerAboutToStartEvent e) { HostStore.open(e.getServer()); }
     @SubscribeEvent(priority = EventPriority.HIGHEST) public static void started(ServerStartedEvent e) { if (HostStore.get() != null) HostStore.get().recover(); }
+    @SubscribeEvent(priority = EventPriority.HIGHEST) public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e) { if (HostStore.get() != null) HostStore.get().foreign.stop(); }
+    @SubscribeEvent(priority = EventPriority.LOWEST) public static void joined(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) { if (!e.getLevel().isClientSide && HostStore.get() != null) HostStore.get().foreign.joined(e.getEntity()); }
+    @SubscribeEvent public static void gone(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) { if (!e.getLevel().isClientSide && HostStore.get() != null) HostStore.get().foreign.left(e.getEntity()); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent e) { HostStore.close(); }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e) { if (HostStore.get() != null) HostStore.get().tick(); }
     @SubscribeEvent public static void saved(LevelEvent.Save e) { if (e.getLevel() instanceof ServerLevel l && HostStore.get() != null) HostStore.get().worldSaved(l); }
