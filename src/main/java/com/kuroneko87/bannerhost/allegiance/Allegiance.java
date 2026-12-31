@@ -121,6 +121,12 @@ public final class Allegiance {
 
     public static boolean mayHelp(Entity from, Entity to) { return stance(from, to) == Stance.ALLY; }
 
+    /** The same for two who both serve somebody. */
+    public static boolean allied(Standing a, Standing b) {
+        var x = a.side() == null ? null : PLAYER_FACTION.getOrDefault(a.side(), a.side()); var y = b.side() == null ? null : PLAYER_FACTION.getOrDefault(b.side(), b.side());
+        return x != null && y != null && (x.equals(y) || DIPLOMACY.get(Set.of(x, y)) == Stance.ALLY);
+    }
+
     @Nullable public static String side(@Nullable Entity e) {
         String side = null;
         if (e instanceof Soldier s) side = s.standing.side();

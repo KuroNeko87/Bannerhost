@@ -19,6 +19,8 @@ Lets other mods put their own soldiers, guards and creatures under Bannerhost's 
 | [VERSIONING.md](VERSIONING.md) | How others get the API, versions, license |
 | [API_ROADMAP.md](API_ROADMAP.md) | Milestones and when each is finished |
 
+**Using it:** [guide for developers](guide/DEVELOPERS.md), [guide for modpacks](guide/PACKS.md)
+
 Records: [status](API_PROJECT_STATUS.md), [decisions](API_DECISION_LOG.md), [issues](API_ISSUE_REGISTER.md), [tests](API_TEST_MATRIX.md), [changes](API_CHANGELOG.md), [compatibility](API_COMPATIBILITY_MATRIX.md), [audits](audits).
 
-The guides for developers and modpack makers are written in the milestones that build what they describe.
+

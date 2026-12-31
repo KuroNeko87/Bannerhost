@@ -4,11 +4,13 @@ package com.kuroneko87.bannerhost.foreign;
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.api.order.MilitaryOrder;
+import com.kuroneko87.bannerhost.api.event.UnitEvent;
 import com.kuroneko87.bannerhost.api.order.OrderStatus;
 import com.kuroneko87.bannerhost.api.unit.*;
 import com.kuroneko87.bannerhost.foreign.Adapters.Adapter;
 import com.kuroneko87.bannerhost.host.HostStore;
 import com.kuroneko87.bannerhost.host.Squad;
+import com.kuroneko87.bannerhost.military.UnitProfile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -77,12 +79,12 @@ public final class ForeignUnits {
     public UnitView view(Unit u) {
         Adapter<LivingEntity> a = of(u.key.adapter()); var abilities = new LinkedHashSet<ResourceLocation>();
         if (a != null) { abilities.addAll(a.parts()); if (u.entity != null) abilities.addAll(orders(a, u.entity)); }
-        return new UnitView(u.key.person(), u.body, u.key.adapter(), Objects.requireNonNullElse(ResourceLocation.tryParse(u.type), Bannerhost.id("unknown")), u.owner, Component.literal(u.name), state(u), u.squad,
+        return new UnitView(u.key.person(), u.body, u.key.adapter(), Objects.requireNonNullElse(ResourceLocation.tryParse(u.type), Bannerhost.id("unknown")), u.owner, u.who(), state(u), u.squad,
                 u.place, u.health, u.maxHealth, u.held != null ? u.held : u.standing, u.held != null, u.reason, Set.copyOf(abilities));
     }
     private Set<ResourceLocation> orders(Adapter<LivingEntity> a, LivingEntity e) {
-        var all = a.ask(Set.<ResourceLocation>of(), now(), () -> a.unit.orders(e)); var no = Config.UNITS_NEVER.get(); if (no.isEmpty()) return all;
-        return all.stream().filter(o -> !no.contains(a.id + " " + o.getPath())).collect(java.util.stream.Collectors.toUnmodifiableSet());
+        var all = a.ask(Set.<ResourceLocation>of(), now(), () -> a.unit.orders(e)); var no = Config.UNITS_NEVER.get(); var packs = UnitProfile.of(a.id); if (no.isEmpty() && packs.isEmpty()) return all;
+        return all.stream().filter(o -> !no.contains(a.id + " " + o.getPath()) && packs.stream().allMatch(p -> p.orders().isEmpty() || p.orders().get().contains(o.getPath()))).collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     // ---- taken in and let go ----
@@ -109,7 +111,7 @@ public final class ForeignUnits {
     private Unit begin(Adapter<LivingEntity> a, Unit.Key k, LivingEntity e, UUID owner) {
         var before = units.remove(k); if (before != null) end(before, Release.DISCHARGED);
         var u = new Unit(k, owner); u.temporary = a.ask(Enlistment.BY_HAND, now(), a.unit::enlistment) == Enlistment.TEMPORARY;
-        units.put(k, u); embody(u, e); host.changed();
+        units.put(k, u); embody(u, e); host.changed(); tell(new UnitEvent.Joined(view(u)));
         return u;
     }
     private void embody(Unit u, LivingEntity e) { lose(u); u.entity = e; u.here = new Foreign(this, u, e); u.state = UnitState.ACTIVE; bodies.put(e, u); u.see(e); u.turn++; }
@@ -124,10 +126,10 @@ public final class ForeignUnits {
         // Whoever is taken in by himself must be remembered, or he would be back at once.
         if (a == null || way(a) != Enlistment.AUTOMATIC) units.remove(k, u);
         else { u.state = UnitState.DISMISSED; u.squad = 0; u.standing = null; u.revoked = false; u.reason = null; }
-        end(u, Release.DISCHARGED); host.changed();
+        tell(new UnitEvent.Left(view(u), Release.DISCHARGED)); end(u, Release.DISCHARGED); host.changed();
     }
     /** Somebody else owns him. Nothing of the old owner goes along. */
-    private void sold(Unit u) { units.remove(u.key, u); end(u, Release.NEW_OWNER); host.changed(); }
+    private void sold(Unit u) { tell(new UnitEvent.Left(view(u), Release.NEW_OWNER)); units.remove(u.key, u); end(u, Release.NEW_OWNER); host.changed(); }
 
     // ---- command on loan ----
 
@@ -141,7 +143,7 @@ public final class ForeignUnits {
     /** Command goes back to his mod. Once for each time it was given. */
     private void drop(Unit u, Release why) {
         var o = u.held; var e = u.entity; u.held = null; u.turn++;
-        if (o != null && e != null) release(u, e, o, why);
+        if (o != null && e != null) { release(u, e, o, why); if (u.held == null && units.get(u.key) == u) changedOrder(u, o); }
     }
 
     /** The body no longer stands for him, and only then his mod hears of it. So nothing it does now can give him another order. */
@@ -161,7 +163,7 @@ public final class ForeignUnits {
         }
         if (u.turn != turn || units.get(u.key) != u) { if (taken) release(u, e, o, Release.NO_ORDER); return null; }
         u.reason = s.reason();
-        if (taken) { u.held = o; u.revoked = false; u.paused = s.state() == OrderStatus.State.SUSPENDED; u.since = now(); u.alone = 0; if (lasting) u.standing = o; if (u.here != null) u.here.ordered(); host.changed(); }
+        if (taken) { var before = u.held; u.held = o; u.revoked = false; u.paused = s.state() == OrderStatus.State.SUSPENDED; u.since = now(); u.alone = 0; if (lasting) u.standing = o; if (u.here != null) u.here.ordered(); host.changed(); changedOrder(u, before); }
         return s;
     }
 
@@ -253,7 +255,21 @@ public final class ForeignUnits {
     /** Those of this player who count towards his limit. */
     public long owned(UUID p) { return Config.UNITS_COUNT.get() ? units.values().stream().filter(u -> u.serves() && p.equals(u.owner)).count() : 0; }
     private boolean full(UUID p) { return Config.UNITS_COUNT.get() && host.owned(p) >= Config.MAX_SOLDIERS.get(); }
-    private Enlistment way(Adapter<LivingEntity> a) { var w = a.ask(Enlistment.BY_HAND, now(), a.unit::enlistment); return w == Enlistment.AUTOMATIC && Config.UNITS_BY_HAND.get().contains(a.id.toString()) ? Enlistment.BY_HAND : w; }
+    private Enlistment way(Adapter<LivingEntity> a) { var w = a.ask(Enlistment.BY_HAND, now(), a.unit::enlistment); return w == Enlistment.AUTOMATIC && (Config.UNITS_BY_HAND.get().contains(a.id.toString()) || UnitProfile.of(a.id).stream().anyMatch(UnitProfile::onlyByHand)) ? Enlistment.BY_HAND : w; }
+
+    boolean fleeing(Unit u) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; return a != null && a.morale != null && a.ask(false, now(), () -> a.morale.fleeing(e)); }
+    void feel(Unit u, MoraleMember.Occasion what, float by) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; if (a != null && a.morale != null && by != 0) a.ask(null, now(), () -> { a.morale.occasion(e, what, by); return null; }); }
+    /** Somebody else's soldier who stands with this army and does not run. */
+    public static boolean comrade(net.minecraft.world.entity.Entity e) { var h = HostStore.get(); if (h == null || h.foreign.none() || !(e instanceof LivingEntity l)) return false; var u = h.foreign.unit(l); return u != null && !h.foreign.fleeing(u); }
+    com.kuroneko87.bannerhost.api.formation.FormationMember.Role role(Unit u, com.kuroneko87.bannerhost.api.formation.FormationMember.Role own) { for (var p : UnitProfile.of(u.key.adapter())) if (p.role().isPresent()) return p.role().get(); return own; }
+    double room(Unit u) { double r = 0; for (var p : UnitProfile.of(u.key.adapter())) r = Math.max(r, p.room().orElse(0.0)); return r; }
+
+    // ---- told afterwards ----
+
+    private final List<UnitEvent> news = new ArrayList<>();
+    private void tell(UnitEvent e) { news.add(e); }
+    private void changedOrder(Unit u, @Nullable MilitaryOrder before) { if (!same(before, u.held)) tell(new UnitEvent.OrderChanged(view(u), before)); }
+    private static boolean same(@Nullable MilitaryOrder a, @Nullable MilitaryOrder b) { return a == b || a != null && b != null && a.kind().equals(b.kind()) && Objects.equals(a.leader(), b.leader()) && Objects.equals(a.post(), b.post()) && Objects.equals(a.target(), b.target()); }
 
     public boolean none() { return bodies.isEmpty(); }
     public Collection<Foreign> here() { var out = new ArrayList<Foreign>(bodies.size()); for (var u : units.values()) if (u.here != null) out.add(u.here); return out; }
@@ -275,7 +291,7 @@ public final class ForeignUnits {
         if (why == null || why.shouldSave() || why == Entity.RemovalReason.CHANGED_DIMENSION) u.state = UnitState.UNLOADED;
         else if (a == null) u.state = UnitState.TEMPORARILY_UNAVAILABLE;
         else if (a.person != null) where(u, a);
-        else if (why == Entity.RemovalReason.KILLED) dead(u); else units.remove(u.key, u);
+        else if (why == Entity.RemovalReason.KILLED) dead(u); else { tell(new UnitEvent.Left(view(u), Release.DISCHARGED)); units.remove(u.key, u); }
         if (u.temporary && why != Entity.RemovalReason.CHANGED_DIMENSION) units.remove(u.key, u);
     }
     /** His mod knows. If it does not say, nothing is lost. */
@@ -286,7 +302,7 @@ public final class ForeignUnits {
         else { u.state = s == UnitState.ACTIVE || s == UnitState.DISMISSED ? UnitState.TEMPORARILY_UNAVAILABLE : s; if (u.state != UnitState.UNLOADED) u.standing = null; }
         if (before != u.state) host.changed();
     }
-    private void dead(Unit u) { u.state = UnitState.PERMANENTLY_DEAD; u.squad = 0; u.standing = null; u.reason = null; }
+    private void dead(Unit u) { if (u.serves()) tell(new UnitEvent.Left(view(u), Release.DISCHARGED)); u.state = UnitState.PERMANENTLY_DEAD; u.squad = 0; u.standing = null; u.reason = null; }
 
     /** Somebody is here who may be on the roster. His mod says whether he is, and whose. */
     private void meet(LivingEntity e) {
@@ -319,6 +335,7 @@ public final class ForeignUnits {
     public void tick() {
         if (stopped) return;
         if (!arriving.isEmpty()) { var all = List.copyOf(arriving); arriving.clear(); all.forEach(this::meet); }
+        if (!news.isEmpty()) { var all = List.copyOf(news); news.clear(); for (var x : all) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(x); }
         if (!hints.isEmpty()) { var all = List.copyOf(hints); hints.clear(); all.forEach(this::changed); }
         long t = server.getTickCount();
         if (t % 100 == 0) settings();
@@ -364,7 +381,7 @@ public final class ForeignUnits {
                     else if (++u.alone >= 3) offer(u, new MilitaryOrder(o.id(), MilitaryOrder.GUARD, MilitaryOrder.Urgency.ROUTINE, null, null, net.minecraft.core.GlobalPos.of(e.level().dimension(), e.blockPosition()), null), true);
                 }
             }
-            case REVOKED -> { u.held = null; u.turn++; u.revoked = true; u.standing = null; host.changed(); }
+            case REVOKED -> { u.held = null; u.turn++; u.revoked = true; u.standing = null; host.changed(); changedOrder(u, o); }
             default -> { // over: the order before it, or his own life
                 if (u.standing == o) { u.standing = null; host.changed(); }
                 if (u.standing != null) { u.held = null; var next = u.standing; if (!stands(u, a, e, next) || !accepted(offer(u, calmly(next), true))) { release(u, e, o, Release.NO_ORDER); } }
@@ -414,7 +431,7 @@ public final class ForeignUnits {
     }
     public void load(ListTag l) {
         answers.clear();
-        units.clear(); unread.clear(); bodies.clear(); arriving.clear(); hints.clear(); stopped = false;
+        units.clear(); unread.clear(); bodies.clear(); arriving.clear(); hints.clear(); news.clear(); stopped = false;
         for (var x : l) { var t = (CompoundTag) x; var u = Unit.load(t); if (u == null || units.putIfAbsent(u.key, u) != null) unread.add(t.copy()); }
         if (!unread.isEmpty()) Bannerhost.LOG.warn("{} units of other mods could not be read and are kept as they are", unread.size());
     }

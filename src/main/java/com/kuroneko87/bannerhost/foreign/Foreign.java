@@ -109,16 +109,16 @@ public final class Foreign implements Member {
     @Override @Nullable public LivingEntity focus() { var o = unit.held; return here() && o != null && o.target() != null && ((net.minecraft.server.level.ServerLevel) e.level()).getEntity(o.target()) instanceof LivingEntity x ? x : null; }
     @Override @Nullable public LivingEntity waitingFor() { return null; }
     @Override public boolean listens() { return here() && !unit.revoked; }
-    @Override public boolean marches() { return here() && unit.held != null && unit.held == unit.standing && !unit.paused; }
+    @Override public boolean marches() { return here() && unit.held != null && unit.held == unit.standing && !unit.paused && !fleeing(); }
 
     // ---- ranks ----
 
     @Nullable private FormationMember.Shape shape() { return here() ? all.shape(unit) : null; }
     @Override public boolean formed() { return shape() != null; }
     @Override public Engagement.Kind fightsAs() { return switch (row()) { case ARCHERS -> Engagement.Kind.RANGED; case CASTERS -> Engagement.Kind.MAGIC; default -> Engagement.Kind.MELEE; }; }
-    @Override public int row() { var s = shape(); return s == null ? CLOSE : switch (s.role()) { case SHIELD -> SHIELDS; case MELEE -> CLOSE; case LONG_WEAPON -> LONG; case RANGED -> ARCHERS; case CASTER -> CASTERS; }; }
+    @Override public int row() { var s = shape(); return s == null ? CLOSE : switch (all.role(unit, s.role())) { case SHIELD -> SHIELDS; case MELEE -> CLOSE; case LONG_WEAPON -> LONG; case RANGED -> ARCHERS; case CASTER -> CASTERS; }; }
     /** The mod says how much room he needs, but nobody gets less than his own width. */
-    @Override public double room() { var s = shape(); double own = e.getBbWidth() + 0.5; return s == null || !(s.room() < 16) ? Math.max(1.5, own) : Math.max(Math.max(1.5, own), s.room()); }
+    @Override public double room() { var s = shape(); double own = Math.max(e.getBbWidth() + 0.5, all.room(unit)); return s == null || !(s.room() < 16) ? Math.max(1.5, own) : Math.max(Math.max(1.5, own), s.room()); }
     @Override public AABB box(Vec3 at) { return e.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(at); }
     @Override @Nullable public Vec3 slot() { return slot; }
     @Override public void takeRank(Vec3 at, double x, double z, boolean hold) {
@@ -132,10 +132,10 @@ public final class Foreign implements Member {
     /** His mod has a new order for him and has forgotten his place with the one before. */
     void ordered() { told = null; }
 
-    // ---- his courage is his mod's affair ----
+    // ---- his courage is his mod's affair, which hears what happens ----
 
-    @Override public boolean fleeing() { return false; }
-    @Override public boolean afraid() { return false; }
-    @Override public void takeHeart() {}
-    @Override public void feel(float by) {}
+    @Override public boolean fleeing() { return here() && all.fleeing(unit); }
+    @Override public boolean afraid() { return fleeing(); }
+    @Override public void takeHeart() { feel(com.kuroneko87.bannerhost.api.unit.MoraleMember.Occasion.RALLIED, com.kuroneko87.bannerhost.military.MoraleRules.get().events().rally()); }
+    @Override public void feel(com.kuroneko87.bannerhost.api.unit.MoraleMember.Occasion what, float by) { if (here()) all.feel(unit, what, by); }
 }

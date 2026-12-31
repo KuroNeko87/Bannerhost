@@ -33,7 +33,7 @@ public final class Mercenary extends PathfinderMob {
 
     // ---- the person ----
 
-    @Nullable public UUID owner, person; public int level = 1; public boolean hungry, medic, civilian, archer;
+    @Nullable public UUID owner, person; public int level = 1; public float courage = 50; public boolean hungry, medic, civilian, archer;
     /** What an own command item of the mod said last. */
     @Nullable public BlockPos baton;
     @Nullable public static List<CompoundTag> townHall;

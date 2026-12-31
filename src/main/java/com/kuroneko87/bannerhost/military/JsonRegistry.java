@@ -22,6 +22,8 @@ public final class JsonRegistry<T> {
     public static final JsonRegistry<Rank> RANKS = new JsonRegistry<>("military_rank", Rank.CODEC);
     public static final JsonRegistry<MoraleRules> MORALE = new JsonRegistry<>("morale", MoraleRules.CODEC);
 
+    public static final JsonRegistry<UnitProfile> UNIT_PROFILES = new JsonRegistry<>("unit_profile", UnitProfile.CODEC);
+
     private final String folder;
     private final Codec<T> codec;
     private volatile Map<ResourceLocation, T> values = Map.of();

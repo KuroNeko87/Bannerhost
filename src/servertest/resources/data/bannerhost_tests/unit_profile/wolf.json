@@ -1,0 +1,1 @@
+{ "schema": 1, "adapter": "bannerhost_example:wolf", "orders": ["guard"], "role": "shield", "room": 2 }

@@ -390,7 +390,7 @@ public final class Command {
             var s = host.member(e.id); if (s != null && s.level() == p.level()) { here++; if (s.fleeing()) flee++; }
         }
         if (host != null && commands(p, host.squad(army(p), number))) for (var u : host.foreign.units()) if (u.serves() && u.squad == number && army(p).equals(u.owner)) {
-            n++; health += u.health(); full += u.maxHealth(); if (u.here() != null && u.here().level() == p.level()) here++;
+            n++; health += u.health(); full += u.maxHealth(); if (u.here() != null && u.here().level() == p.level()) { here++; if (u.here().fleeing()) flee++; }
         }
         return new int[]{n, here, full == 0 ? 0 : (int) Math.round(health / full * 100), flee};
     }

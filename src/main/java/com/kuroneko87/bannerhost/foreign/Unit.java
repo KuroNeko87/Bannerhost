@@ -63,7 +63,9 @@ public final class Unit {
     @Nullable public LivingEntity entity() { return entity; }
     @Nullable public Foreign here() { return here; }
     public com.kuroneko87.bannerhost.host.Order order() { return Foreign.plain(standing); }
+    /** Empty if he has none of his own. */
     public String name() { return name; }
+    public Component who() { return name.isEmpty() ? title() : Component.literal(name); }
     /** His kind, as the game names it, and the mod he belongs to. */
     public Component title() { var t = ResourceLocation.tryParse(type); var e = t == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(t).orElse(null); return e == null ? Component.literal(type) : e.getDescription(); }
     public String mod() { return net.neoforged.fml.ModList.get().getModContainerById(key.adapter.getNamespace()).map(m -> m.getModInfo().getDisplayName()).orElse(key.adapter.getNamespace()); }
@@ -76,7 +78,7 @@ public final class Unit {
     @Nullable public Component reason() { return reason; }
 
     void see(LivingEntity e) {
-        body = e.getUUID(); place = GlobalPos.of(e.level().dimension(), e.blockPosition()); name = e.getName().getString();
+        body = e.getUUID(); place = GlobalPos.of(e.level().dimension(), e.blockPosition()); name = e.hasCustomName() || !e.getName().getString().equals(e.getType().getDescription().getString()) ? e.getName().getString() : "";
         type = net.minecraft.world.entity.EntityType.getKey(e.getType()).toString(); health = e.getHealth(); maxHealth = e.getMaxHealth();
     }
 

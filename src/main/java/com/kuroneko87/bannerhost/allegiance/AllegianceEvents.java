@@ -73,7 +73,7 @@ public final class AllegianceEvents {
 
     /** Totems and other last rescues come first. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onFallen(LivingDeathEvent e) { com.kuroneko87.bannerhost.host.Battles.died(e.getEntity(), Allegiance.principal(e.getSource().getEntity()) instanceof Soldier s ? s : null); }
+    public static void onFallen(LivingDeathEvent e) { com.kuroneko87.bannerhost.host.Battles.died(e.getEntity(), Allegiance.principal(e.getSource().getEntity())); }
 
     /** By default the owner gets nothing from a soldier's kill, and only ordinary loot drops. */
     @SubscribeEvent(priority = EventPriority.LOW)

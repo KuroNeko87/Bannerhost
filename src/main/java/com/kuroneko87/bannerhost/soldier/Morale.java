@@ -75,6 +75,7 @@ public final class Morale {
             var stance = Allegiance.stance(s, e);
             if (stance == Stance.ENEMY) { enemies++; enemy += a.enemy() * weight(e); x += e.getX(); z += e.getZ(); }
             else if (stance == Stance.ALLY && e instanceof Soldier o) { if (!o.morale.fleeing) ally += a.ally(); }
+            else if (stance == Stance.ALLY && com.kuroneko87.bannerhost.foreign.ForeignUnits.comrade(e)) ally += a.ally();
             else if (e instanceof net.minecraft.world.entity.player.Player p && !p.isSpectator() && s.mayOrder(p.getUUID())) leader = true;
         }
         float bad = most(enemy, a.enemyMost()), share = s.getHealth() / s.getMaxHealth();

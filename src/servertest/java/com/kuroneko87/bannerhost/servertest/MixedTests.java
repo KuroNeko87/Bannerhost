@@ -5,7 +5,7 @@ import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.allegiance.*;
 import com.kuroneko87.bannerhost.api.BannerhostApi;
 import com.kuroneko87.bannerhost.api.order.MilitaryOrder;
-import com.kuroneko87.bannerhost.api.unit.UnitState;
+import com.kuroneko87.bannerhost.api.unit.*;
 import com.kuroneko87.bannerhost.foreign.Foreign;
 import com.kuroneko87.bannerhost.host.*;
 import com.kuroneko87.bannerhost.menu.ArmyMenu;
@@ -40,6 +40,9 @@ final class MixedTests {
     static ArmyMenu menu() { return (ArmyMenu) ann.containerMenu; }
     static UUID id(Mercenary m) { return as(m) == null ? new UUID(0, 0) : as(m).memberId(); }
     static ArmyMenu.Row row(Mercenary m) { return ArmyMenu.collect(ann).rows().stream().filter(x -> x.id().equals(id(m))).findFirst().orElse(null); }
+    static float mood; static net.minecraft.world.entity.animal.SnowGolem snow; static net.minecraft.world.entity.animal.Wolf dog; static final List<String> NEWS = new ArrayList<>();
+    static void listen() { net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((com.kuroneko87.bannerhost.api.event.UnitEvent.Joined e) -> NEWS.add("Joined")); net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((com.kuroneko87.bannerhost.api.event.UnitEvent.Left e) -> NEWS.add("Left " + e.why())); net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((com.kuroneko87.bannerhost.api.event.UnitEvent.OrderChanged e) -> NEWS.add("OrderChanged " + (e.now() == null ? "none" : e.now().kind().getPath()))); }
+    static void tell2(MilitaryOrder o) { roster.order(ann, as(a).unit().key, o); }
     static HostStore host() { return HostStore.get(); }
     static Foreign as(LivingEntity e) { var u = roster.unit(e); return u == null ? null : u.here(); }
     static Squad q() { return host().squad(ann.getUUID(), 1); }
@@ -72,11 +75,11 @@ final class MixedTests {
     static String say() { var s = new StringBuilder(n + "; " + q().order.kind() + "; "); for (var m : men()) s.append(m instanceof Foreign f ? "F" : "S").append(m.order().kind().name().charAt(0)).append(m.slot() == null ? " no slot" : String.format(" %.1f", off(m))).append(m instanceof Foreign f && f.unit().held() == null ? " free" : "").append(", "); return s.toString(); }
 
     static void add(Script t) {
-        t.section("mixed").run(() -> { at = nextSite(); ann = HostTests.enter("MixAnn", 0); ben = HostTests.enter("MixBen", 30); cal = HostTests.enter("MixCal", 31); }).run(MixedTests::squad).pause(3).run(MixedTests::join)
+        t.section("mixed").run(MixedTests::listen).run(() -> { at = nextSite(); ann = HostTests.enter("MixAnn", 0); ben = HostTests.enter("MixBen", 30); cal = HostTests.enter("MixCal", 31); }).run(MixedTests::squad).pause(3).run(MixedTests::join)
          .check("soldiers of both kinds join one squad", () -> n == 6 && men().size() == 6 && Command.strength(ann, 1)[0] == 6 && Command.strength(ann, 1)[1] == 6, MixedTests::say)
          .check("they are on one side", () -> Allegiance.stance(own.get(0), a) == Stance.ALLY && Allegiance.stance(a, own.get(0)) == Stance.ALLY && Allegiance.stance(ann, a) == Stance.ALLY, () -> Allegiance.stance(own.get(0), a))
          .check("follow", () -> (n = Command.follow(ann)) == 6 && all(m -> has(m).kind().equals(MilitaryOrder.FOLLOW)), MixedTests::say);
-        for (var f : new Formation[]{Formation.LINE, Formation.COLUMN, Formation.WEDGE, Formation.SQUARE, Formation.LOOSE}) t.run(() -> { Command.formation(ann, f); n = Command.go(ann, at.offset(4, 0, 10)); }).pause(140)
+        for (var f : new Formation[]{Formation.LINE, Formation.COLUMN, Formation.WEDGE, Formation.SQUARE, Formation.LOOSE}) t.run(() -> { Command.formation(ann, f); n = Command.go(ann, at.offset(4, 0, 10)); }).pause(40).until(300, () -> men().stream().allMatch(m -> off(m) < 1.6))
          .check("in place: " + f, () -> n == 6 && men().stream().allMatch(m -> off(m) < 1.6) && apart() > 1.2, () -> say() + " " + apart());
         t.run(() -> { Command.formation(ann, Formation.LINE); }).pause(10).check("the archer stands behind", () -> { var v = Vec3.directionFromRotation(0, q().facing); return men().stream().filter(m -> m != as(c)).allMatch(m -> m.slot().subtract(as(c).slot()).dot(v) > 1); }, MixedTests::say)
          .run(() -> { Command.formation(ann, Formation.NONE); n = Command.go(ann, at.offset(4, 0, 4)); }).pause(5).check("without a formation nobody keeps a place", () -> all(m -> ForBannerhost.slot(m) == null) && all(m -> has(m).post() != null), MixedTests::say)
@@ -105,7 +108,7 @@ final class MixedTests {
          .run(() -> { com.kuroneko87.bannerhost.Config.PATROL_REST.set(5); n = Command.garrison(ann, at.offset(4, 0, 8)); }).pause(150).check("garrison: everybody has a post of his own", () -> n == 6 && q().duty == Squad.Duty.GARRISON && men().stream().map(m -> m.order().pos()).distinct().count() == 6 && all(m -> m.distanceToSqr(Vec3.atBottomCenterOf(has(m).post().pos())) < 6), MixedTests::say);
 
         t.section("mixed: big ones").run(() -> { clear(); for (int i = 0; i < 2; i++) { var g = EntityType.IRON_GOLEM.create(level); g.setPlayerCreated(true); g.moveTo(spot(i * 3, 0)); level.addFreshEntity(g); giants.add(g); } for (int i = 0; i < 2; i++) own.add(PhaseOneTests.mine(i * 2, 3, Order.FREE)); }).pause(3).run(MixedTests::join);
-        for (var f : new Formation[]{Formation.LINE, Formation.COLUMN, Formation.WEDGE, Formation.SQUARE, Formation.LOOSE}) t.run(() -> { Command.formation(ann, f); n = Command.go(ann, at.offset(4, 0, 10)); }).pause(150)
+        for (var f : new Formation[]{Formation.LINE, Formation.COLUMN, Formation.WEDGE, Formation.SQUARE, Formation.LOOSE}) t.run(() -> { Command.formation(ann, f); n = Command.go(ann, at.offset(4, 0, 10)); }).pause(60).until(400, () -> men().stream().allMatch(m -> off(m) < 1.8))
          .check("room for them: " + f, () -> n == 4 && apart() > 2.6 && men().stream().allMatch(m -> off(m) < 1.8), () -> say() + " " + apart());
         t.run(() -> { stood = giants.get(0).position(); for (var g : giants) BannerhostApi.get().dismiss(Giant.ID, g.getUUID()); n = Command.follow(ann); }).check("let go they no longer count", () -> n == 2 && giants.get(0).goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal().getClass().getName().contains("foreign")), MixedTests::say);
 
@@ -135,6 +138,19 @@ final class MixedTests {
         t.section("mixed: settings").run(MixedTests::squad).pause(3).run(() -> { com.kuroneko87.bannerhost.Config.UNITS_NEVER.set(List.of(ForBannerhost.MERCENARY + " attack")); join(); enemy(0, 12); n = Command.attack(ann, foe); }).check("an order that the pack forbids is not offered", () -> n == 3 && all(m -> m.getTarget() == null), MixedTests::say)
          .run(() -> { com.kuroneko87.bannerhost.Config.UNITS_NEVER.set(List.of()); com.kuroneko87.bannerhost.Config.UNITS_COUNT.set(true); com.kuroneko87.bannerhost.Config.MAX_SOLDIERS.set((int) host().owned(ann.getUUID())); a = hire(0, -8, ann); theirs.add(a); }).check("the limit counts everybody if it shall", () -> BannerhostApi.get().enlist(ann, a) != null && host().owned(ann.getUUID()) >= 6, () -> host().owned(ann.getUUID()))
          .run(() -> { com.kuroneko87.bannerhost.Config.UNITS_COUNT.set(false); com.kuroneko87.bannerhost.Config.MAX_SOLDIERS.set(100); }).check("and otherwise only soldiers", () -> BannerhostApi.get().enlist(ann, a) == null, () -> "");
+        t.section("mixed: courage").run(MixedTests::squad).pause(3).run(() -> { join(); Command.go(ann, at.offset(0, 0, 4)); ForBannerhost.heard.clear(); }).pause(80).run(() -> { mood = own.get(0).morale.value(); a.hurt(level.damageSources().genericKill(), 10000); })
+         .check("a mercenary's death is felt by all", () -> ForBannerhost.heard.contains(MoraleMember.Occasion.COMRADE_FELL) && own.get(0).morale.value() < mood && b.courage < 50, () -> ForBannerhost.heard + " " + mood + " " + own.get(0).morale.value())
+         .run(() -> own.get(1).hurt(level.damageSources().genericKill(), 10000)).check("and so is a soldier's", () -> ForBannerhost.heard.stream().filter(x -> x == MoraleMember.Occasion.COMRADE_FELL).count() == 4, () -> ForBannerhost.heard)
+         .run(() -> { enemy(0, 14); foe.setHealth(1); foe.hurt(level.damageSources().mobAttack(b), 5); }).check("his kill cheers the others", () -> ForBannerhost.heard.contains(MoraleMember.Occasion.KILL) && ForBannerhost.heard.contains(MoraleMember.Occasion.KILL_NEARBY), () -> ForBannerhost.heard)
+         .run(() -> b.courage = -10).check("who runs is counted as fleeing", () -> as(b).fleeing() && !as(b).marches() && Command.strength(ann, 1)[3] == 1, () -> Command.strength(ann, 1)[3]).run(() -> Command.regroup(ann)).check("and called back", () -> !as(b).fleeing() && ForBannerhost.heard.contains(MoraleMember.Occasion.RALLIED), () -> b.courage);
+        t.section("mixed: events").run(() -> { clear(); NEWS.clear(); a = hire(0, 0, ann); theirs.add(a); take(ann, a, 1); n = NEWS.size(); }).check("nothing in the middle of it", () -> n == 0, () -> NEWS).pause(2).run(() -> tell2(guard(3, 0))).pause(2).run(() -> tell2(guard(3, 0))).pause(45).run(() -> tell2(guard(4, 0))).pause(2).run(() -> a.baton(at)).pause(25).run(() -> BannerhostApi.get().dismiss(ForBannerhost.MERCENARY, a.person)).pause(2)
+         .check("each change once, afterwards, and nothing in between", () -> NEWS.equals(List.of("Joined", "OrderChanged guard", "OrderChanged guard", "OrderChanged none", "Left DISCHARGED")), () -> NEWS)
+         .run(() -> { NEWS.clear(); b = hire(2, 0, ann); theirs.add(b); take(ann, b, 1); b.owner = ben.getUUID(); BannerhostApi.get().changed(ForBannerhost.MERCENARY, b.person); }).pause(2).check("sold", () -> NEWS.equals(List.of("Joined", "Left NEW_OWNER")), () -> NEWS);
+        t.section("mixed: profiles from packs").run(() -> { clear(); dog = EntityType.WOLF.create(level); dog.tame(ann); dog.moveTo(spot(0, 0)); level.addFreshEntity(dog); BannerhostApi.get().enlist(ann, dog); Command.pick(ann, as(dog)); })
+         .check("a pack can take an order away and choose place and room", () -> { n = Command.follow(ann); boolean no = n == 0; n = Command.guard(ann); return no && n == 1 && as(dog).row() == Member.SHIELDS && as(dog).room() == 2; }, () -> n + " " + as(dog).row() + " " + as(dog).room())
+         .check("a wrong file is named and harms nobody", () -> { var e = com.kuroneko87.bannerhost.military.JsonRegistry.UNIT_PROFILES.lastErrors; return e.size() == 1 && e.get(0).contains("broken") && e.get(0).contains("general"); }, () -> com.kuroneko87.bannerhost.military.JsonRegistry.UNIT_PROFILES.lastErrors).run(() -> dog.discard());
+        t.section("mixed: summoned").run(MixedTests::clear).run(() -> snow = Summons.summon(ann)).check("in the army at once, but not in the saved one", () -> as(snow) != null && Command.guard(ann) == 1 && roster.save().isEmpty(), () -> as(snow)).run(() -> snow.discard()).pause(2).check("gone is gone", () -> roster.units().isEmpty(), () -> roster.units().size());
+        t.section("mixed: a treaty of their own").run(() -> { clear(); a = hire(0, 0, ann); b = hire(2, 0, ben); theirs.addAll(List.of(a, b)); BannerhostApi.get().enlist(ann, a); BannerhostApi.get().enlist(ben, b); Allegiance.setDiplomacy(Allegiance.side(ann), Allegiance.side(ben), Stance.ENEMY); }).check("holds between them alone", () -> { boolean war = Allegiance.stance(a, b) == Stance.ENEMY; Treaties.SIGNED.add(Set.of(ann.getUUID(), ben.getUUID())); boolean peace = Allegiance.stance(a, b) == Stance.NEUTRAL && Allegiance.stance(ann, ben) == Stance.ENEMY; Treaties.SIGNED.clear(); Allegiance.setDiplomacy(Allegiance.side(ann), Allegiance.side(ben), Stance.NEUTRAL); return war && peace; }, () -> "");
         t.section("mixed: every way of letting go").run(MixedTests::squad).pause(3).run(() -> { join(); Command.go(ann, at.offset(2, 0, 6)); }).pause(40).run(() -> { BannerhostApi.get().dismiss(ForBannerhost.MERCENARY, a.person); b.owner = ben.getUUID(); c.civilian = true; }).pause(30)
          .check("each lives his own life again", () -> all(m -> has(m) == null && ForBannerhost.slot(m) == null && m.getNavigation().isDone()) && as(a) == null && as(b) == null && as(c) != null && q().number == as(c).unit().squad, MixedTests::say)
          .run(() -> { clear(); for (var p : List.of(ann, ben, cal)) HostTests.leave(p); });

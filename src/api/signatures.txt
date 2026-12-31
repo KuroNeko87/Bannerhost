@@ -36,6 +36,7 @@ public interface com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T
   public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> formation(com.kuroneko87.bannerhost.api.formation.FormationMember<T>);
   public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> combat(com.kuroneko87.bannerhost.api.unit.Combatant<T>);
   public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> screen(com.kuroneko87.bannerhost.api.unit.UnitScreen<T>);
+  public abstract com.kuroneko87.bannerhost.api.RegisterUnitsEvent$Registration<T> morale(com.kuroneko87.bannerhost.api.unit.MoraleMember<T>);
 }
 public interface com.kuroneko87.bannerhost.api.diplomacy.AllegianceProvider {
   public abstract boolean speaksFor(net.minecraft.world.entity.EntityType<?>);
@@ -48,6 +49,22 @@ public final class com.kuroneko87.bannerhost.api.diplomacy.Relationship extends 
   public static final com.kuroneko87.bannerhost.api.diplomacy.Relationship ENEMY;
   public static com.kuroneko87.bannerhost.api.diplomacy.Relationship[] values();
   public static com.kuroneko87.bannerhost.api.diplomacy.Relationship valueOf(java.lang.String);
+}
+public abstract class com.kuroneko87.bannerhost.api.event.UnitEvent extends net.neoforged.bus.api.Event {
+  protected com.kuroneko87.bannerhost.api.event.UnitEvent(com.kuroneko87.bannerhost.api.unit.UnitView);
+  public com.kuroneko87.bannerhost.api.unit.UnitView unit();
+}
+public final class com.kuroneko87.bannerhost.api.event.UnitEvent$Joined extends com.kuroneko87.bannerhost.api.event.UnitEvent {
+  public com.kuroneko87.bannerhost.api.event.UnitEvent$Joined(com.kuroneko87.bannerhost.api.unit.UnitView);
+}
+public final class com.kuroneko87.bannerhost.api.event.UnitEvent$Left extends com.kuroneko87.bannerhost.api.event.UnitEvent {
+  public com.kuroneko87.bannerhost.api.event.UnitEvent$Left(com.kuroneko87.bannerhost.api.unit.UnitView, com.kuroneko87.bannerhost.api.unit.Release);
+  public com.kuroneko87.bannerhost.api.unit.Release why();
+}
+public final class com.kuroneko87.bannerhost.api.event.UnitEvent$OrderChanged extends com.kuroneko87.bannerhost.api.event.UnitEvent {
+  public com.kuroneko87.bannerhost.api.event.UnitEvent$OrderChanged(com.kuroneko87.bannerhost.api.unit.UnitView, com.kuroneko87.bannerhost.api.order.MilitaryOrder);
+  public com.kuroneko87.bannerhost.api.order.MilitaryOrder before();
+  public com.kuroneko87.bannerhost.api.order.MilitaryOrder now();
 }
 public interface com.kuroneko87.bannerhost.api.formation.FormationMember<T extends net.minecraft.world.entity.LivingEntity> {
   public abstract com.kuroneko87.bannerhost.api.formation.FormationMember$Shape shape(T);
@@ -138,6 +155,20 @@ public final class com.kuroneko87.bannerhost.api.unit.Enlistment extends java.la
   public static com.kuroneko87.bannerhost.api.unit.Enlistment[] values();
   public static com.kuroneko87.bannerhost.api.unit.Enlistment valueOf(java.lang.String);
 }
+public interface com.kuroneko87.bannerhost.api.unit.MoraleMember<T extends net.minecraft.world.entity.LivingEntity> {
+  public abstract void occasion(T, com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion, float);
+  public default boolean fleeing(T);
+}
+public final class com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion extends java.lang.Enum<com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion> {
+  public static final com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion KILL;
+  public static final com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion KILL_NEARBY;
+  public static final com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion COMRADE_FELL;
+  public static final com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion LEADER_FELL;
+  public static final com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion RALLIED;
+  public static final com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion VICTORY;
+  public static com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion[] values();
+  public static com.kuroneko87.bannerhost.api.unit.MoraleMember$Occasion valueOf(java.lang.String);
+}
 public interface com.kuroneko87.bannerhost.api.unit.PersonSource<T extends net.minecraft.world.entity.LivingEntity> {
   public abstract java.util.UUID personOf(T);
   public abstract T bodyOf(net.minecraft.server.MinecraftServer, java.util.UUID);
@@ -157,6 +188,7 @@ public final class com.kuroneko87.bannerhost.api.unit.UnitAbilities {
   public static final net.minecraft.resources.ResourceLocation COMBAT_REPORT;
   public static final net.minecraft.resources.ResourceLocation PERSON;
   public static final net.minecraft.resources.ResourceLocation SCREEN;
+  public static final net.minecraft.resources.ResourceLocation MORALE;
 }
 public interface com.kuroneko87.bannerhost.api.unit.UnitAdapter<T extends net.minecraft.world.entity.LivingEntity> {
   public abstract boolean eligible(T);

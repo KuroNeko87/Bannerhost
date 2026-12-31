@@ -170,12 +170,12 @@ public final class ArmyMenu extends AbstractContainerMenu {
             case OPEN -> {
                 if (p.level().getGameTime() - lastOpen < 4) return;
                 lastOpen = p.level().getGameTime(); var e = u.entity();
-                if (e == null || e.level() != p.level() || e.distanceToSqr(p) > REACH * REACH) p.displayClientMessage(Component.translatable("bannerhost.army.too_far", u.name(), REACH), true);
+                if (e == null || e.level() != p.level() || e.distanceToSqr(p) > REACH * REACH) p.displayClientMessage(Component.translatable("bannerhost.army.too_far", u.who(), REACH), true);
                 else host.foreign.open(u, p);
             }
             case SQUAD -> { if (own && n >= 0 && n <= Squad.MOST) Command.join(p, host, List.of(u), n); }
-            case PICK -> { if (u.here() != null && u.here().mayOrder(p.getUUID())) { boolean now = Command.pick(p, u.here()); p.displayClientMessage(Component.translatable(now ? "bannerhost.horn.picked" : "bannerhost.horn.unpicked", u.name(), Command.picked(p)), true); } }
-            case DISMISS -> { if (own) { host.foreign.dismiss(u.key); p.displayClientMessage(Component.translatable("bannerhost.unit.let_go", u.name()), true); } }
+            case PICK -> { if (u.here() != null && u.here().mayOrder(p.getUUID())) { boolean now = Command.pick(p, u.here()); p.displayClientMessage(Component.translatable(now ? "bannerhost.horn.picked" : "bannerhost.horn.unpicked", u.who(), Command.picked(p)), true); } }
+            case DISMISS -> { if (own) { host.foreign.dismiss(u.key); p.displayClientMessage(Component.translatable("bannerhost.unit.let_go", u.who()), true); } }
             default -> {}
         }
     }

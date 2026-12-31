@@ -81,5 +81,6 @@ public interface Member {
     boolean fleeing();
     boolean afraid();
     void takeHeart();
-    void feel(float by);
+    /** @param by for a soldier, in points of morale */
+    void feel(com.kuroneko87.bannerhost.api.unit.MoraleMember.Occasion what, float by);
 }

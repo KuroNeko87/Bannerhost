@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bannerhost unit profile: data/<namespace>/unit_profile/<name>.json",
+  "type": "object",
+  "required": ["schema", "adapter"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": 1 },
+    "adapter": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "The id of the adapter. The log names all of them at the start." },
+    "enabled": { "type": "boolean", "default": true, "description": "False: these units cannot serve." },
+    "only_by_hand": { "type": "boolean", "default": false, "description": "Units that would join by themselves wait for the horn." },
+    "orders": { "type": "array", "items": { "enum": ["follow", "guard", "attack"] }, "uniqueItems": true, "description": "Only these, as far as the mod offers them. Without this, all it offers." },
+    "role": { "enum": ["shield", "melee", "long_weapon", "ranged", "caster"], "description": "The place in the ranks, for units that can stand in them." },
+    "room": { "type": "number", "minimum": 1.5, "maximum": 8, "description": "At least this much room in the ranks, in blocks. A soldier takes 1.5." }
+  }
+}

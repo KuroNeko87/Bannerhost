@@ -17,11 +17,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 /** Everything between the two mods. */
-public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource<Mercenary>, FormationMember<Mercenary>, Combatant<Mercenary>, UnitScreen<Mercenary> {
-    public static final ResourceLocation MERCENARY = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "mercenary"), WOLF = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "wolf");
+public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource<Mercenary>, FormationMember<Mercenary>, Combatant<Mercenary>, UnitScreen<Mercenary>, MoraleMember<Mercenary> {
+    public static final ResourceLocation MERCENARY = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "mercenary"), WOLF = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "wolf"),
+            SUMMONED = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "summoned"), TREATIES = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "treaties");
     static void register(IEventBus bus) {
-        bus.addListener((RegisterUnitsEvent e) -> { var a = new ForBannerhost(); e.unit(MERCENARY, Mercenary.TYPE.get(), a).person(a).formation(a).combat(a).screen(a);
-            var w = new WolfGuard(); e.unit(WOLF, EntityType.WOLF, w).formation(w); });
+        bus.addListener((RegisterUnitsEvent e) -> { var a = new ForBannerhost(); e.unit(MERCENARY, Mercenary.TYPE.get(), a).person(a).formation(a).combat(a).screen(a).morale(a);
+            var w = new WolfGuard(); e.unit(WOLF, EntityType.WOLF, w).formation(w);
+            e.unit(SUMMONED, EntityType.SNOW_GOLEM, new Summons());
+            e.allegiance(TREATIES, new Treaties()); });
     }
 
     /** Players whom this mod itself lets command somebody of this owner, such as a team. */
@@ -74,6 +77,10 @@ public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource
         SLOTS.remove(m); m.errand = null; m.setTarget(null); m.getNavigation().stop();
     }
 
+    /** His own simple courage: too much bad news, and he runs until somebody calls him. */
+    @Override public void occasion(Mercenary m, Occasion what, float change) { heard.add(what); m.courage = what == Occasion.RALLIED ? 50 : Math.min(50, m.courage + change); }
+    @Override public boolean fleeing(Mercenary m) { return m.courage < 0; }
+    public static final List<Occasion> heard = new ArrayList<>();
     @Override public List<Component> lines(Mercenary m) { return List.of(Component.literal("Level " + m.level)); }
     @Override public boolean opensFor(Mercenary m, ServerPlayer p) { return p.getUUID().equals(m.owner); }
     /** A real mod would open a menu here. */

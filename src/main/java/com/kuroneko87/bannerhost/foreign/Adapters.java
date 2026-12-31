@@ -6,6 +6,7 @@ import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.api.RegisterUnitsEvent;
 import com.kuroneko87.bannerhost.api.formation.FormationMember;
 import com.kuroneko87.bannerhost.api.unit.*;
+import com.kuroneko87.bannerhost.military.UnitProfile;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,7 +25,7 @@ public final class Adapters {
 
     public static final class Adapter<T extends LivingEntity> implements RegisterUnitsEvent.Registration<T> {
         public final ResourceLocation id; public final EntityType<T> type; public final UnitAdapter<T> unit;
-        @Nullable PersonSource<T> person; @Nullable FormationMember<T> formation; @Nullable Combatant<T> combat; @Nullable UnitScreen<T> screen;
+        @Nullable PersonSource<T> person; @Nullable FormationMember<T> formation; @Nullable Combatant<T> combat; @Nullable UnitScreen<T> screen; @Nullable MoraleMember<T> morale;
         private int faults, errors; private long lastFault; private boolean broken;
 
         Adapter(ResourceLocation id, EntityType<T> type, UnitAdapter<T> unit) { this.id = id; this.type = type; this.unit = unit; }
@@ -33,6 +34,7 @@ public final class Adapters {
         @Override public Adapter<T> combat(Combatant<T> p) { combat = p; return this; }
 
         @Override public Adapter<T> screen(UnitScreen<T> p) { screen = p; return this; }
+        @Override public Adapter<T> morale(MoraleMember<T> p) { morale = p; return this; }
 
         public boolean broken() { return broken; }
         void reset() { faults = 0; lastFault = 0; broken = false; }
@@ -55,7 +57,7 @@ public final class Adapters {
         void quietly(Runnable r) { try { r.run(); } catch (RuntimeException | LinkageError | StackOverflowError e) { Bannerhost.LOG.debug("The unit adapter {} failed while giving back", id, e); } }
         Set<ResourceLocation> parts() {
             var s = new LinkedHashSet<ResourceLocation>();
-            if (person != null) s.add(UnitAbilities.PERSON); if (formation != null) s.add(UnitAbilities.FORMATION); if (combat != null) s.add(UnitAbilities.COMBAT_REPORT); if (screen != null) s.add(UnitAbilities.SCREEN);
+            if (person != null) s.add(UnitAbilities.PERSON); if (formation != null) s.add(UnitAbilities.FORMATION); if (combat != null) s.add(UnitAbilities.COMBAT_REPORT); if (screen != null) s.add(UnitAbilities.SCREEN); if (morale != null) s.add(UnitAbilities.MORALE);
             return s;
         }
     }
@@ -83,7 +85,7 @@ public final class Adapters {
     /** Those in use now, by entity type. The order does not depend on which mod loads first. */
     static Map<EntityType<?>, Adapter<?>> inUse() {
         var out = new HashMap<EntityType<?>, Adapter<?>>(); var off = Config.ADAPTERS_OFF.get();
-        for (var a : ALL.values()) if (!off.contains(a.id.toString())) out.putIfAbsent(a.type, a);
+        for (var a : ALL.values()) if (!off.contains(a.id.toString()) && UnitProfile.of(a.id).stream().allMatch(UnitProfile::enabled)) out.putIfAbsent(a.type, a);
         out.values().removeIf(Adapter::broken); // it still has its type: nobody else takes over because of an error
         return out;
     }

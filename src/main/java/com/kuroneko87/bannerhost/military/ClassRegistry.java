@@ -43,6 +43,7 @@ public final class ClassRegistry extends SimpleJsonResourceReloadListener {
         e.addListener(JsonRegistry.LOADOUTS.listener());
         e.addListener(JsonRegistry.RANKS.listener());
         e.addListener(JsonRegistry.MORALE.listener());
+        e.addListener(JsonRegistry.UNIT_PROFILES.listener());
     }
 
     @Override

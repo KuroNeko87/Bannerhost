@@ -5,6 +5,7 @@ import com.kuroneko87.bannerhost.api.formation.FormationMember;
 import com.kuroneko87.bannerhost.api.unit.Combatant;
 import com.kuroneko87.bannerhost.api.unit.PersonSource;
 import com.kuroneko87.bannerhost.api.unit.UnitAdapter;
+import com.kuroneko87.bannerhost.api.unit.MoraleMember;
 import com.kuroneko87.bannerhost.api.unit.UnitScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -36,6 +37,7 @@ public final class RegisterUnitsEvent extends Event implements IModBusEvent {
         Registration<T> formation(FormationMember<T> part);
         Registration<T> combat(Combatant<T> part);
         Registration<T> screen(UnitScreen<T> part);
+        Registration<T> morale(MoraleMember<T> part);
     }
 
     @ApiStatus.Internal public interface Receiver { <T extends LivingEntity> Registration<T> unit(ResourceLocation id, EntityType<T> type, UnitAdapter<T> adapter); void allegiance(ResourceLocation id, AllegianceProvider provider); }

@@ -412,7 +412,7 @@ public class Soldier extends PathfinderMob implements Member {
     @Override public boolean fleeing() { return morale.fleeing(); }
     @Override public boolean afraid() { return morale.afraid(); }
     @Override public void takeHeart() { morale.rally(); }
-    @Override public void feel(float by) { morale.change(by); }
+    @Override public void feel(com.kuroneko87.bannerhost.api.unit.MoraleMember.Occasion what, float by) { morale.change(by); }
     @Override public int row() {
         return switch (fightsAs()) {
             case RANGED -> ARCHERS;

@@ -158,7 +158,7 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
         int x = LIST + 8, w = 106, y = 6;
         var r = row();
         if (r != null) {
-            slide(g, Component.literal(r.name()), x, y, w, INK); y += 11;
+            slide(g, plain(r) ? r.title() : Component.literal(r.name()), x, y, w, INK); y += 11;
             if (!plain(r)) for (var line : font.split(r.title(), w)) { g.drawString(font, line, x, y, INK, false); y += 9; }
             y += 3;
             var lines = new ArrayList<MutableComponent>();
@@ -194,7 +194,7 @@ public final class ArmyScreen extends AbstractContainerScreen<ArmyMenu> {
         }
     }
     /** Without a name of his own he is called what he is, and once is enough. */
-    private static boolean plain(ArmyMenu.Row r) { return r.guest() != null && r.name().equals(r.title().getString()); }
+    private static boolean plain(ArmyMenu.Row r) { return r.guest() != null && r.name().isEmpty(); }
     private static Component where(ArmyMenu.Row r, boolean brief) {
         if (r.distance() == ArmyMenu.NOWHERE && r.guest() != null) return r.guest().state();
         if (r.distance() < 0) return Component.translatable("bannerhost.army.elsewhere");
