@@ -10,3 +10,5 @@
 | API-I6 | What FTB claims do to soldiers has not been tried | | Open |
 | API-I7 | With 500 soldiers single ticks still take about 100 ms, mostly path finding and Minecraft's own collisions | | Known limit. Above the 200 that 1.0 aims at |
 | API-I8 | An example mod's soldier taken in at the moment he appeared was offered his order twice, which took him from his mod's own command. Sold at that moment, he was not let go | Prototype | Corrected. Both cases are tested, and have to be again in API-2 |
+| API-I9 | Soldiers may be about 4 to 6% slower on the branch. Five runs of each version, but runs of the same version differ by up to 14% | `Member` | Open. Nothing in the changed code explains it. To be measured again before a merge |
+| API-I10 | A dismissal, a failed offer and the ready-made walker each left units in the wrong state for a moment or longer. Another adapter took over from a broken one | `foreign` | Corrected before the first commit, each has a test |

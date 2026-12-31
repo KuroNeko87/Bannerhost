@@ -15,7 +15,18 @@
 | Three rules broken on purpose: duties ask again, a lent squad is enough, the mod is not asked for the body | API-0 | Noticed each time. For the third a test had to be added first |
 | Speed with 50 to 500 | API-0 | [Baseline](audits/2026-12-30-baseline.md), [after the correction for crowds](audits/2026-12-30-crowds.md) |
 | Complete suite of Bannerhost as the starting point | API-0 | 0.9.2: 386 of 386 alone. Beside the pack see [PHASE2.md](../PHASE2.md) |
-| Everything else in [API_ROADMAP.md](API_ROADMAP.md) | API-1 to 8 | Not written |
+| Bannerhost's complete suite on the branch | API-1 | 386 of 386 |
+| All tests of the prototype against the real roster, and the new ones below | API-1 | 131 of 131 |
+| Old messages, a new order in the middle of an offer, a question, a release, a sale | API-1 | Passed |
+| Taking in, dismissing and hints many times over | API-1 | Passed |
+| Lent right taken back, unit moved, right refused by the mod, sale, while an order stands | API-1 | Passed |
+| An adapter that fails in each of its methods, in all, once, or gives no answer. Bannerhost falls silent | API-1 | Passed |
+| 300 random changes between the mod's own command item and Bannerhost, and 50 of each within one tick | API-1 | Passed |
+| Wrong thread, two adapters for one type, double ids, ready-made walking | API-1 | Passed |
+| A real restart of the server with the normal save file | API-1 | 3 of 3 |
+| Four rules broken on purpose: old releases count, command never runs out, rights are asked only once, newer orders in the middle are overlooked | API-1 | Noticed each time, by 3 to 5 tests |
+| Speed against the version before, five runs each | API-1 | [Not decided](audits/2026-12-31-api1.md) |
+| Everything else in [API_ROADMAP.md](API_ROADMAP.md) | API-2 to 8 | Not written |
 
 ## What has to be shown before a milestone counts
 
