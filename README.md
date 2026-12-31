@@ -50,5 +50,6 @@ Verified with Gradle 8.8, Forge 47.4.32 and Java 17.
 - Inspired by *Mine & Blade: Commander* by Nerd-Boy. All code and assets here are original.
 - Bannerhost by KuroNeko87.
 - Development of this mod was assisted by Claude AI.
+- Logo and banners were made with AI image generation.
 
 License: GPL-3.0-only. Other projects' licenses: [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
