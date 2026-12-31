@@ -76,7 +76,7 @@ Newest first. "Approved" means approved by the project owner.
 - The short and long pattern for "go there" is approved. Every call stays replaceable alone.
 - A horn call sounds once for each accepted order, however many soldiers obey. Volume and distance are settings, see [SOUNDS.md](SOUNDS.md).
 - Calls for retreat, regroup, reinforcements and victory wait for the orders and events they belong to.
-- Better Combat's license on 1.21.1 was checked. The options are in [LICENSING.md](LICENSING.md). Not decided yet.
+- Better Combat's license on 1.21.1 was checked. Decided on 2026-12-31: the optional interoperability stays, nothing of Better Combat is copied or passed on, no licensing exception. See [LICENSING.md](LICENSING.md).
 - Next milestone after the test with the full modpack: squads, group selection, formations and tactical coordination.
 
 ## 2026-12-28, Minecraft 1.21.1

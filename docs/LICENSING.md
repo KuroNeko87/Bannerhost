@@ -1,6 +1,10 @@
-# Licensing question: Better Combat on 1.21.1
+# Better Combat on 1.21.1
 
-State on 2026-12-28. This is a developer's reading, not legal advice. Nothing here is decided yet and the license of Bannerhost is unchanged.
+**Decided by the maintainer on 2026-12-31:** Bannerhost keeps its optional interoperability with Better Combat as it is. Nothing of Better Combat's code or assets is copied, modified, embedded or redistributed. Users get Better Combat themselves, from its author. No licensing exception is granted, and the license of Bannerhost is unchanged: GPL-3.0-only.
+
+The matter is closed. It is opened again only if a specific, demonstrable conflict is found, or if the developer of Better Combat objects.
+
+What follows is how the matter looked on 2026-12-28 and why it was asked. It is a developer's reading, not legal advice.
 
 ## What the licenses say
 
@@ -20,7 +24,7 @@ All three are by the same author.
 
 Calling classes of a mod whose license is not compatible with the GPL can be read as combining the two. A player who does so at home needs no permission from Bannerhost. The question matters for whoever passes on Bannerhost, or a modpack that contains both.
 
-## Options
+## Options that were considered
 
 | | Option | Settles | Does not settle |
 |---|---|---|---|
@@ -30,7 +34,7 @@ Calling classes of a mod whose license is not compatible with the GPL can be rea
 
 Only the copyright holder of Bannerhost can grant A. It covers no code of others, so contributions would have to come under the same terms. Whoever receives Bannerhost may remove the permission from their copy, and all other rights and duties of the GPL stay as they are.
 
-## Draft for option A, not in force
+## Draft for option A, not adopted
 
 > Additional permission under GNU GPL version 3 section 7
 >
