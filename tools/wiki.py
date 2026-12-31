@@ -5,7 +5,7 @@ python3 tools/wiki.py            writes build/wiki
 python3 tools/wiki.py --publish  clones the wiki, replaces its pages and pushes. The wiki needs a first page made on the website."""
 import pathlib, re, shutil, subprocess, sys
 root = pathlib.Path(__file__).resolve().parent.parent; out = root / "build/wiki"
-repo = "https://github.com/KuroNeko87/bannerhost"; branch = "1.21.1"
+repo = "https://github.com/KuroNeko87/Bannerhost"; branch = "1.21.1"
 PAGES = {  # page: (document, title in the sidebar)
     "Player-Guide": ("docs/guide/PLAYER_GUIDE.md", "Player guide"), "Recruitment": ("docs/RECRUITMENT.md", "Recruitment"), "Classes-and-Ranks": ("docs/CLASSES.md", "Classes and ranks"),
     "Morale": ("docs/MORALE.md", "Morale"), "Squads-and-Army": ("docs/ARMY.md", "Squads and army"), "Prices": ("docs/guide/PRICES.md", "Prices"), "Other-Mods": ("docs/INTEGRATIONS.md", "Other mods"),
@@ -22,7 +22,7 @@ def page(name, file):
         path, _, part = target.partition("#"); full = (src.parent / path).resolve()
         if not full.exists(): wrong.append(f"{file}: {target}"); return m.group(0)
         rel = full.relative_to(root).as_posix()
-        if bang: return f"![{label}](https://raw.githubusercontent.com/KuroNeko87/bannerhost/{branch}/{rel})"
+        if bang: return f"![{label}](https://raw.githubusercontent.com/KuroNeko87/Bannerhost/{branch}/{rel})"
         if full in where: return f"[{label}]({where[full]}{'#' + part if part else ''})"
         return f"[{label}]({repo}/{'tree' if full.is_dir() else 'blob'}/{branch}/{rel}{'#' + part if part else ''})"
     text = re.sub(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)", link, text)
@@ -33,7 +33,7 @@ out.mkdir(parents=True)
 for p, (f, _) in PAGES.items(): (out / f"{p}.md").write_text(page(p, f), encoding="utf-8")
 (out / "Home.md").write_text(f"""Raise, equip and lead a host of soldiers under your banner. For Minecraft 1.21.1 and NeoForge.
 
-![The squad screen](https://raw.githubusercontent.com/KuroNeko87/bannerhost/{branch}/docs/guide/img/squad-screen.png)
+![The squad screen](https://raw.githubusercontent.com/KuroNeko87/Bannerhost/{branch}/docs/guide/img/squad-screen.png)
 
 **New here?** Begin with the [player guide](Player-Guide). It leads from the first recruit to an army.
 
@@ -59,6 +59,9 @@ if "--publish" in sys.argv:
     wiki = root / "build/wiki-repository"
     if not wiki.exists(): subprocess.run(["git", "clone", repo + ".wiki.git", str(wiki)], check=True)
     else: subprocess.run(["git", "-C", str(wiki), "pull", "--ff-only"], check=True)
+    for key in ("user.name", "user.email"):  # a clone knows only the identity of the computer
+        me = subprocess.run(["git", "-C", str(root), "config", key], capture_output=True, text=True).stdout.strip()
+        if me: subprocess.run(["git", "-C", str(wiki), "config", key, me], check=True)
     for f in out.iterdir(): shutil.copy(f, wiki / f.name)
     subprocess.run(["git", "-C", str(wiki), "add", "-A"], check=True)
     if subprocess.run(["git", "-C", str(wiki), "diff", "--cached", "--quiet"]).returncode: subprocess.run(["git", "-C", str(wiki), "commit", "-m", "Pages from the documents"], check=True); subprocess.run(["git", "-C", str(wiki), "push"], check=True)
