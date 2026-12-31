@@ -1,6 +1,6 @@
 public interface com.kuroneko87.bannerhost.api.BannerhostApi {
   public static final int GENERATION = 1;
-  public static final int LEVEL = 1;
+  public static final int LEVEL = 2;
   public static com.kuroneko87.bannerhost.api.BannerhostApi get();
   public abstract java.util.Optional<com.kuroneko87.bannerhost.api.unit.UnitView> unit(net.minecraft.world.entity.LivingEntity);
   public abstract java.util.Optional<com.kuroneko87.bannerhost.api.unit.UnitView> unit(net.minecraft.resources.ResourceLocation, java.util.UUID);
@@ -8,6 +8,7 @@ public interface com.kuroneko87.bannerhost.api.BannerhostApi {
   public abstract void dismiss(net.minecraft.resources.ResourceLocation, java.util.UUID);
   public abstract void changed(net.minecraft.resources.ResourceLocation, java.util.UUID);
   public abstract com.kuroneko87.bannerhost.api.diplomacy.Relationship relationship(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity);
+  public abstract java.util.Optional<java.util.UUID> serves(net.minecraft.world.entity.Entity);
   public abstract boolean mayHarm(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity);
   public abstract <T extends net.minecraft.world.entity.PathfinderMob> com.kuroneko87.bannerhost.api.BannerhostApi$Walker<T> walker(int, double, java.util.function.Function<T, net.minecraft.network.chat.Component>);
 }

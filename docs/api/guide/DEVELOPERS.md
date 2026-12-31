@@ -11,14 +11,14 @@ Your units stay yours. You own them, save them, move them and decide what they a
 Compile against `bannerhost-api-1.21.1-<version>.jar` only. Never put it into your own jar: it is part of Bannerhost.
 
 ```groovy
-dependencies { compileOnly files('libs/bannerhost-api-1.21.1-1.1.jar') }
+dependencies { compileOnly files('libs/bannerhost-api-1.21.1-1.2.jar') }
 ```
 
 ```toml
 [[dependencies.your_mod]]
 modId="bannerhost"
 type="optional"
-versionRange="[1.1.0-alpha.1,)"
+versionRange="[1.1.0-alpha.2,)"
 ordering="AFTER"
 side="BOTH"
 ```
@@ -119,7 +119,7 @@ A mod with factions, teams or claims can have a say, with or without units:
 e.allegiance(ResourceLocation.fromNamespaceAndPath("your_mod", "factions"), new YourFactions());
 ```
 
-Return null where you have no opinion. The most peaceful answer of all mods counts. `forbidsHarm` is a veto. Your units can ask `BannerhostApi.get().mayHarm(a, b)`.
+`BannerhostApi.get().serves(entity)` says which player is behind somebody, also for Bannerhost's own soldiers. Return null where you have no opinion. The most peaceful answer of all mods counts. `forbidsHarm` is a veto. Your units can ask `BannerhostApi.get().mayHarm(a, b)`.
 
 ## 7. Being told
 

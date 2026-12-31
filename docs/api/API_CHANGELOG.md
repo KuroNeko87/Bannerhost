@@ -8,3 +8,4 @@ Nothing published yet.
 - 2026-12-30, API-1, still generation 1, level 1, because nothing has been published: `CommandSeat`, `MilitaryOrder.again`, `BannerhostApi.dismiss`. `UnitAdapter.release` and the walker's `release` name the order. `RegisterUnitsEvent` in its final form, `allegiance` left out until API-4. Everything marked as experimental.
 - 2026-12-31, API-2 and API-3: no change to the interfaces. The walker holds a mob in its place and takes the last steps straight.
 - 2026-12-31, API-4 to API-6, still 1.1: `AllegianceProvider`, `Relationship`, `RegisterUnitsEvent.allegiance`, `BannerhostApi.relationship` and `mayHarm`. `UnitScreen`. `MoraleMember`. `UnitEvent` with `Joined`, `Left`, `OrderChanged`. Two more `UnitAbilities`.
+- 2026-12-31, **1.2**, with Bannerhost 1.1.0-alpha.2: `BannerhostApi.serves`. The bridge to Ancient Warfare is a consumer from outside, so levels count from here on.

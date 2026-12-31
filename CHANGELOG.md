@@ -2,6 +2,10 @@
 
 For Minecraft 1.21.1, NeoForge. Worlds of 0.4 and later load in every newer version.
 
+## 1.1.0-alpha.2, branch with the public API, not published
+
+- `BannerhostApi.serves(entity)`: the player on whose side somebody stands. API 1.2.
+
 ## 1.1.0-alpha.1, branch with the public API, not published
 
 - Units of other mods in squads, see [docs/api](docs/api/README.md).

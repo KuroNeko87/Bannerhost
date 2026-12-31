@@ -37,7 +37,7 @@
 | The leader leaves the server or goes to another world | API-3 | Passed |
 | Horn on one's own mercenary, on somebody else's, twice, and without the horn | API-3 | Passed |
 | After every way of letting go: no order, no place, no path, no goal of Bannerhost's | API-3 | Passed |
-| Two voices in all nine combinations and either order, treaty, veto against orders, targets, self-defence and damage from anywhere, a voice that fails | API-4 | 19 of 19 |
+| Two voices in all nine combinations and either order, treaty, veto against orders, targets, self-defence and damage from anywhere, a voice that fails | API-4 | 20 of 20, with `serves` since 1.2 |
 | Two real games on a server: taken in by a real click, picked, lent with and without the mod's consent, consent withdrawn, let go on the screen | API-4, API-5 | 9 of 9. The ordinary test of two games: 28 of 28 |
 | Army screen: mod, state, own lines and screen, packed ones, forged messages of strangers and of friends with a lent squad | API-5 | Passed |
 | Settings: orders refused, limit | API-5 | Passed |

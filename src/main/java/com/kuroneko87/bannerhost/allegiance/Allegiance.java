@@ -137,6 +137,16 @@ public final class Allegiance {
         return side == null ? null : PLAYER_FACTION.getOrDefault(side, side);
     }
 
+    /** The player behind somebody, by the same rules as {@link #side}. */
+    @Nullable public static java.util.UUID player(Entity of) {
+        var e = principal(of);
+        if (e instanceof Soldier s) return s.standing.faction == null ? s.standing.owner : null;
+        if (e instanceof Player p) return p.getUUID();
+        var host = e == null || e.level().isClientSide ? null : HostStore.get();
+        if (host != null && !host.foreign.none() && e instanceof net.minecraft.world.entity.LivingEntity l) { var u = host.foreign.unit(l); if (u != null) return u.owner; }
+        return e instanceof OwnableEntity o ? o.getOwnerUUID() : null;
+    }
+
     /** Who is really acting: the shooter of an arrow, the summoner of a summon. */
     @Nullable public static Entity principal(@Nullable Entity e) {
         for (int depth = 0; e != null && depth < 4; depth++) {

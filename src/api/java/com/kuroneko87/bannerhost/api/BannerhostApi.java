@@ -35,7 +35,7 @@ public interface BannerhostApi {
     /** Rises by one when a change breaks consumers. {@link #LEVEL} then begins at 1 again. */
     int GENERATION = 1;
     /** Rises by one when something is added. */
-    int LEVEL = 1;
+    int LEVEL = 2;
 
     static BannerhostApi get() { if (Holder.api == null) throw new IllegalStateException("Bannerhost has not been constructed yet"); return Holder.api; }
 
@@ -65,6 +65,13 @@ public interface BannerhostApi {
      * Somebody who acts for another, such as an arrow or a summoned creature, counts as that other.
      */
     Relationship relationship(Entity from, Entity to);
+    /**
+     * The player on whose side somebody stands: the player himself, whoever owns a soldier or pet, or whose roster a unit is on. Whoever acts for
+     * another, such as an arrow, counts as that other. Empty for monsters, wild animals, and soldiers who fight for a faction. The player may be offline.
+     *
+     * @since 1.2
+     */
+    Optional<UUID> serves(Entity entity);
     /** Whether a blow of the one against the other is allowed. False for allies, and when somebody has a veto. */
     boolean mayHarm(Entity from, Entity to);
 
