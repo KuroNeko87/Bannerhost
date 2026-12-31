@@ -11,6 +11,9 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 
 | Document | Contents |
 |---|---|
+| **[Player guide](docs/guide/PLAYER_GUIDE.md)** | From the first recruit to an army |
+| [Settings](docs/guide/SETTINGS.md) | Everything in the settings file |
+| [Guide for modpack makers](docs/guide/MODPACK_GUIDE.md) | What to change where |
 | [ROADMAP.md](docs/ROADMAP.md) | Milestones to 1.0 and when each is finished |
 | [CLASSES.md](docs/CLASSES.md) | Classes, promotions, and how packs change them |
 | [MORALE.md](docs/MORALE.md) | Courage, flight, rallying, food and victory |
