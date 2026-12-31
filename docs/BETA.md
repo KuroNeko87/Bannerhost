@@ -27,7 +27,7 @@ Several people on one server over the internet have not played it yet.
 
 ## Worlds of earlier versions
 
-Real worlds, made by 0.4.0, 0.5.0, 0.6.2, 0.7.1 and 0.8.1, each with up to 13 soldiers of all classes. Every soldier is there once with his name, face, class, experience, service, health, equipment with damage and enchantments, pack, order, squad and commanders. Squads, rally point and board are the same too. The worlds are in `src/servertest/worlds`.
+Real worlds, made by 0.4.0, 0.5.0, 0.6.2, 0.7.1, 0.8.1 and 0.9.2, each with up to 13 soldiers of all classes. Every soldier is there once with his name, face, class, experience, service, health, equipment with damage and enchantments, pack, order, squad and commanders. Squads, rally point and board are the same too. The worlds are in `src/servertest/worlds`.
 
 **Rule from here on:** whoever changes how soldiers are saved raises `Soldier.FORMAT`, reads all older formats, and adds a world of the last release to these tests.
 

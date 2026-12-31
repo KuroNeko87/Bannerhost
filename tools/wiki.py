@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Makes the pages of the GitHub wiki out of the documents, so that every text exists once.
+
+python3 tools/wiki.py            writes build/wiki
+python3 tools/wiki.py --publish  clones the wiki, replaces its pages and pushes. The wiki needs a first page made on the website."""
+import pathlib, re, shutil, subprocess, sys
+root = pathlib.Path(__file__).resolve().parent.parent; out = root / "build/wiki"
+repo = "https://github.com/KuroNeko87/bannerhost"; branch = "1.21.1"
+PAGES = {  # page: (document, title in the sidebar)
+    "Player-Guide": ("docs/guide/PLAYER_GUIDE.md", "Player guide"), "Recruitment": ("docs/RECRUITMENT.md", "Recruitment"), "Classes-and-Ranks": ("docs/CLASSES.md", "Classes and ranks"),
+    "Morale": ("docs/MORALE.md", "Morale"), "Squads-and-Army": ("docs/ARMY.md", "Squads and army"), "Prices": ("docs/guide/PRICES.md", "Prices"), "Other-Mods": ("docs/INTEGRATIONS.md", "Other mods"),
+    "Settings": ("docs/guide/SETTINGS.md", "Settings"), "Modpack-Guide": ("docs/guide/MODPACK_GUIDE.md", "Guide for modpacks"), "Example-Datapack": ("docs/examples/README.md", "Example datapack"),
+    "Compatibility": ("docs/COMPATIBILITY.md", "Compatibility"), "Horn-Calls": ("docs/SOUNDS.md", "Horn calls"), "Changes": ("CHANGELOG.md", "Changes")}
+GROUPS = {"Playing": ["Player-Guide", "Recruitment", "Classes-and-Ranks", "Squads-and-Army", "Morale", "Prices", "Other-Mods"], "Servers and modpacks": ["Settings", "Modpack-Guide", "Example-Datapack", "Compatibility", "Horn-Calls"], "About": ["Changes"]}
+where = {(root / f).resolve(): p for p, (f, _) in PAGES.items()}; wrong = []
+
+def page(name, file):
+    src = root / file; text = src.read_text(encoding="utf-8")
+    def link(m):
+        bang, label, target = m.groups()
+        if re.match(r"[a-z]+:", target) or target.startswith("#"): return m.group(0)
+        path, _, part = target.partition("#"); full = (src.parent / path).resolve()
+        if not full.exists(): wrong.append(f"{file}: {target}"); return m.group(0)
+        rel = full.relative_to(root).as_posix()
+        if bang: return f"![{label}](https://raw.githubusercontent.com/KuroNeko87/bannerhost/{branch}/{rel})"
+        if full in where: return f"[{label}]({where[full]}{'#' + part if part else ''})"
+        return f"[{label}]({repo}/{'tree' if full.is_dir() else 'blob'}/{branch}/{rel}{'#' + part if part else ''})"
+    text = re.sub(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)", link, text)
+    return re.sub(r"\A# .*\n+", "", text)  # the wiki shows the name of the page by itself
+
+if out.exists(): shutil.rmtree(out)
+out.mkdir(parents=True)
+for p, (f, _) in PAGES.items(): (out / f"{p}.md").write_text(page(p, f), encoding="utf-8")
+(out / "Home.md").write_text(f"""Raise, equip and lead a host of soldiers under your banner. For Minecraft 1.21.1 and NeoForge.
+
+![The squad screen](https://raw.githubusercontent.com/KuroNeko87/bannerhost/{branch}/docs/guide/img/squad-screen.png)
+
+**New here?** Begin with the [player guide](Player-Guide). It leads from the first recruit to an army.
+
+| | |
+|---|---|
+| [Recruitment](Recruitment) | Boards, outposts and muster halls |
+| [Classes and ranks](Classes-and-Ranks) | From recruit to knight, marksman or halberdier |
+| [Squads and army](Squads-and-Army) | Patrols, garrisons, sharing command with friends |
+| [Morale](Morale) | Why soldiers run, and how to stop them |
+| [Prices](Prices) | Every promotion, recruit and set of equipment |
+| [Other mods](Other-Mods) | Mages, trinkets, coins, more weapons |
+| [Settings](Settings), [guide for modpacks](Modpack-Guide) | For servers and packs |
+
+Something is wrong? [Report it]({repo}/issues) with the version, `latest.log` and what your soldiers were doing.
+
+By KuroNeko87. Inspired by *Mine & Blade: Commander* by Nerd-Boy.
+""", encoding="utf-8")
+(out / "_Sidebar.md").write_text("**[Home](Home)**\n\n" + "\n".join(f"**{g}**\n\n" + "\n".join(f"- [{PAGES[p][1]}]({p})" for p in l) + "\n" for g, l in GROUPS.items()), encoding="utf-8")
+(out / "_Footer.md").write_text(f"Written from the documents in the [repository]({repo}/tree/{branch}/docs). Please suggest changes there. GPL-3.0-only.\n", encoding="utf-8")
+if wrong: sys.exit("Broken links:\n" + "\n".join(wrong))
+print(len(list(out.iterdir())), "pages in", out.relative_to(root))
+if "--publish" in sys.argv:
+    wiki = root / "build/wiki-repository"
+    if not wiki.exists(): subprocess.run(["git", "clone", repo + ".wiki.git", str(wiki)], check=True)
+    else: subprocess.run(["git", "-C", str(wiki), "pull", "--ff-only"], check=True)
+    for f in out.iterdir(): shutil.copy(f, wiki / f.name)
+    subprocess.run(["git", "-C", str(wiki), "add", "-A"], check=True)
+    if subprocess.run(["git", "-C", str(wiki), "diff", "--cached", "--quiet"]).returncode: subprocess.run(["git", "-C", str(wiki), "commit", "-m", "Pages from the documents"], check=True); subprocess.run(["git", "-C", str(wiki), "push"], check=True)
