@@ -4,6 +4,8 @@ Bannerhost gives you soldiers who stay with you: people with names, whom you hir
 
 ## Your first soldier
 
+![The recruitment board](img/board.png) ![Who looks for service](img/board-screen.png)
+
 1. **Find or build a recruitment board.** Outposts and muster halls stand in the biomes where villages do, outposts in forests too. Or craft a board from planks, any banner, 2 paper and a gold ingot.
 2. **Hire somebody.** The board shows who is looking for service, what he can do and what he costs, mostly gold nuggets. He starts out of sight and walks to you.
 3. **Give him equipment.** Right-click him. Weapons and armour from your inventory or from other mods work, as far as his class may use them. He fights with the same numbers you would.
@@ -38,6 +40,10 @@ Who obeys: those you selected or picked. With nobody selected, everybody within 
 
 Up to 8 per player. Pick soldiers, open the squad screen and press **+** behind a number. With nobody picked, everybody in earshot without a squad joins.
 
+![The squad screen](img/squad-screen.png)
+
+![A square, outlined while its commander holds the horn](img/square.png)
+
 | Formation | For |
 |---|---|
 | Line | Open battle. Shields in front, spears behind them, archers last |
@@ -65,6 +71,8 @@ Use it on the ground to name a rally point. Soldiers within 48 blocks come to it
 
 ## Classes and ranks
 
+![A soldier's own screen, with equipment, pack and offers](img/soldier-screen.png)
+
 A soldier earns experience by fighting. After 40 a recruit can be promoted on his screen for a little gold, later steps need 100 or 150. All steps, recruits and equipment with their prices are in the [price list](PRICES.md).
 
 ```
@@ -89,6 +97,8 @@ You do not have to look after it. Three habits help: do not send one man alone a
 ## Your army far away
 
 The army screen (**Army** on the squad screen) lists everybody, also those asleep in distant chunks or other dimensions, with health, order and place. Here you name squads and lend them to friends, see [ARMY.md](../ARMY.md#sharing-command).
+
+![Everybody, wherever they are](img/army-screen.png) ![One squad, its name and who may lead it](img/army-squad.png)
 
 - Soldiers who follow you come along through portals if they are close.
 - They do not keep chunks loaded. A garrison far from every player sleeps, and nothing happens to it.
