@@ -3,6 +3,7 @@ package com.kuroneko87.bannerhost.host;
 
 import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
+import com.kuroneko87.bannerhost.foreign.Foreign;
 import com.kuroneko87.bannerhost.foreign.ForeignUnits;
 import com.kuroneko87.bannerhost.soldier.Soldier;
 import net.minecraft.core.BlockPos;
@@ -85,13 +86,24 @@ public final class HostStore {
                 return;
             } catch (IOException | RuntimeException e) {
                 Bannerhost.LOG.error("Cannot read {}", p, e);
-                roster.clear(); journal.clear(); voided.clear(); held.clear(); rally.clear(); squads.clear(); foreign.load(new ListTag());
+                roster.clear(); journal.clear(); voided.clear(); held.clear(); rally.clear(); squads.clear(); foreign.load(new ListTag()); unknown.getAllKeys().clear();
                 try { Files.copy(p, p.resolveSibling(p.getFileName() + ".damaged"), StandardCopyOption.REPLACE_EXISTING); } catch (IOException ignored) {}
             }
         }
     }
 
+    /** Rises only when an older version would misread the file. What is merely new stands beside the rest, and is kept by versions that do not know it. */
+    private static final int VERSION = 1;
+    private static final Set<String> KNOWN = Set.of("DataVersion", "Roster", "Journal", "Voided", "Held", "Rally", "Squads", "Allegiance", "Units");
+    /** What a newer version has written. Written back as it is. */
+    private final CompoundTag unknown = new CompoundTag();
+
     private void load(CompoundTag t) {
+        for (var k : t.getAllKeys()) if (!KNOWN.contains(k)) unknown.put(k, t.get(k).copy());
+        if (t.getInt("DataVersion") > VERSION) {
+            Bannerhost.LOG.error("{} was written by a newer version of Bannerhost ({}, this one knows {}). A copy is kept beside it.", file.getFileName(), t.getInt("DataVersion"), VERSION);
+            try { Files.copy(file, file.resolveSibling("bannerhost.dat_newer"), StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Bannerhost.LOG.error("The copy failed", e); }
+        }
         for (var x : t.getList("Roster", Tag.TAG_COMPOUND)) { var e = RosterEntry.load((CompoundTag) x); roster.put(e.id, e); }
         for (var x : t.getList("Journal", Tag.TAG_COMPOUND)) { var e = Transaction.load((CompoundTag) x); journal.put(e.id, e); }
         for (var x : t.getList("Voided", Tag.TAG_INT_ARRAY)) voided.add(NbtUtils.loadUUID(x));
@@ -103,8 +115,8 @@ public final class HostStore {
     }
 
     private void write() {
-        var t = new CompoundTag();
-        t.putInt("DataVersion", 1);
+        var t = unknown.copy();
+        t.putInt("DataVersion", VERSION);
         var a = new ListTag(); roster.values().forEach(e -> a.add(e.save())); t.put("Roster", a);
         var b = new ListTag(); journal.values().forEach(e -> b.add(e.save())); t.put("Journal", b);
         var c = new ListTag(); voided.forEach(u -> c.add(NbtUtils.createUUID(u))); t.put("Voided", c);
@@ -133,6 +145,7 @@ public final class HostStore {
     /** The squad with that number. It exists from the first time somebody asks for it. */
     public Squad squad(UUID owner, int number) { var a = squads.computeIfAbsent(owner, k -> new Squad[Squad.MOST + 1]); if (a[number] == null) { a[number] = new Squad(owner, number); dirty = true; } return a[number]; }
     @Nullable public Squad squadOf(Member s) {
+        if (s instanceof Foreign f) { var u = f.unit(); return u.squad <= 0 || foreign.unit(u.key) != u ? null : squad(u.owner, u.squad); }
         var e = roster.get(s.memberId());
         return e == null || e.squad <= 0 || e.squad > Squad.MOST || e.standing.owner == null ? null : squad(e.standing.owner, e.squad);
     }
@@ -161,8 +174,8 @@ public final class HostStore {
     /** Soldiers in loaded chunks of all dimensions. */
     public Collection<Soldier> loaded() { return live.values(); }
     /** Everybody in loaded chunks who can be given orders. */
-    public Collection<Member> members() { return Collections.unmodifiableCollection(live.values()); }
-    @Nullable public Member member(UUID id) { return live.get(id); }
+    public Collection<Member> members() { if (foreign.none()) return Collections.unmodifiableCollection(live.values()); var all = new ArrayList<Member>(live.values()); all.addAll(foreign.here()); return all; }
+    @Nullable public Member member(UUID id) { var s = live.get(id); if (s != null || foreign.none()) return s; var u = foreign.byMember(id); return u == null ? null : u.here(); }
     public List<CompoundTag> held() { return Collections.unmodifiableList(held); }
     public long owned(UUID player) { return roster.values().stream().filter(e -> e.alive() && player.equals(e.standing.owner)).count(); }
 

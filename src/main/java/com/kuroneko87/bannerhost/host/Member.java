@@ -57,7 +57,18 @@ public interface Member {
     default boolean fighting() { return getTarget() != null || waitingFor() != null; }
     default boolean occupied() { return fighting() || fleeing() || breakingOff() || goingRound() != null || focus() != null; }
 
+    /** False if somebody else has him at the moment. He keeps his place in the squad, but it does not wait for him. */
+    default boolean listens() { return true; }
+    /** Whether he is really carrying out his standing order. */
+    default boolean marches() { return true; }
+
     // ---- ranks ----
+    /** False for somebody who cannot keep a place. He goes where the squad goes. */
+    default boolean formed() { return true; }
+    double ROOM = 1.5;
+    /** How wide his place must be. */
+    default double room() { return ROOM; }
+    default net.minecraft.world.phys.AABB box(Vec3 at) { return com.kuroneko87.bannerhost.Bannerhost.SOLDIER.get().getSpawnAABB(at.x, at.y, at.z); }
     Engagement.Kind fightsAs();
     /** Lower numbers stand further forward: shields, other close fighters, long weapons, archers, casters. */
     int row();

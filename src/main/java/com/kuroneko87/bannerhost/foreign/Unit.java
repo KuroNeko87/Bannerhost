@@ -23,6 +23,9 @@ public final class Unit {
     public final Key key;
     /** When he was taken in. If his mod names another owner, the assignment is over. */
     public final UUID owner;
+    /** His number among all who can be given orders. Never the same for two adapters, and the same after every restart. */
+    public final UUID member;
+    final com.kuroneko87.bannerhost.allegiance.Standing side = new com.kuroneko87.bannerhost.allegiance.Standing();
     /** Number of the owner's squad, 0 for none. */
     public int squad;
     public UnitState state = UnitState.UNLOADED;
@@ -39,6 +42,13 @@ public final class Unit {
     // ---- not saved ----
     /** The body that counts, while it is loaded. */
     @Nullable LivingEntity entity;
+    @Nullable Foreign here;
+    /** His standing order as Bannerhost writes it, and from what it was made. */
+    com.kuroneko87.bannerhost.host.Order plain = com.kuroneko87.bannerhost.host.Order.FREE; @Nullable MilitaryOrder plainOf;
+    /** He has the order, but needs of his own come first. */
+    boolean paused;
+    /** When the order was given, and for how many looks his leader has been missing. */
+    long since; int alone;
     /** The order for which Bannerhost holds command now. */
     @Nullable MilitaryOrder held;
     /** Rises with everything that decides about command. Whoever asked the mod something looks whether it is still the same. */
@@ -47,10 +57,15 @@ public final class Unit {
     /** His mod is being asked about him at this moment. */
     int asking;
 
-    Unit(Key key, UUID owner) { this.key = key; this.owner = owner; }
+    Unit(Key key, UUID owner) { this.key = key; this.owner = owner; side.owner = owner; member = UUID.nameUUIDFromBytes((key.adapter + "|" + key.person).getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
 
     public boolean serves() { return state != UnitState.DISMISSED && state != UnitState.PERMANENTLY_DEAD; }
     @Nullable public LivingEntity entity() { return entity; }
+    @Nullable public Foreign here() { return here; }
+    public com.kuroneko87.bannerhost.host.Order order() { return Foreign.plain(standing); }
+    public String name() { return name; }
+    public float health() { return health; }
+    public float maxHealth() { return maxHealth; }
     @Nullable public MilitaryOrder held() { return held; }
     @Nullable public MilitaryOrder standing() { return standing; }
     public boolean revoked() { return revoked; }

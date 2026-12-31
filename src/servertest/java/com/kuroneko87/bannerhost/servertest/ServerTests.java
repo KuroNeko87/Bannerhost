@@ -44,7 +44,7 @@ import java.util.*;
 @Mod("bannerhost_tests")
 @net.neoforged.fml.common.EventBusSubscriber(modid = "bannerhost_tests")
 public final class ServerTests {
-    public ServerTests(net.neoforged.bus.api.IEventBus bus) { TestMonsters.register(bus); Trickster.register(bus); }
+    public ServerTests(net.neoforged.bus.api.IEventBus bus) { TestMonsters.register(bus); Trickster.register(bus); Giant.register(bus); }
 
     static MinecraftServer server;
     static ServerLevel level;
@@ -63,7 +63,7 @@ public final class ServerTests {
     }
 
     /** Before any chunk is awake. */
-    @SubscribeEvent public static void starting(net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) { if (mode().equals("identity_read")) IdentityTests.before(); }
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST) public static void starting(net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) { if (mode().equals("identity_read")) IdentityTests.before(); }
     @SubscribeEvent public static void started(ServerStartedEvent e) {
         server = e.getServer();
         if (!server.isDedicatedServer() && !CLIENT_MODES.contains(mode())) return; // a normal game with this mod present
@@ -125,9 +125,12 @@ public final class ServerTests {
             case "bench_squads" -> Bench.squads(script);
             case "bench" -> Bench.add(script);
             case "identity" -> IdentityTests.add(script);
+            case "mixed" -> MixedTests.add(script);
+            case "unit_kill" -> MixedTests.kill(script);
             case "identity_write" -> IdentityTests.write(script);
             case "identity_read" -> IdentityTests.read(script);
             case "profile" -> Bench.profile(script);
+            case "compare" -> Compare.add(script);
             case "baseline" -> Bench.baseline(script);
             case "persist_write" -> persistWrite();
             case "persist_read" -> persistRead();

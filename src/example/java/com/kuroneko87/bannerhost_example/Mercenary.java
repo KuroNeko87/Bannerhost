@@ -28,12 +28,12 @@ import java.util.*;
 public final class Mercenary extends PathfinderMob {
     private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, ExampleMod.ID);
     public static final java.util.function.Supplier<EntityType<Mercenary>> TYPE = TYPES.register("mercenary", () -> EntityType.Builder.<Mercenary>of(Mercenary::new, MobCategory.MISC).sized(0.6F, 1.8F).build("mercenary"));
-    public static void register(IEventBus bus) { TYPES.register(bus); bus.addListener((EntityAttributeCreationEvent e) -> e.put(TYPE.get(), Mob.createMobAttributes().build())); }
+    public static void register(IEventBus bus) { TYPES.register(bus); bus.addListener((EntityAttributeCreationEvent e) -> e.put(TYPE.get(), Mob.createMobAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 3).build())); }
     Mercenary(EntityType<? extends Mercenary> t, Level l) { super(t, l); setPersistenceRequired(); }
 
     // ---- the person ----
 
-    @Nullable public UUID owner, person; public int level = 1; public boolean hungry, medic, civilian;
+    @Nullable public UUID owner, person; public int level = 1; public boolean hungry, medic, civilian, archer;
     /** What an own command item of the mod said last. */
     @Nullable public BlockPos baton;
     @Nullable public static List<CompoundTag> townHall;
@@ -79,16 +79,17 @@ public final class Mercenary extends PathfinderMob {
     // ---- tasks: one place for whoever speaks. The last one counts ----
 
     /** Where somebody from outside wants him, while he still wants it. Asked each time, so it ends as soon as that is over. */
-    @Nullable java.util.function.Supplier<BlockPos> errand;
+    @Nullable java.util.function.Supplier<Vec3> errand;
     public void baton(BlockPos p) { errand = null; setTarget(null); baton = p; }
     @Override protected void registerGoals() {
+        goalSelector.addGoal(0, new MeleeAttackGoal(this, 1.1, true));
         goalSelector.addGoal(1, new Goal() {
             { setFlags(EnumSet.of(Flag.MOVE)); }
             private int again;
-            private BlockPos to() { if (hungry) return null; var p = errand == null ? null : errand.get(); return p != null ? p : baton; }
-            @Override public boolean canUse() { return to() != null && getTarget() == null && to().distToCenterSqr(position()) > 4; }
+            private Vec3 to() { if (hungry) return null; var p = errand == null ? null : errand.get(); return p != null ? p : baton == null ? null : Vec3.atBottomCenterOf(baton); }
+            @Override public boolean canUse() { return to() != null && getTarget() == null && to().distanceToSqr(position()) > 1; }
             @Override public void start() { again = 0; }
-            @Override public void tick() { if (--again <= 0 && to() != null) { again = 5; getNavigation().moveTo(to().getX() + 0.5, to().getY(), to().getZ() + 0.5, 1); } }
+            @Override public void tick() { if (--again <= 0 && to() != null) { again = 5; getNavigation().moveTo(to().x, to().y, to().z, 1); } }
             @Override public void stop() { getNavigation().stop(); }
         });
     }

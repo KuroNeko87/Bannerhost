@@ -99,6 +99,8 @@ public final class Allegiance {
         if (e instanceof Soldier s) side = s.standing.side();
         else if (e instanceof Player p) side = "player:" + p.getUUID();
         else if (e instanceof OwnableEntity o && o.getOwnerUUID() != null) side = "player:" + o.getOwnerUUID();
+        // Soldiers of other mods stand where whoever leads them stands.
+        if (e != null && !(e instanceof Soldier) && !e.level().isClientSide) { var host = com.kuroneko87.bannerhost.host.HostStore.get(); if (host != null && !host.foreign.none() && e instanceof net.minecraft.world.entity.LivingEntity l) { var u = host.foreign.unit(l); if (u != null) side = "player:" + u.owner; } }
         return side == null ? null : PLAYER_FACTION.getOrDefault(side, side);
     }
 

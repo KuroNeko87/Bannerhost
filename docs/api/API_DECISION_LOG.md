@@ -37,3 +37,11 @@
 | D30 | A broken adapter keeps its type | The next one takes over | The settings decide, not an accident. A test's log showed it |
 | D31 | Wrong thread: an exception | Moving the call to the server thread silently | The caller would believe it had happened |
 | D32 | Friend or foe is not registered before API-4 | The event has it already without effect | Nothing public that does nothing |
+| | **API-1 accepted and the deprecation policy approved by the maintainer on 2026-12-31** | | |
+| D33 | The horn on one's own foreign unit takes it in, the next time it picks it. For its owner alone, everybody else's click stays with the mod | A command or a menu | Promised by `Enlistment.BY_HAND`, and it is how soldiers are picked |
+| D34 | A duty stands on the owner's right | A duty needs nobody's right | A patrol would go on after the mod had forbidden command |
+| D35 | Patrols count only those who really march | Everybody in the squad | One hungry or busy unit would hold up the squad for ever |
+| D36 | "At once" ends on arrival or after 10 seconds, by the same order in calm | It lasts as long as the order | After a retreat they would never fight again |
+| D37 | A foreign unit whose leader is gone for 3 seconds stands guard where it is | Bannerhost brings it along like a soldier | Its mod may do so itself, and only its mod may move it between worlds |
+| D38 | The widest unit sets the distance for the whole formation | Each his own | Straight rows, and the arithmetic of formations stays as it is |
+| D39 | Whoever serves in somebody's squad is on his side | Wait for API-4 | Soldiers would strike at a monster in their own ranks |

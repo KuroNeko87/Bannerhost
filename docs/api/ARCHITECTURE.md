@@ -142,7 +142,7 @@ For harm every provider also has a veto. It beats everything, also an order and 
 
 ## Inside Bannerhost
 
-An internal interface `Member` has what the command side needs. `Soldier` implements it himself, without a wrapper and without cost. `Foreign` implements it around an adapter. `Command`, `Ranks`, `Duties`, `Flanks`, `Battles`, the banner and the army screen work with `Member`. Bannerhost's own soldiers keep their identity, their saved data and their behaviour.
+An internal interface `Member` has what the command side needs. `Soldier` implements it himself, without a wrapper and without cost. `Foreign` implements it around an adapter. `Command`, `Ranks`, `Duties`, `Flanks` and the banner work with `Member`, the army screen will. Bannerhost's own soldiers keep their identity, their saved data and their behaviour.
 
 The adapter of an entity type is looked up when an entity joins the world. In each tick nothing is asked. `offer` once for each order, `check` and the owner once a second, `place` at most four times a second.
 

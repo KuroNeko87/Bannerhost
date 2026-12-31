@@ -16,17 +16,21 @@ State: **approved on 2026-12-30** in its second version.
 
 ## API-1 Foundation
 
+State: **accepted on 2026-12-31**. Speed is open and is measured before a merge.
+
 | Criterion | Shown by |
 |---|---|
 | Source set `api` that cannot see Bannerhost's inside, and the artifact for developers | Build |
 | `Soldier` is a `Member`. `Command`, `Ranks`, `Duties`, `Flanks` work with members. `Battles` is about morale only and stays with soldiers until API-6 | Complete suite, old worlds |
-| Not slower than the baseline by more than 5%, measured one after the other | Benchmark |
+| Not slower than the baseline by more than 5% | [Controlled comparison](../BENCHMARK.md), before a merge |
 | Registration of adapters, two for one type, errors inside an adapter | Tests |
 | [Old messages, repetition, lost rights, errors in every method, threads](SAFETY.md), and quick changes between two mods' orders | Tests |
 | Rules for versions, promises and deprecation, and a check that notices changes | [VERSIONING.md](VERSIONING.md), `apiCheck` |
 | An example mod, compiled separately against the artifact, registers a guard | Build and test |
 
 ## API-2 Roster
+
+State: built and tested on 2026-12-31.
 
 | Criterion | Shown by |
 |---|---|
@@ -36,6 +40,8 @@ State: **approved on 2026-12-30** in its second version.
 | Server killed at any moment: no unit twice, none forgotten that its mod still has | Crash tests |
 
 ## API-3 Orders and formations
+
+State: built and tested on 2026-12-31. Pictures come with API-5, when there is something to see on the screens.
 
 | Criterion | Shown by |
 |---|---|

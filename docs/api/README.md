@@ -1,6 +1,6 @@
 # Public Military Command API
 
-Lets other mods put their own soldiers, guards and creatures under Bannerhost's command, while those stay what they are. The design is approved, API-1 is being built, and nothing is released. Not for use yet. Work happens on the branch `feature/public-command-api` and does not touch the road to Bannerhost 1.0.
+Lets other mods put their own soldiers, guards and creatures under Bannerhost's command, while those stay what they are. The design is approved, API-1 to API-3 are built, and nothing is released. Not for use yet. Work happens on the branch `feature/public-command-api` and does not touch the road to Bannerhost 1.0.
 
 | Read | For |
 |---|---|

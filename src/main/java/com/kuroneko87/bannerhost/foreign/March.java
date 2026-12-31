@@ -60,6 +60,13 @@ final class March<T extends PathfinderMob> implements BannerhostApi.Walker<T> {
         }
         @Override public void start() { again = 0; }
         @Override public void stop() { var m = mob.get(); if (m != null) m.getNavigation().stop(); }
-        @Override public void tick() { var m = mob.get(); if (m == null || --again > 0) return; again = 5; var to = to(); if (to != null) m.getNavigation().moveTo(to.x, to.y, to.z, speed); else if (slot != null || !m.getNavigation().isDone()) m.getNavigation().stop(); }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void tick() {
+            var m = mob.get(); var to = m == null ? null : to(); if (m == null) return;
+            if (to == null) { if (!m.getNavigation().isDone()) m.getNavigation().stop(); return; }
+            // Path finding is content with the neighbouring block, all the more for wide mobs. The last steps go straight.
+            if (slot != null && Math.abs(to.y - m.getY()) < 1 && m.position().distanceToSqr(to) < 6) { m.getNavigation().stop(); m.getMoveControl().setWantedPosition(to.x, to.y, to.z, speed); again = 0; }
+            else if (--again <= 0) { again = 5; m.getNavigation().moveTo(to.x, to.y, to.z, speed); }
+        }
     }
 }

@@ -107,9 +107,9 @@ public final class ForeignUnits {
         units.put(k, u); embody(u, e); host.changed();
         return u;
     }
-    private void embody(Unit u, LivingEntity e) { lose(u); u.entity = e; u.state = UnitState.ACTIVE; bodies.put(e, u); u.see(e); u.turn++; }
+    private void embody(Unit u, LivingEntity e) { lose(u); u.entity = e; u.here = new Foreign(this, u, e); u.state = UnitState.ACTIVE; bodies.put(e, u); u.see(e); u.turn++; }
     /** The body no longer stands for him. Command must have been given back before. */
-    private void lose(Unit u) { if (u.entity != null) bodies.remove(u.entity); u.entity = null; u.held = null; u.turn++; }
+    private void lose(Unit u) { if (u.entity != null) bodies.remove(u.entity); u.entity = null; u.here = null; u.held = null; u.paused = false; u.turn++; }
 
     public void assign(Unit.Key k, int squad) { var u = units.get(k); if (u != null && u.serves() && u.squad != squad && squad >= 0 && squad <= Squad.MOST) { u.squad = squad; host.changed(); } }
 
@@ -143,7 +143,7 @@ public final class ForeignUnits {
     private void end(Unit u, Release why) { var o = u.held; var e = u.entity; lose(u); if (o != null && e != null) release(u, e, o, why); }
 
     /** @return what his mod answered, or null if something newer has happened in the meantime */
-    @Nullable private OrderStatus offer(Unit u, MilitaryOrder asked) {
+    @Nullable private OrderStatus offer(Unit u, MilitaryOrder asked, boolean lasting) {
         var e = u.entity; Adapter<LivingEntity> a = of(e); if (a == null) return null;
         var o = asked.again(); int turn = ++u.turn; int errors = a.errors(); u.asking++; OrderStatus s;
         try { s = a.ask(OrderStatus.failed(say("error")), now(), () -> Objects.requireNonNull(a.unit.offer(e, o), "answer")); } finally { u.asking--; }
@@ -156,7 +156,7 @@ public final class ForeignUnits {
         }
         if (u.turn != turn || units.get(u.key) != u) { if (taken) release(u, e, o, Release.NO_ORDER); return null; }
         u.reason = s.reason();
-        if (taken) { u.held = o; u.revoked = false; if (!o.kind().equals(MilitaryOrder.ATTACK)) u.standing = o; host.changed(); }
+        if (taken) { u.held = o; u.revoked = false; u.paused = s.state() == OrderStatus.State.SUSPENDED; u.since = now(); u.alone = 0; if (lasting) u.standing = o; if (u.here != null) u.here.ordered(); host.changed(); }
         return s;
     }
 
@@ -165,18 +165,21 @@ public final class ForeignUnits {
      *
      * @param by the player who gives it, or null for a duty. A duty does not ask again for command that the mod took back
      */
-    public Outcome order(@Nullable ServerPlayer by, Unit.Key k, MilitaryOrder o) {
+    public Outcome order(@Nullable ServerPlayer by, Unit.Key k, MilitaryOrder o) { return order(by, k, o, !o.kind().equals(MilitaryOrder.ATTACK)); }
+    /** @param lasting whether he goes back to it after everything else */
+    private Outcome order(@Nullable ServerPlayer by, Unit.Key k, MilitaryOrder o, boolean lasting) {
         var u = units.get(k); if (u == null) return Outcome.NO_RIGHT;
+        if (by == null && u.revoked) return Outcome.REFUSED;
         var e = u.entity; Adapter<LivingEntity> a = of(k.adapter());
         if (stopped || a == null || e == null || !e.isAlive()) return Outcome.ABSENT;
         int errors = a.errors(); var owner = owner(a, e);
         if (a.errors() != errors) return Outcome.REFUSED; // no answer is not a sale
         if (!u.owner.equals(owner)) { sold(u); return Outcome.NO_RIGHT; }
-        if (by != null) { if (!may(u, a, e, by)) return Outcome.NO_RIGHT; } else if (u.revoked) return Outcome.REFUSED;
+        if (by != null ? !may(u, a, e, by) : !duty(u, a, e)) return Outcome.NO_RIGHT;
         if (!eligible(a, e)) return Outcome.WAITS;
         if (!orders(a, e).contains(o.kind())) return Outcome.CANNOT;
         if (units.get(k) != u || u.entity != e) return Outcome.ABSENT; // one of these questions changed everything
-        var s = offer(u, new MilitaryOrder(o.id(), o.kind(), o.urgency(), by == null ? null : by.getUUID(), o.leader(), o.post(), o.target()));
+        var s = offer(u, new MilitaryOrder(o.id(), o.kind(), o.urgency(), by == null ? null : by.getUUID(), o.leader(), o.post(), o.target()), lasting);
         if (s == null) return Outcome.REFUSED;
         return switch (s.state()) { case ACTIVE, DONE -> Outcome.OBEYS; case SUSPENDED -> Outcome.WAITS; default -> Outcome.REFUSED; };
     }
@@ -185,13 +188,62 @@ public final class ForeignUnits {
         boolean own = p.getUUID().equals(u.owner), lent = lent(u, p.getUUID());
         return (own || lent) && a.ask(false, now(), () -> a.unit.mayCommand(e, p, lent));
     }
-    private boolean lent(Unit u, UUID p) { return u.squad > 0 && host.squad(u.owner, u.squad).grants(p, Squad.ORDERS); }
+    /** A duty stands on the owner's right, if his mod can be asked about him. */
+    private boolean duty(Unit u, Adapter<LivingEntity> a, LivingEntity e) { var p = server.getPlayerList().getPlayer(u.owner); return p == null || a.ask(false, now(), () -> a.unit.mayCommand(e, p, false)); }
+    boolean lent(Unit u, UUID p) { return u.squad > 0 && host.squad(u.owner, u.squad).grants(p, Squad.ORDERS); }
     /** Whether whoever gave this order could still give it. Somebody who is away cannot be asked about by his mod, but his squad right can. */
     private boolean stands(Unit u, Adapter<LivingEntity> a, LivingEntity e, MilitaryOrder o) {
-        if (o.issuer() == null) return true;
+        if (o.issuer() == null) return duty(u, a, e);
         var p = server.getPlayerList().getPlayer(o.issuer());
         return p != null ? may(u, a, e, p) : o.issuer().equals(u.owner) || lent(u, o.issuer());
     }
+
+    // ---- for the command side ----
+
+    /** Whoever gives orders at this moment. Null for duties. */
+    @Nullable private ServerPlayer speaker;
+    private record Answer(Outcome what, @Nullable Component why) {}
+    private final Map<Unit, Answer> answers = new LinkedHashMap<>();
+    @Nullable ServerPlayer speaker() { return speaker; }
+
+    /** Everything ordered in between is ordered by this player. */
+    public void speaking(ServerPlayer p, Runnable orders) {
+        var before = speaker; if (before == null) answers.clear();
+        speaker = p; try { orders.run(); } finally { speaker = before; }
+    }
+    /** @return how many did not obey the last orders. The player is told why. */
+    public int refusals(ServerPlayer p) {
+        var why = new LinkedHashMap<Component, Integer>(); int n = 0;
+        for (var x : answers.values()) if (x.what != Outcome.OBEYS) { n++; why.merge(x.why == null ? say("no_answer") : x.why, 1, Integer::sum); }
+        int lines = 0; for (var x : why.entrySet()) if (lines++ < 4) p.sendSystemMessage(Component.translatable("bannerhost.horn.refused", x.getValue(), x.getKey()));
+        answers.clear();
+        return n;
+    }
+    boolean refusedNow(Unit u) { var x = speaker == null ? null : answers.get(u); return x != null && x.what != Outcome.OBEYS && x.what != Outcome.WAITS; }
+
+    Outcome tell(Unit u, MilitaryOrder o, boolean lasting) {
+        // What follows from an order by itself, like the strike after going round, is still the order of whoever gave it.
+        var by = speaker != null || u.held == null || u.held.issuer() == null || lasting ? speaker : server.getPlayerList().getPlayer(u.held.issuer());
+        var said = order(by, u.key, o, lasting);
+        if (speaker != null) answers.put(u, new Answer(said, switch (said) { case OBEYS -> null; case CANNOT -> say("cannot"); case NO_RIGHT -> say("no_right"); case ABSENT -> say("absent"); case WAITS -> u.reason != null ? u.reason : say("not_military"); case REFUSED -> u.reason; }));
+        return said;
+    }
+    Outcome cannot(Unit u) { if (speaker != null) answers.put(u, new Answer(Outcome.CANNOT, say("cannot"))); return Outcome.CANNOT; }
+    void free(Unit u) { drop(u, Release.NO_ORDER); u.standing = null; u.reason = null; host.changed(); }
+    @Nullable net.minecraft.server.level.ServerLevel level(String dimension) { return host.level(dimension); }
+    Set<ResourceLocation> abilities(Unit u) { Adapter<LivingEntity> a = of(u.entity); return a == null ? Set.of() : orders(a, u.entity); }
+
+    @Nullable LivingEntity target(Unit u) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; return a == null || a.combat == null ? null : a.ask(null, now(), () -> a.combat.target(e)); }
+    @Nullable com.kuroneko87.bannerhost.api.formation.FormationMember.Shape shape(Unit u) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; return a == null || a.formation == null ? null : a.ask(null, now(), () -> Objects.requireNonNull(a.formation.shape(e), "shape")); }
+    void place(Unit u, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 facing, boolean hold) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; if (a != null && a.formation != null) a.ask(null, now(), () -> { a.formation.place(e, at, facing, hold); return null; }); }
+    void leave(Unit u) { Adapter<LivingEntity> a = of(u.entity); var e = u.entity; if (a != null && a.formation != null) a.ask(null, now(), () -> { a.formation.leave(e); return null; }); }
+
+    public boolean none() { return bodies.isEmpty(); }
+    public Collection<Foreign> here() { var out = new ArrayList<Foreign>(bodies.size()); for (var u : units.values()) if (u.here != null) out.add(u.here); return out; }
+    @Nullable public Unit byMember(UUID id) { for (var u : units.values()) if (u.member.equals(id)) return u; return null; }
+    /** Whether this creature has an adapter at all, whoever owns it. */
+    public boolean known(LivingEntity e) { return of(e) != null; }
+    public boolean owns(ServerPlayer p, LivingEntity e) { Adapter<LivingEntity> a = of(e); return a != null && p.getUUID().equals(owner(a, e)); }
 
     // ---- the world ----
 
@@ -241,8 +293,11 @@ public final class ForeignUnits {
     private void resume(Unit u, Adapter<LivingEntity> a, LivingEntity e) {
         var o = u.standing; if (o == null || u.revoked || u.held != null || !eligible(a, e)) return;
         if (!stands(u, a, e, o)) { u.standing = null; u.reason = say("no_right"); host.changed(); return; }
-        if (u.standing == o && u.entity == e && orders(a, e).contains(o.kind())) offer(u, o);
+        if (u.standing == o && u.entity == e && orders(a, e).contains(o.kind())) offer(u, calmly(o), true);
     }
+
+    /** The same without the haste, which was for one moment only. */
+    private static MilitaryOrder calmly(MilitaryOrder o) { return o.urgency() != MilitaryOrder.Urgency.AT_ONCE ? o : new MilitaryOrder(o.id(), o.kind(), MilitaryOrder.Urgency.COMMAND, o.issuer(), o.leader(), o.post(), o.target()); }
 
     public void tick() {
         if (stopped) return;
@@ -280,11 +335,22 @@ public final class ForeignUnits {
         if (s == null || u.turn != turn || u.held != o) return;
         u.reason = s.reason();
         switch (s.state()) {
-            case ACTIVE, SUSPENDED -> {}
+            case ACTIVE, SUSPENDED -> {
+                u.paused = s.state() == OrderStatus.State.SUSPENDED;
+                if (u.standing != o) return;
+                // Back at his place, or long enough on the way: he may fight again.
+                if (o.urgency() == MilitaryOrder.Urgency.AT_ONCE && (now() - u.since > 200 || o.post() != null && o.post().pos().distToCenterSqr(e.position()) < 9 || u.here.slot() != null && u.here.slot().distanceToSqr(e.position()) < 4)) { offer(u, calmly(o), true); return; }
+                // A leader who has left the world, died or gone elsewhere without him. His mod has a moment to bring him along.
+                if (o.leader() != null) {
+                    var p = server.getPlayerList().getPlayer(o.leader());
+                    if (p != null && p.isAlive() && p.level() == e.level()) u.alone = 0;
+                    else if (++u.alone >= 3) offer(u, new MilitaryOrder(o.id(), MilitaryOrder.GUARD, MilitaryOrder.Urgency.ROUTINE, null, null, net.minecraft.core.GlobalPos.of(e.level().dimension(), e.blockPosition()), null), true);
+                }
+            }
             case REVOKED -> { u.held = null; u.turn++; u.revoked = true; u.standing = null; host.changed(); }
             default -> { // over: the order before it, or his own life
                 if (u.standing == o) { u.standing = null; host.changed(); }
-                if (u.standing != null) { u.held = null; var next = u.standing; if (!stands(u, a, e, next) || !accepted(offer(u, next))) { release(u, e, o, Release.NO_ORDER); } }
+                if (u.standing != null) { u.held = null; var next = u.standing; if (!stands(u, a, e, next) || !accepted(offer(u, calmly(next), true))) { release(u, e, o, Release.NO_ORDER); } }
                 else drop(u, Release.NO_ORDER);
             }
         }
@@ -330,6 +396,7 @@ public final class ForeignUnits {
         return l;
     }
     public void load(ListTag l) {
+        answers.clear();
         units.clear(); unread.clear(); bodies.clear(); arriving.clear(); hints.clear(); stopped = false;
         for (var x : l) { var t = (CompoundTag) x; var u = Unit.load(t); if (u == null || units.putIfAbsent(u.key, u) != null) unread.add(t.copy()); }
         if (!unread.isEmpty()) Bannerhost.LOG.warn("{} units of other mods could not be read and are kept as they are", unread.size());

@@ -33,8 +33,10 @@ The API counts for itself: `BannerhostApi.GENERATION` and `LEVEL`. The file is c
 
 ### Deprecation
 
+Approved by the maintainer on 2026-12-31.
+
 1. The old way is marked `@Deprecated(since = "<generation>.<level>", forRemoval = true)`, with the new way in its Javadoc and in the change log. It goes on working.
-2. It stays for **at least two minor versions of Bannerhost and at least three months**, whichever is longer.
+2. It stays for **at least two versions of Bannerhost and three months**, whichever is longer.
 3. It goes with the next generation. The change log has a section on how to move over.
 
 A fault that endangers worlds or servers can force a faster way. Then the change log says so at the top.

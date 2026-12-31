@@ -19,6 +19,19 @@ public final class HostEvents {
 
     @SubscribeEvent public static void open(ServerAboutToStartEvent e) { HostStore.open(e.getServer()); }
     @SubscribeEvent(priority = EventPriority.HIGHEST) public static void started(ServerStartedEvent e) { if (HostStore.get() != null) HostStore.get().recover(); }
+    /** The horn on somebody else's soldier takes him in, or picks him if he is in already. Only for his owner, so nobody else's click changes its meaning. */
+    @SubscribeEvent public static void horn(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) {
+        var host = HostStore.get();
+        if (host == null || !(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) || !(e.getItemStack().getItem() instanceof com.kuroneko87.bannerhost.item.CommandHornItem horn) || p.isSecondaryUseActive() || !(e.getTarget() instanceof net.minecraft.world.entity.LivingEntity x) || !host.foreign.owns(p, x)) return;
+        // The same click arrives a second time as "use the horn".
+        if (!p.getCooldowns().isOnCooldown(horn)) {
+            p.getCooldowns().addCooldown(horn, 10);
+            var u = host.foreign.unit(x);
+            if (u != null && u.here() != null) { boolean now = Command.pick(p, u.here()); p.displayClientMessage(net.minecraft.network.chat.Component.translatable(now ? "bannerhost.horn.picked" : "bannerhost.horn.unpicked", x.getName(), Command.picked(p)), true); }
+            else { var why = host.foreign.enlist(p, x); p.displayClientMessage(why == null ? net.minecraft.network.chat.Component.translatable("bannerhost.unit.taken_in", x.getName()) : net.minecraft.network.chat.Component.translatable("bannerhost.unit.not_taken_in", x.getName(), why), true); }
+        }
+        e.setCanceled(true); e.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
+    }
     @SubscribeEvent(priority = EventPriority.HIGHEST) public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e) { if (HostStore.get() != null) HostStore.get().foreign.stop(); }
     @SubscribeEvent(priority = EventPriority.LOWEST) public static void joined(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) { if (!e.getLevel().isClientSide && HostStore.get() != null) HostStore.get().foreign.joined(e.getEntity()); }
     @SubscribeEvent public static void gone(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) { if (!e.getLevel().isClientSide && HostStore.get() != null) HostStore.get().foreign.left(e.getEntity()); }

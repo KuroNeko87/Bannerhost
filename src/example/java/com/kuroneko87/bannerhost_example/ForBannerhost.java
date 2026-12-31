@@ -2,9 +2,10 @@
 package com.kuroneko87.bannerhost_example;
 
 import com.kuroneko87.bannerhost.api.RegisterUnitsEvent;
+import com.kuroneko87.bannerhost.api.formation.FormationMember;
 import com.kuroneko87.bannerhost.api.order.*;
 import com.kuroneko87.bannerhost.api.unit.*;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -16,10 +17,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 /** Everything between the two mods. */
-public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource<Mercenary> {
+public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource<Mercenary>, FormationMember<Mercenary>, Combatant<Mercenary> {
     public static final ResourceLocation MERCENARY = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "mercenary"), WOLF = ResourceLocation.fromNamespaceAndPath(ExampleMod.ID, "wolf");
     static void register(IEventBus bus) {
-        bus.addListener((RegisterUnitsEvent e) -> { var a = new ForBannerhost(); e.unit(MERCENARY, Mercenary.TYPE.get(), a).person(a); e.unit(WOLF, EntityType.WOLF, new WolfGuard()); });
+        bus.addListener((RegisterUnitsEvent e) -> { var a = new ForBannerhost(); e.unit(MERCENARY, Mercenary.TYPE.get(), a).person(a).formation(a).combat(a);
+            var w = new WolfGuard(); e.unit(WOLF, EntityType.WOLF, w).formation(w); });
     }
 
     /** Players whom this mod itself lets command somebody of this owner, such as a team. */
@@ -36,7 +38,7 @@ public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource
     @Override public boolean eligible(Mercenary m) { return m.owner != null && !m.civilian; }
     @Override public UUID owner(Mercenary m) { return m.owner; }
     @Override public boolean mayCommand(Mercenary m, ServerPlayer p, boolean lent) { return m.owner != null && (p.getUUID().equals(m.owner) || TEAMS.contains(List.of(m.owner, p.getUUID()))); }
-    @Override public Set<ResourceLocation> orders(Mercenary m) { return m.medic ? Set.of(MilitaryOrder.GUARD) : Set.of(MilitaryOrder.GUARD, MilitaryOrder.ATTACK); }
+    @Override public Set<ResourceLocation> orders(Mercenary m) { return m.medic ? Set.of(MilitaryOrder.FOLLOW, MilitaryOrder.GUARD) : Set.of(MilitaryOrder.FOLLOW, MilitaryOrder.GUARD, MilitaryOrder.ATTACK); }
 
     @Override public OrderStatus offer(Mercenary m, MilitaryOrder o) {
         offers++; LivingEntity foe = null;
@@ -44,10 +46,23 @@ public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource
             foe = ((ServerLevel) m.level()).getEntity(o.target()) instanceof LivingEntity x ? x : null;
             if (foe == null || foe instanceof Mercenary x && Objects.equals(x.owner, m.owner)) return OrderStatus.rejected(Component.literal("a friend"));
         }
-        seat(m).take(o, now(m)); m.baton = null; m.setTarget(foe); m.errand = () -> post(m);
+        seat(m).take(o, now(m)); SLOTS.remove(m); m.baton = null; m.setTarget(foe); m.errand = () -> to(m);
         return how(m);
     }
-    @Nullable private static BlockPos post(Mercenary m) { var o = seat(m).order(now(m)); return o == null || o.post() == null ? null : o.post().pos(); }
+    /** His place in the ranks, or else where the order sends him. */
+    @Nullable private static Vec3 to(Mercenary m) {
+        var o = seat(m).order(now(m)); if (o == null) return null;
+        if (SLOTS.containsKey(m)) return SLOTS.get(m);
+        if (o.post() != null) return Vec3.atBottomCenterOf(o.post().pos());
+        var leader = o.leader() == null ? null : m.level().getPlayerByUUID(o.leader());
+        return leader == null || leader.distanceToSqr(m) < 16 ? null : leader.position();
+    }
+    private static final Map<Mercenary, Vec3> SLOTS = new WeakHashMap<>();
+    @Nullable public static Vec3 slot(Mercenary m) { return SLOTS.get(m); }
+    @Override public Shape shape(Mercenary m) { return new Shape(m.archer ? Role.RANGED : Role.MELEE, 1.5); }
+    @Override public void place(Mercenary m, Vec3 at, Vec3 facing, boolean hold) { SLOTS.put(m, at); }
+    @Override public void leave(Mercenary m) { SLOTS.remove(m); }
+    @Override public LivingEntity target(Mercenary m) { return m.getTarget(); }
     private static OrderStatus how(Mercenary m) { return m.hungry ? OrderStatus.suspended(Component.literal("hungry")) : OrderStatus.ACTIVE; }
 
     @Override public OrderStatus check(Mercenary m, MilitaryOrder o) {
@@ -56,7 +71,7 @@ public final class ForBannerhost implements UnitAdapter<Mercenary>, PersonSource
     }
     @Override public void release(Mercenary m, MilitaryOrder o, Release why) {
         if (!seat(m).leave(o) || m.errand == null) return; // an old message, or the baton has already taken him
-        m.errand = null; m.setTarget(null); m.getNavigation().stop();
+        SLOTS.remove(m); m.errand = null; m.setTarget(null); m.getNavigation().stop();
     }
 
     @Override public UUID personOf(Mercenary m) { return m.person; }

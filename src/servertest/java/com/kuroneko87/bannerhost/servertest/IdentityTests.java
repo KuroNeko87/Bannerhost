@@ -147,13 +147,19 @@ final class IdentityTests {
     }
     static UUID annId;
     static void before() {
-        try { Company.clear(); var l = NbtIo.read(path("list")); for (var k : l.getAllKeys()) if (k.equals("Ann")) annId = l.getUUID(k); else Company.BODIES.put(UUID.fromString(k), l.getUUID(k)); }
+        try { Company.clear(); var l = NbtIo.read(path("list")); for (var k : l.getAllKeys()) if (k.equals("Ann")) annId = l.getUUID(k); else Company.BODIES.put(UUID.fromString(k), l.getUUID(k));
+            // As if a newer version had written the file in the meantime.
+            var t = NbtIo.readCompressed(future(""), NbtAccounter.unlimitedHeap()); t.putInt("DataVersion", 99); var x = new CompoundTag(); x.putString("Siege", "engines"); t.put("Future", x); NbtIo.writeCompressed(t, future(""));
+        }
         catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
     }
+    static Path future(String end) { return Path.of("world", "data", "bannerhost.dat" + end); }
+    static CompoundTag open(Path p) { try { return NbtIo.readCompressed(p, NbtAccounter.unlimitedHeap()); } catch (java.io.IOException e) { return new CompoundTag(); } }
     static void read(Script t) {
         t.section("unit over a restart").run(() -> { at = PLACE; roster = HostStore.get().foreign; }).until(200, () -> roster.units().stream().anyMatch(e -> e.state == UnitState.ACTIVE)).pause(20)
          .check("the one who slept is awake, in his squad and under his order", () -> { var e = roster.units().stream().filter(x -> x.state == UnitState.ACTIVE).findFirst().orElseThrow(); person = e.key.person(); return e.squad == 3 && e.held() != null && ForBannerhost.order(Company.find(person)) != null; }, IdentityTests::say)
          .run(() -> { var chest = (ChestBlockEntity) level.getBlockEntity(PLACE.offset(0, 0, 5)); b = Mercenary.unpack(level, spot(4, 0), chest.getItem(0), annId); c = Mercenary.unpack(level, spot(5, 0), chest.getItem(1), annId); }).pause(25)
-         .check("the one in the chest comes back once", () -> (roster.unit(b) != null) && roster.unit(b).squad == 5 && roster.unit(c) == null, IdentityTests::say);
+         .check("the one in the chest comes back once", () -> (roster.unit(b) != null) && roster.unit(b).squad == 5 && roster.unit(c) == null, IdentityTests::say)
+         .run(() -> { HostStore.touch(); server.saveEverything(true, true, true); }).check("a file from a newer version is kept, and what this one does not know is written back", () -> open(future("_newer")).getInt("DataVersion") == 99 && open(future("")).getCompound("Future").getString("Siege").equals("engines") && open(future("")).getList("Units", Tag.TAG_COMPOUND).size() == 2, () -> open(future("")).getAllKeys());
     }
 }

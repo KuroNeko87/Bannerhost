@@ -31,7 +31,7 @@ final class Ranks {
         var members = new HashMap<Squad, List<Member>>();
         for (var s : host.members()) {
             var q = host.squadOf(s);
-            if (q == null || q.formation == Formation.NONE || !s.isAlive() || s.order().kind() == Order.Kind.FREE || !s.order().equals(q.order)) { s.leaveRanks(); continue; }
+            if (q == null || q.formation == Formation.NONE || !s.isAlive() || !s.formed() || s.order().kind() == Order.Kind.FREE || !s.order().equals(q.order)) { s.leaveRanks(); continue; }
             members.computeIfAbsent(q, k -> new ArrayList<>()).add(s);
         }
         // Several squads behind one leader march one after the other.
@@ -74,31 +74,35 @@ final class Ranks {
         for (var s : all) roles.put(s, s.row());
         all.sort(Comparator.<Member>comparingInt(roles::get).thenComparing(s -> s.memberId()));
         var signature = new StringBuilder(form.name());
+        // Everybody gets as much room as the widest needs, or the rows would not be straight.
+        var widest = all.stream().max(Comparator.comparingDouble(Member::room)).orElseThrow(); double wide = widest.room() / Member.ROOM; signature.append(wide).append(' ');
         for (var s : all) signature.append(s.getId()).append(':').append(roles.get(s)).append(' ');
         boolean again = !signature.toString().equals(q.signature);
-        if (again) { q.signature = signature.toString(); assign(q, form, all, roles, base); }
+        if (again) { q.signature = signature.toString(); assign(q, form, all, roles, base, wide); }
         else if (q.placedAt != null && q.placedAt.distanceToSqr(base) < 0.25 && q.placedX * q.fx + q.placedZ * q.fz > 0.99 && now - q.placedTick < 40) return;
         q.placedAt = base; q.placedX = q.fx; q.placedZ = q.fz; q.placedTick = now;
         int without = 0;
         for (var s : all) {
             var i = q.places.get(s.memberId());
-            var at = i == null ? null : ground(l, base, q.spots.get(i), q);
+            var at = i == null ? null : ground(l, base, q.spots.get(i), q, s);
             if (at == null) { without++; s.leaveRanks(); } else s.takeRank(at, q.fx, q.fz, q.hold);
         }
         if (without * 3 > all.size() && form != Formation.COLUMN) { q.narrowUntil = now + NARROW; place(q, l, base, all, now); }
-        else if (form != q.formation && without * 3 <= all.size() && q.narrowUntil - now <= EVERY && !fits(q, l, base, all.size() - shooters(all, roles), shooters(all, roles))) q.narrowUntil = now + NARROW;
+        else if (form != q.formation && without * 3 <= all.size() && q.narrowUntil - now <= EVERY && !fits(q, l, base, all.size() - shooters(all, roles), shooters(all, roles), widest)) q.narrowUntil = now + NARROW;
     }
     private static int shooters(List<Member> all, Map<Member, Integer> roles) { return (int) all.stream().filter(s -> roles.get(s) >= Member.ARCHERS).count(); }
 
-    private static boolean fits(Squad q, ServerLevel l, Vec3 base, int fighters, int shooters) {
-        var spots = q.formation.spots(fighters, shooters);
-        return spots.stream().filter(x -> ground(l, base, x, q) == null).count() * 3 <= spots.size();
+    private static boolean fits(Squad q, ServerLevel l, Vec3 base, int fighters, int shooters, Member widest) {
+        var spots = spots(q.formation, fighters, shooters, widest.room() / Member.ROOM);
+        return spots.stream().filter(x -> ground(l, base, x, q, widest) == null).count() * 3 <= spots.size();
     }
 
+    static List<Formation.Spot> spots(Formation f, int fighters, int shooters, double wide) { var s = f.spots(fighters, shooters); return wide <= 1 ? s : s.stream().map(x -> new Formation.Spot(x.right() * wide, x.back() * wide, x.row())).toList(); }
+
     /** Everyone to a place in his row, left to left and right to right, so that nobody has to cross the others. */
-    private static void assign(Squad q, Formation form, List<Member> all, Map<Member, Integer> roles, Vec3 base) {
+    private static void assign(Squad q, Formation form, List<Member> all, Map<Member, Integer> roles, Vec3 base, double wide) {
         int back = shooters(all, roles);
-        q.spots = form.spots(all.size() - back, back);
+        q.spots = spots(form, all.size() - back, back, wide);
         q.places.clear();
         for (int i = 0; i < all.size(); ) {
             int row = q.spots.get(i).row(), end = i;
@@ -115,14 +119,14 @@ final class Ranks {
 
     /** Solid ground at that spot that the squad can see from its middle, so nobody lines up in the house next door. */
     @Nullable
-    private static Vec3 ground(ServerLevel l, Vec3 base, Formation.Spot spot, Squad q) {
+    private static Vec3 ground(ServerLevel l, Vec3 base, Formation.Spot spot, Squad q, Member who) {
         double x = base.x - q.fz * spot.right() - q.fx * spot.back(), z = base.z + q.fx * spot.right() - q.fz * spot.back();
         var near = BlockPos.containing(x, base.y + 0.1, z);
         if (!l.isLoaded(near)) return null;
         int reach = 1 + (int) Math.min(4, (Math.abs(spot.right()) + spot.back()) / 2);
         for (int i = 0; i <= reach * 2; i++) {
             var p = near.above(i % 2 == 0 ? -i / 2 : (i + 1) / 2);
-            if (!l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) || !l.getFluidState(p).isEmpty() || !l.noCollision(Bannerhost.SOLDIER.get().getSpawnAABB(x, p.getY(), z))) continue;
+            if (!l.getBlockState(p.below()).isFaceSturdy(l, p.below(), Direction.UP) || !l.getFluidState(p).isEmpty() || !l.noCollision(who.box(new Vec3(x, p.getY(), z)))) continue;
             var at = new Vec3(x, p.getY(), z);
             var from = base.add(0, 1.6, 0); var to = at.add(0, 1.6, 0);
             if (from.distanceToSqr(to) > 0.01 && l.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() != HitResult.Type.MISS) return null;
