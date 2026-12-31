@@ -39,7 +39,7 @@ The rules inside are Ancient Warfare's: food and hunger before the order, protec
 
 ## The bridge
 
-A small mod of its own, `bannerhost_ancientwarfare`, needing both, with one adapter. Written against the public classes only. **Begun on 2026-12-31**, in a project of its own: version 0.2.0 gives orders with both unmodified mods, 65 of 65 checks.
+A small mod of its own, `bannerhost_ancientwarfare`, needing both, with one adapter. Written against the public classes only. **Begun on 2026-12-31**, in a project of its own: version 0.2.0 gives orders with both unmodified mods, 75 of 75 checks as of 0.3.0, which adds friend and foe among players. Factions wait for a public question in Ancient Warfare.
 
 Before that, the rules were tried with a stand-in: an example mod with the same rules for persons, contracts, copies, owners, teams, hunger, baton and town hall, see [API_TEST_MATRIX.md](API_TEST_MATRIX.md).
 

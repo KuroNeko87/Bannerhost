@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Works | Everything in the [guide for developers](guide/DEVELOPERS.md) and the [guide for packs](guide/PACKS.md) |
-| First consumer | [A bridge to Ancient Warfare](https://github.com/KuroNeko87/bannerhost-ancientwarfare), a mod of its own, runs with both unmodified mods: roster, orders, formations, patrol and garrison, 65 of 65 checks. Experimental, not released. The API did not have to change for it |
+| First consumer | [A bridge to Ancient Warfare](https://github.com/KuroNeko87/bannerhost-ancientwarfare), a mod of its own, runs with both unmodified mods: roster, orders, formations, patrol and garrison, 75 of 75 checks. Experimental, not released. Orders needed no change of the API. Friend and foe needed one addition, `serves`, now in 1.2 |
 
 ## Open before a merge
 
