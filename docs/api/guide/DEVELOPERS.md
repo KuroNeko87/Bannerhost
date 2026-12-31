@@ -18,7 +18,7 @@ dependencies { compileOnly files('libs/bannerhost-api-1.21.1-1.1.jar') }
 [[dependencies.your_mod]]
 modId="bannerhost"
 type="optional"
-versionRange="[1.1,)"
+versionRange="[1.1.0-alpha.1,)"
 ordering="AFTER"
 side="BOTH"
 ```

@@ -53,3 +53,4 @@
 | D44 | Profiles and settings only restrict | A pack can add orders or creatures | The mod alone knows what its unit can do |
 | D45 | Foreign units do not count towards the limit of soldiers unless the server says so | They count | Changes nothing for existing worlds. Their own mod has limits of its own |
 | D46 | `relationship` and `mayHarm` can be asked | Only Bannerhost asks | A mercenary in a squad has to know whom it spares |
+| D47 | The branch with the API is called 1.1.0-alpha.1 | The same number as the release line | Two different mods with one number: the first consumer ran into it |
