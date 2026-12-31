@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Is this version slower than an earlier one?  python3 tools/compare.py <earlier commit> [pairs, 6 as delivered]
+"""Is this version slower than an earlier one?  python3 tools/compare.py <earlier commit> [pairs, 16 as delivered]
 
 Method: docs/BENCHMARK.md. Needs Linux, git and a tree that builds (libs/ filled)."""
 import os, pathlib, random, re, shutil, statistics as st, subprocess, sys, time
@@ -8,7 +8,7 @@ LIMIT = 1.05
 # Java compiles in the foreground and collects garbage in one way, or each run would be a little different program.
 QUIET = dict(os.environ, JAVA_TOOL_OPTIONS="-Xbatch -XX:+UseSerialGC -XX:-UseAdaptiveSizePolicy", _JAVA_OPTIONS="")
 here = pathlib.Path(__file__).resolve().parent.parent
-ref = sys.argv[1]; most = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+ref = sys.argv[1]; most = int(sys.argv[2]) if len(sys.argv) > 2 else 16
 old = here.parent / (here.name + "-reference")
 T = "src/servertest/java/com/kuroneko87/bannerhost/servertest/"
 

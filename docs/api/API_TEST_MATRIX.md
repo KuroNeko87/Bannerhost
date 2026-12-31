@@ -27,7 +27,7 @@
 | Four rules broken on purpose: old releases count, command never runs out, rights are asked only once, newer orders in the middle are overlooked | API-1 | Noticed each time, by 3 to 5 tests |
 | Speed against the version before, five runs each | API-1 | [Not decided](audits/2026-12-31-api1.md) |
 | Temporary units, duties that need the owner's right, a file from a newer version, unknown entries | API-2 | Passed |
-| Server killed at a random moment, with saves whole and half done before it, the same world again each time | API-2 | Passed four times. More runs follow |
+| Server killed at a random moment, with saves whole and half done before it, the same world again each time | API-2 | Passed in 8 of 8 checks. A ninth failed because the world had been deleted between the runs, a fault of the test, corrected |
 | Mixed squad of soldiers and mercenaries: joining, strength, one side, every order of the horn, all five formations, archers behind, on the march | API-3 | Passed |
 | Attack and back into line. Retreat at once, and calm again in place. Regroup. Flank with somebody who cannot attack | API-3 | Passed |
 | Patrol with one who has another task and one who is hungry: nobody waits, nobody is taken away. Garrison posts | API-3 | Passed |
