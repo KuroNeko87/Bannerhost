@@ -4,14 +4,14 @@ The API for other mods and Ancient Warfare are not on this list and do not hold 
 
 | | | State |
 |---|---|---|
-| Guides: player, prices, settings, modpacks | [guide](../guide/PLAYER_GUIDE.md) | Written. Pictures are missing |
+| Guides: player, prices, settings, modpacks | [guide](../guide/PLAYER_GUIDE.md) | Written, with pictures of the screens. Pictures of an army in a real landscape are still wanted for the mod pages |
 | Change log | [CHANGELOG.md](../../CHANGELOG.md) | Written |
 | Text for the release pages | [PAGE.md](PAGE.md) | Draft |
 | Several real players | [MULTIPLAYER_TEST.md](MULTIPLAYER_TEST.md) | Being arranged |
 | Balance of a longer game | The same page | Open |
 | Better Combat and the GPL | [LICENSING.md](../LICENSING.md) | **Decided on 2026-12-31**: optional interoperability stays, no exception |
 | Known faults listed on GitHub | | Open |
-| Wiki pages from the guides | | When the pictures are there |
+| Wiki pages from the guides | | Next |
 
 ## Release candidate
 
