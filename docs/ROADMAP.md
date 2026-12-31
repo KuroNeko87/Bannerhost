@@ -80,7 +80,7 @@ No new features.
 
 | Criterion | Shown by |
 |---|---|
-| Wiki with player guide, class and equipment reference, settings, and a guide for modpack makers. **Written in [guide](guide/PLAYER_GUIDE.md) on 2026-12-30**, pictures and the wiki itself are missing | Published pages |
+| Wiki with player guide, class and equipment reference, settings, and a guide for modpack makers. **Written on 2026-12-31**, see [the checklist](release/CHECKLIST.md) | Published pages |
 | No known fault that loses soldiers, equipment or worlds. All other known faults are listed | Issue list |
 | License questions settled, sources and credits complete | [LICENSING.md](LICENSING.md), [THIRD_PARTY.md](THIRD_PARTY.md) |
 | Release pages, change log and jar built from a tagged revision | Release |

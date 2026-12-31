@@ -2,6 +2,12 @@
 
 For Minecraft 1.21.1, NeoForge. Worlds of 0.4 and later load in every newer version.
 
+## 1.0.0-rc.1, release candidate, not published
+
+- No new features and no changes to the game since 0.9.2.
+- Guides for players, servers and modpacks, price list, wiki.
+- The number of the version is right everywhere.
+
 ## 0.9.2
 
 - Large armies cost much less time and memory.
