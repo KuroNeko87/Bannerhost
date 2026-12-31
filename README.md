@@ -1,4 +1,4 @@
-# Bannerhost
+<h1 align="center"><img src="docs/branding/logo.png" alt="Bannerhost" width="800"></h1>
 
 Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge. New features go into the branch `1.21.1` for NeoForge.
 
@@ -18,6 +18,8 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [PHASE1.md](docs/PHASE1.md) | The playable foundation |
 | [PHASE2.md](docs/PHASE2.md) | Squads and formations, current phase |
 | [THIRD_PARTY.md](docs/THIRD_PARTY.md) | Licenses, checksums and source revisions |
+
+<p align="center"><img src="docs/branding/divider.png" alt="" width="800"></p>
 
 ## Playing
 
@@ -40,6 +42,8 @@ Java 17. Third-party jars are not included. Put these in `libs/`, then run `grad
 | `cloth-config-11.1.165-forge.jar` | 11.1.165 |
 
 Verified with Gradle 8.8, Forge 47.4.32 and Java 17.
+
+<p align="center"><img src="docs/branding/divider.png" alt="" width="800"></p>
 
 ## Credits
 
