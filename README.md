@@ -68,5 +68,6 @@ Java 21. Third-party jars are not included. Put these in `libs/`, then run `grad
 - Inspired by *Mine & Blade: Commander* by Nerd-Boy. All code and assets here are original.
 - Bannerhost by KuroNeko87.
 - Development of this mod was assisted by Claude AI.
+- Logo and banners were made with AI image generation.
 
 License: GPL-3.0-only. Other projects' licenses: [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
