@@ -86,14 +86,7 @@ Use it on the ground to name a rally point. Soldiers within 48 blocks come to it
 
 A soldier earns experience by fighting. After 40 a recruit can be promoted on his screen for a little gold, later steps need 100 or 150. All steps, recruits and equipment with their prices are in the [price list](PRICES.md).
 
-```
-Recruit ─┬─ Militia ─┬─ Man at Arms ─┬─ Knight        shield wall
-         │           │               └─ Sellsword     fast, two weapons
-         │           └─ Spearman ────┬─ Pikeman       stops a charge
-         │                           └─ Halberdier    beats down shields
-         └─ Hunter ──┬─ Archer ───────── Marksman     longest range
-                     └─ Crossbowman ──── Arbalestier  hits hardest
-```
+![Recruit becomes Militia or Hunter. Militia: Man at Arms, then Knight or Sellsword, and Spearman, then Pikeman or Halberdier. Hunter: Archer, then Marksman, and Crossbowman, then Arbalestier](img/class-tree.png)
 
 With Wizards, Paladins & Priests and Archers there are also mages, healers, paladins and rangers. Every class is explained in [CLASSES.md](../CLASSES.md).
 

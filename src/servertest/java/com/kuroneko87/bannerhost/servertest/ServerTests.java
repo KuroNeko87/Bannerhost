@@ -76,6 +76,7 @@ public final class ServerTests {
         script.print("ENVIRONMENT Java " + System.getProperty("java.version") + ", NeoForge " + net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion.getVersion() + ", " + net.neoforged.fml.ModList.get().size() + " mods, " + (server.isDedicatedServer() ? "dedicated server" : "client"));
         String mode = mode();
         switch (mode) {
+            case "portraits" -> { ClientScenes.waitForPlayer(script); Portraits.add(script); }
             case "pictures" -> { ClientScenes.waitForPlayer(script); ClientScenes.add(script); }
             case "client" -> { ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
             case "pack_flat" -> { ClientScenes.waitForPlayer(script); packFlat(); }
@@ -137,7 +138,7 @@ public final class ServerTests {
     }
 
     /** Tests that run inside a real client. */
-    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "pack_flat", "pack_world", "pack_rest", "pack_beta");
+    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "portraits", "pack_flat", "pack_world", "pack_rest", "pack_beta");
 
     /** From the command line, or from a file in the game folder, which a launcher that is already open cannot overlook. */
     static final boolean BY_FILE = System.getProperty("bannerhost.test") == null && Files.exists(Path.of("bannerhost-test-mode.txt"));

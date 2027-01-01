@@ -1,13 +1,6 @@
 # Classes and promotions
 
-```
-Recruit ─┬─ Militia ─┬─ Man at Arms ─┬─ Knight        heavy infantry
-         │           │               └─ Sellsword     assault infantry
-         │           └─ Spearman ────┬─ Pikeman       holds the line
-         │                           └─ Halberdier    breaks the line
-         └─ Hunter ──┬─ Archer ───────── Marksman
-                     └─ Crossbowman ──── Arbalestier
-```
+![Recruit becomes Militia or Hunter. Militia: Man at Arms, then Knight or Sellsword, and Spearman, then Pikeman or Halberdier. Hunter: Archer, then Marksman, and Crossbowman, then Arbalestier](guide/img/class-tree.png)
 
 The idea of a branching tree in which raw recruits specialize step by step comes from troop trees like those of *Mount & Blade: Warband* and its mods. The tree itself, its classes and their numbers are Bannerhost's own.
 
