@@ -36,7 +36,13 @@ def page(name, file):
 if out.exists(): shutil.rmtree(out)
 out.mkdir(parents=True)
 for p, (f, _) in PAGES.items(): (out / f"{p}.md").write_text(page(p, f), encoding="utf-8")
-(out / "Home.md").write_text(picture("logo", "Bannerhost", 800) + f"""Raise, equip and lead a host of soldiers under your banner. For Minecraft 1.21.1 and NeoForge.
+(out / "Home.md").write_text(picture("logo", "Bannerhost", 800) + f"""**Raise, equip and lead a host of soldiers under your banner.** For Minecraft 1.21.1 and NeoForge.
+
+## What is Bannerhost?
+
+Bannerhost lets you lead an army of people, not summoned creatures. You hire them from a recruitment board, and they walk to you. They have names, learn a trade, lose their nerve and find it again. When one dies, he is gone.
+
+It needs no other mod. If you play with magic or weapon mods, your soldiers can use many of them too.
 
 ![The squad screen](https://raw.githubusercontent.com/KuroNeko87/Bannerhost/{branch}/docs/guide/img/squad-screen.png)
 
@@ -52,14 +58,31 @@ for p, (f, _) in PAGES.items(): (out / f"{p}.md").write_text(page(p, f), encodin
 | [Other mods](Other-Mods) | Mages, trinkets, coins, more weapons |
 | [Settings](Settings), [guide for modpacks](Modpack-Guide) | For servers and packs |
 
+{picture("divider", "", 800)}## Where it comes from
+
+> I remember playing Mine & Blade for 1.2.5 and enjoying it, then seeing Nerd-Boy working on Mine & Blade: Commander. I was super excited about it as a Mount & Blade fan, but Minecraft kept advancing and that idea was forgotten.
+>
+> KuroNeko87
+
+![Mine & Blade: Battlegear in Minecraft 1.2.5](battlegear-1.2.5.jpg)
+
+*Mine & Blade: Battlegear in Minecraft 1.2.5: knight's armor, a shield, and weapon slots of their own.*
+
+Bannerhost picks that idea up again. It is written from scratch and contains none of the original's code or art, but it keeps many of its rules. [This list]({repo}/blob/{branch}/docs/ORIGINAL.md) shows what stayed, what changed and why. The branching soldier classes were inspired by the troop trees of *Mount & Blade: Warband* and its mod Floris.
+
+## Why the name?
+
+*Host* is an old word for an army. A bannerhost is the one that gathers under your banner.
+
 {picture("divider", "", 800)}Something is wrong? [Report it]({repo}/issues) with the version, `latest.log` and what your soldiers were doing.
 
 By KuroNeko87. Inspired by *Mine & Blade: Commander* by Nerd-Boy.
 """, encoding="utf-8")
 (out / "_Sidebar.md").write_text("**[Home](Home)**\n\n" + "\n".join(f"**{g}**\n\n" + "\n".join(f"- [{PAGES[p][1]}]({p})" for p in l) + "\n" for g, l in GROUPS.items()), encoding="utf-8")
 (out / "_Footer.md").write_text(f"Written from the documents in the [repository]({repo}/tree/{branch}/docs). Please suggest changes there. GPL-3.0-only.\n", encoding="utf-8")
+shutil.copy(root / "docs/guide/img/battlegear-1.2.5.jpg", out)
 if wrong: sys.exit("Broken links:\n" + "\n".join(wrong))
-print(len(list(out.iterdir())), "pages in", out.relative_to(root))
+print(len(list(out.glob("*.md"))), "pages in", out.relative_to(root))
 if "--publish" in sys.argv:
     wiki = root / "build/wiki-repository"
     if not wiki.exists(): subprocess.run(["git", "clone", repo + ".wiki.git", str(wiki)], check=True)
