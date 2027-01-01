@@ -5,7 +5,7 @@ python3 tools/wiki.py            writes build/wiki
 python3 tools/wiki.py --publish  clones the wiki, replaces its pages and pushes. The wiki needs a first page made on the website."""
 import pathlib, re, shutil, subprocess, sys
 root = pathlib.Path(__file__).resolve().parent.parent; out = root / "build/wiki"
-repo = "https://github.com/KuroNeko87/Bannerhost"; branch = "1.21.1"
+repo = "https://github.com/KuroNeko87/Bannerhost"; branch = "main"
 PAGES = {  # page: (document, title in the sidebar)
     "Player-Guide": ("docs/guide/PLAYER_GUIDE.md", "Player guide"), "Recruitment": ("docs/RECRUITMENT.md", "Recruitment"), "Classes-and-Ranks": ("docs/CLASSES.md", "Classes and ranks"),
     "Morale": ("docs/MORALE.md", "Morale"), "Squads-and-Army": ("docs/ARMY.md", "Squads and army"), "Prices": ("docs/guide/PRICES.md", "Prices"), "Other-Mods": ("docs/INTEGRATIONS.md", "Other mods"),
