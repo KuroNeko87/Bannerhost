@@ -2,6 +2,10 @@
 
 Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge. New features go into the branch `1.21.1` for NeoForge.
 
+![Knights with shields in front, pikemen behind them and archers on the crest of the hill, at sunset](https://raw.githubusercontent.com/KuroNeko87/Bannerhost/1.21.1/docs/guide/img/army.jpg)
+
+*An army in the version for 1.21.1.*
+
 **Status: playable foundation finished (Phase 1), squads and formations in testing (Phase 2). Not meant for real worlds yet.**
 
 - One configurable soldier type. Classes, equipment and spells come from data packs.
