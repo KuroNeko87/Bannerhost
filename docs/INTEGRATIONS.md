@@ -19,13 +19,9 @@ Spell Engine, Better Combat, Curios and Numismatic Overhaul are used through the
 
 ## Magic
 
-```
-Recruit ─┬─ Apprentice ── Battlemage ── Archmage
-         └─ Acolyte ────┬─ Priest
-                        └─ Paladin
-Man at Arms ─────────────┘
-Archer ── Ranger
-```
+![Recruit becomes Apprentice or Acolyte. Apprentice: Battlemage, then Archmage. Acolyte: Priest or Paladin. Man at Arms can also become Paladin, and Archer can become Ranger](guide/img/class-tree-magic.png)
+
+Man at Arms and Archer come from the [first tree](CLASSES.md). Each branch is there only with its mod: mages with Wizards, healers and paladins with Paladins & Priests, rangers with Archers. The staffs, robes and armour in the picture are the work of these mods.
 
 | Class | Health | Holds | Does |
 |---|---|---|---|
