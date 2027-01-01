@@ -168,7 +168,8 @@ final class HostTests {
          .run(() -> { a.setInvulnerable(false); a.kill(); }).pause(2)
          .check("the soldier's death closes the screen", () -> !(p.containerMenu instanceof SoldierMenu) && !p.containerMenu.getClass().getName().contains("Soldier"), () -> p.containerMenu.getClass().getSimpleName())
          .pause(25).check("and still nothing is lost", () -> total(p, Items.IRON_SWORD) == 1 && total(p, Items.BREAD) == 10 && total(p, Items.SHIELD) == 1, () -> "sword " + total(p, Items.IRON_SWORD) + ", bread " + total(p, Items.BREAD) + ", shield " + total(p, Items.SHIELD))
-         .check("the roster records the death", () -> host().entry(a.soldierId).state == RosterEntry.State.DEAD, () -> host().entry(a.soldierId).state);
+         .check("the roster records the death", () -> host().entry(a.soldierId).state == RosterEntry.State.DEAD, () -> host().entry(a.soldierId).state)
+         .check("and forgets him after a day, but nobody who lives", () -> { long n = level.getGameTime(); var h = host(); long living = h.roster().stream().filter(RosterEntry::alive).count(); h.forget(n); h.forget(n + 23999); boolean kept = h.entry(a.soldierId) != null; h.forget(n + 24000); return kept && h.entry(a.soldierId) == null && h.roster().size() == living; }, () -> host().roster().size());
 
         t.section("promotion").run(() -> { at = nextSite(); leave(p); leave(q); p = enter("Captain", 2); q = enter("Lieutenant", -2);
               a = soldier(at, 0, 0, "x", "bannerhost:militia", "bannerhost:iron_pike", null); a.standing.faction = null; a.standing.owner = p.getUUID(); a.standing.commanders.add(q.getUUID()); a.guardHere(); }).pause(2)

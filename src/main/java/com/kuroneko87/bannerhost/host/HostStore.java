@@ -179,7 +179,7 @@ public final class HostStore {
             e.standing = s.standing; e.order = s.order;
             roster.put(id, e);
         } else { s.standing = e.standing; s.order = e.order; }
-        e.state = RosterEntry.State.ACTIVE;
+        e.state = RosterEntry.State.ACTIVE; e.gone = 0;
         for (var t : List.copyOf(journal.values())) if (t.kind != Transaction.Kind.TRAVEL && t.soldier.equals(id) && t.paid != null) { settle(t, s); journal.remove(t.id); }
         e.refresh(s);
         dirty = true;
@@ -214,6 +214,17 @@ public final class HostStore {
             default -> e.state = RosterEntry.State.UNLOADED;
         }
         dirty = true;
+    }
+
+    /**
+     * Whoever is dead or dismissed for a day of the game leaves the roster, which would otherwise grow for as long as the world is played. Not at once: if the
+     * server crashes and an older copy of him comes back, he still finds his squad and orders.
+     */
+    public void forget(long time) {
+        for (var i = roster.values().iterator(); i.hasNext(); ) {
+            var e = i.next(); if (e.alive()) continue;
+            if (e.gone <= 0 || e.gone > time) { e.gone = Math.max(1, time); dirty = true; } else if (time - e.gone >= 24000) { i.remove(); dirty = true; }
+        }
     }
 
     /** Works for unloaded soldiers too: they find the newest order when they load. */
@@ -261,6 +272,7 @@ public final class HostStore {
     void tick() {
         long now = server.getTickCount();
         if (now % 100 == 0) com.kuroneko87.bannerhost.monster.MonsterTargeting.forget();
+        if (now % 1200 == 0) forget(server.overworld().getGameTime());
         for (var s : List.copyOf(live.values())) if ((now + s.getId()) % 40 == 0) { var e = roster.get(s.soldierId); if (e != null && e.refresh(s)) dirty = true; }
         for (var i = journal.values().iterator(); i.hasNext(); ) {
             var t = i.next();

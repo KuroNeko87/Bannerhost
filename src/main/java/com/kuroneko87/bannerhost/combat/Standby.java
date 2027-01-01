@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.*;
 
 /**
@@ -26,8 +27,8 @@ public final class Standby {
     public interface Positions { @Nullable BlockPos place(Soldier s, LivingEntity enemy); }
 
     private static final int SIDES = 12, PER_TICK = 6;
-    /** Which soldier has which side of which enemy. */
-    private static final Map<Entity, Map<Integer, Soldier>> TAKEN = new WeakHashMap<>();
+    /** Which soldier has which side of which enemy. Both weakly: a soldier knows his enemy, so an entry that held him would hold its own key and stay for ever. */
+    private static final Map<Entity, Map<Integer, WeakReference<Soldier>>> TAKEN = new WeakHashMap<>();
     private static long tick; private static int used;
 
     public static void clear() { TAKEN.clear(); }
@@ -41,7 +42,7 @@ public final class Standby {
 
     public static final Positions RING = (s, enemy) -> {
         var sides = TAKEN.computeIfAbsent(enemy, e -> new HashMap<>());
-        sides.values().removeIf(x -> x == s || !x.isAlive() || x.waitingFor() != enemy);
+        sides.values().removeIf(w -> { var x = w.get(); return x == null || x == s || !x.isAlive() || x.waitingFor() != enemy; });
         boolean close = s.fightsAs() == Engagement.Kind.MELEE;
         double inner = enemy.getBbWidth() / 2 + (close ? 3 : 8);
         int mine = (int) Math.round(Math.atan2(s.getZ() - enemy.getZ(), s.getX() - enemy.getX()) / (Math.PI * 2) * SIDES);
@@ -52,7 +53,7 @@ public final class Standby {
             double a = side * Math.PI * 2 / SIDES, r = inner + row * 1.8;
             var at = stand(enemy.level(), BlockPos.containing(enemy.getX() + Math.cos(a) * r, enemy.getY() + 0.1, enemy.getZ() + Math.sin(a) * r));
             if (at == null || !s.mayGo(Vec3.atBottomCenterOf(at)) || !close && !sees(s, at, enemy)) continue;
-            sides.put(slot, s);
+            sides.put(slot, new WeakReference<>(s));
             return at;
         }
         return null;
