@@ -13,7 +13,7 @@ import static com.kuroneko87.bannerhost.servertest.ServerTests.*;
 
 /** Whole server tick time, with and without soldiers, in the same place. */
 final class Bench {
-    private static long start; private static final List<Long> times = new ArrayList<>(); private static boolean on;
+    private static long start; static final List<Long> times = new ArrayList<>(); static boolean on;
     private static final com.sun.management.ThreadMXBean THREADS = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
     private static long cpu, bytes, cpuAll, bytesAll;
     static void begin() { start = System.nanoTime(); if (on) { cpu = THREADS.getCurrentThreadCpuTime(); bytes = THREADS.getCurrentThreadAllocatedBytes(); } }
@@ -84,7 +84,7 @@ final class Bench {
     }
 
     private static double baseline;
-    private static String stats() {
+    static String stats() {
         var l = times.stream().mapToDouble(t -> t / 1e6).sorted().toArray();
         double avg = Arrays.stream(l).average().orElse(0);
         return String.format(Locale.ROOT, "average %.2f ms, p95 %.2f, p99 %.2f, worst %.2f", avg, l[(int) (l.length * .95)], l[(int) (l.length * .99)], l[l.length - 1]);

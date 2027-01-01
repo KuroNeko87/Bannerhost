@@ -4,7 +4,7 @@
 |---|---|---|---|
 | none | Up to 1.0.0 | 1.21.1, NeoForge | The release line |
 | 1.1 | 1.1.0-alpha.1, `bfe443f` | 1.21.1, NeoForge | Experimental, not published |
-| 1.2 | 1.1.0-alpha.2, branch `feature/public-command-api` | 1.21.1, NeoForge | Experimental, not published |
+| 1.2 | 1.1.0-alpha.2 and alpha.3, branch `feature/public-command-api` | 1.21.1, NeoForge | Experimental, not published |
 
 | Consumer | Version | Uses | State |
 |---|---|---|---|

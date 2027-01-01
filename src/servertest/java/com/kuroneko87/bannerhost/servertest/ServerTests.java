@@ -94,6 +94,7 @@ public final class ServerTests {
             case "crash_write" -> HostTests.crashWrite(script);
             case "crash_read" -> HostTests.crashRead(script);
             case "bench_monsters" -> Bench.monsters(script);
+            case "endurance" -> Endurance.add(script);
             case "slimes" -> MonsterTests.slimes(script);
             case "worldgen" -> PlaceTests.world(script);
             case "places" -> PlaceTests.add(script);

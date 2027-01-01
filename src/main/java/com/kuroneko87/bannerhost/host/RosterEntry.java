@@ -28,6 +28,8 @@ public final class RosterEntry {
     /** Number of the owner's squad, 0 for none. */
     public int squad;
     public float health, maxHealth;
+    /** Since when he is dead or dismissed, in the time of the world. 0 if he is not, or if nobody has noticed yet. */
+    public long gone;
 
     public RosterEntry(UUID id) { this.id = id; }
 
@@ -47,7 +49,7 @@ public final class RosterEntry {
         var st = new CompoundTag(); standing.save(st); t.put("Standing", st);
         t.put("Order", order.save());
         t.putString("Name", name); t.putString("Class", type); t.putString("Dimension", dimension); t.putLong("Pos", pos.asLong());
-        t.putString("State", state.name()); t.putInt("Experience", experience); t.putInt("Service", service); t.putFloat("Health", health); t.putFloat("MaxHealth", maxHealth); t.putInt("Squad", squad);
+        t.putString("State", state.name()); t.putInt("Experience", experience); t.putInt("Service", service); t.putFloat("Health", health); t.putFloat("MaxHealth", maxHealth); t.putInt("Squad", squad); if (gone != 0) t.putLong("Gone", gone);
         return t;
     }
 
@@ -58,7 +60,7 @@ public final class RosterEntry {
         e.name = t.getString("Name"); e.type = t.getString("Class"); e.dimension = t.getString("Dimension"); e.pos = BlockPos.of(t.getLong("Pos"));
         try { e.state = State.valueOf(t.getString("State")); } catch (IllegalArgumentException x) { e.state = State.MISSING; }
         if (e.state == State.ACTIVE) e.state = State.UNLOADED; // nobody is loaded when the file is read
-        e.experience = t.getInt("Experience"); e.service = t.getInt("Service"); e.health = t.getFloat("Health"); e.maxHealth = t.getFloat("MaxHealth"); e.squad = t.getInt("Squad");
+        e.experience = t.getInt("Experience"); e.service = t.getInt("Service"); e.health = t.getFloat("Health"); e.maxHealth = t.getFloat("MaxHealth"); e.squad = t.getInt("Squad"); e.gone = t.getLong("Gone");
         return e;
     }
 }

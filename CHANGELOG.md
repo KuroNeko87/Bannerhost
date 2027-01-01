@@ -2,6 +2,10 @@
 
 For Minecraft 1.21.1, NeoForge. Worlds of 0.4 and later load in every newer version.
 
+## 1.1.0-alpha.3, branch with the public API, not published
+
+- The two corrections of 1.0.0-rc.2: departed soldiers leave the memory, the fallen leave the roster. No change to the API.
+
 ## 1.1.0-alpha.2, branch with the public API, not published
 
 - `BannerhostApi.serves(entity)`: the player on whose side somebody stands. Other mods can say so for their people, who then share his friends and enemies. API 1.2.
