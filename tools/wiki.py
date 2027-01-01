@@ -66,7 +66,7 @@ It needs no other mod. If you play with magic or weapon mods, your soldiers can 
 
 ![Mine & Blade: Battlegear in Minecraft 1.2.5](battlegear-1.2.5.jpg)
 
-*Mine & Blade: Battlegear in Minecraft 1.2.5: knight's armor, a shield, and weapon slots of their own.*
+*My own world on 31 May 2012: Minecraft 1.2.5 with Mine & Blade: Battlegear, its knight's armor, shield and extra weapon slots.*
 
 Bannerhost picks that idea up again. It is written from scratch and contains none of the original's code or art, but it keeps many of its rules. [This list]({repo}/blob/{branch}/docs/ORIGINAL.md) shows what stayed, what changed and why. The branching soldier classes were inspired by the troop trees of *Mount & Blade: Warband* and its mod Floris.
 
