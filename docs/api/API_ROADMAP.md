@@ -1,6 +1,6 @@
 # Milestones of the API
 
-Each ends with: the complete suite of Bannerhost still passing, the tests of the milestone in [API_TEST_MATRIX.md](API_TEST_MATRIX.md), documents brought up to date, a tag on the branch. No milestone changes what soldiers do. None adds features to 1.0, which goes on by itself on the branch `1.21.1`.
+Each ends with: the complete suite of Bannerhost still passing, the tests of the milestone in [API_TEST_MATRIX.md](API_TEST_MATRIX.md), documents brought up to date, a tag on the branch. No milestone changes what soldiers do. None adds features to 1.0, which goes on by itself on the branch `main`.
 
 ## API-0 Audit and architecture
 
