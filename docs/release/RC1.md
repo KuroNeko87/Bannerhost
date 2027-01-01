@@ -1,5 +1,7 @@
 # Release candidate 1
 
+**Replaced by [candidate 2](RC2.md).** The hour with 100 soldiers found two faults in this one.
+
 1.0.0-rc.1, built on 2026-12-31 for Minecraft 1.21.1 and NeoForge 21.1.269. Not published. The game is the same as 0.9.2.
 
 `bannerhost-1.21.1-1.0.0-rc.1.jar`, SHA-256 `1fdeefc50c9f3d1463f5e6c08e62d33dcb3e3969b572e753fc43881fb820fb84`
