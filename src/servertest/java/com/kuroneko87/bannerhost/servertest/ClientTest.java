@@ -53,6 +53,7 @@ public final class ClientTest {
         @Override public void press(int button) { var mc = Minecraft.getInstance(); if (mc.player != null && mc.gameMode != null) mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, button); }
         @Override public void click(int x, int y) { if (Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> s) { s.mouseClicked(s.getGuiLeft() + x, s.getGuiTop() + y, 0); s.mouseReleased(s.getGuiLeft() + x, s.getGuiTop() + y, 0); } }
         @Override public void type(String t) { var s = Minecraft.getInstance().screen; if (s != null) for (char c : t.toCharArray()) s.charTyped(c, 0); }
+        @Override public void wide() { var mc = Minecraft.getInstance(); mc.getWindow().setWindowed(1920, 1080); mc.options.renderDistance().set(12); mc.options.fov().set(55); mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.FANCY); mc.levelRenderer.allChanged(); }
         @Override public void openSquads() { net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.kuroneko87.bannerhost.net.Net.OpenCommand()); }
         @Override public String horn(com.kuroneko87.bannerhost.item.HornCall c) {
             var mc = Minecraft.getInstance(); var h = new com.kuroneko87.bannerhost.client.HornSound(new com.kuroneko87.bannerhost.net.Net.Horn(c, 0, 0, 0, 1, 48)); h.resolve(mc.getSoundManager());

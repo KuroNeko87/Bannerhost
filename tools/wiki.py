@@ -38,6 +38,8 @@ out.mkdir(parents=True)
 for p, (f, _) in PAGES.items(): (out / f"{p}.md").write_text(page(p, f), encoding="utf-8")
 (out / "Home.md").write_text(picture("logo", "Bannerhost", 800) + f"""**Raise, equip and lead a host of soldiers under your banner.** For Minecraft 1.21.1 and NeoForge.
 
+![Knights with shields in front, pikemen behind them and archers on the crest of the hill, at sunset](https://raw.githubusercontent.com/KuroNeko87/Bannerhost/{branch}/docs/guide/img/army.jpg)
+
 ## What is Bannerhost?
 
 Bannerhost lets you lead an army of people, not summoned creatures. You hire them from a recruitment board, and they walk to you. They have names, learn a trade, lose their nerve and find it again. When one dies, he is gone.

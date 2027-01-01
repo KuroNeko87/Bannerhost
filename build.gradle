@@ -34,6 +34,7 @@ neoForge {
             if (project.hasProperty('clientTest')) {
                 gameDirectory = file('run-clienttest')
                 systemProperty 'bannerhost.test', project.findProperty('clientTest') ?: 'client'
+                if (project.hasProperty('hill')) systemProperty 'bannerhost.hill', project.findProperty('hill') // where the army of army_picture stands
                 loadedMods = [mods.bannerhost, mods.bannerhost_tests]
             }
         }

@@ -24,7 +24,7 @@ final class ClientScenes {
     static int pictures;
     static com.kuroneko87.bannerhost.board.RecruitmentBoard board;
 
-    interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); String screen(); void press(int button); String horn(com.kuroneko87.bannerhost.item.HornCall c); void openSquads(); default void click(int x, int y) {} default void type(String t) {} }
+    interface Eyes { void picture(String name); boolean beaming(int entity); boolean animator(); String shown(); String unknown(); String screen(); void press(int button); String horn(com.kuroneko87.bannerhost.item.HornCall c); void openSquads(); default void click(int x, int y) {} default void type(String t) {} default void wide() {} }
     static volatile Eyes eyes;
 
     private static final class Answer { volatile Boolean ok; volatile String text = "no answer from the client"; }
