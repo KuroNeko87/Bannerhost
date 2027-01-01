@@ -14,12 +14,22 @@ import java.nio.file.*;
 public final class NetClient {
     private static final String DIR = System.getProperty("bannerhost.net");
     private static int done = -1;
+    /** What the eye would notice: how far a soldier moves in one tick, and whether he is thrown back against his own way. */
+    private static java.util.Map<Integer, net.minecraft.world.phys.Vec3[]> watch; private static double longest; private static int back, steps;
+    private static void look(Minecraft mc) {
+        for (var x : mc.level.entitiesForRendering()) if (x instanceof Soldier s) {
+            var now = s.position(); var last = watch.put(s.getId(), new net.minecraft.world.phys.Vec3[]{now, null}); if (last == null) continue;
+            var step = now.subtract(last[0]).multiply(1, 0, 1); longest = Math.max(longest, step.length()); watch.get(s.getId())[1] = step;
+            if (step.length() > 0.02) { steps++; if (last[1] != null && last[1].length() > 0.1 && step.length() > 0.1 && step.normalize().dot(last[1].normalize()) < -0.5) back++; }
+        }
+    }
 
     @SubscribeEvent
     public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) {
         var mc = Minecraft.getInstance();
         if (DIR == null || mc.player == null || mc.level == null) return;
         mc.options.pauseOnLostFocus = false;
+        if (watch != null) look(mc);
         try {
             var f = Path.of(DIR, mc.getUser().getName());
             if (done < 0) { done = 0; if (Files.exists(f)) done = Files.readAllLines(f).size(); if (ClientScenes.eyes == null) ClientScenes.eyes = ClientTest.eyes(); }
@@ -43,6 +53,8 @@ public final class NetClient {
             case "say" -> mc.player.connection.sendCommand(with);
             case "close" -> { if (mc.screen != null) mc.player.closeContainer(); }
             case "pic" -> eyes.picture(with + ".png");
+            case "watch" -> { watch = new java.util.HashMap<>(); longest = 0; back = steps = 0; }
+            case "watched" -> { var seen = watch.size() + " " + String.format(java.util.Locale.ROOT, "%.2f", longest) + " " + back + " " + steps; watch = null; return seen; }
             case "screen" -> { return eyes.screen(); }
             case "see" -> { int k = 0; var names = new StringBuilder(); for (var x : mc.level.entitiesForRendering()) if (x instanceof Soldier s) { k++; names.append(s.getName().getString()).append(' '); } return k + " " + names; }
             case "quit" -> { return "bye"; }

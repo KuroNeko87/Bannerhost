@@ -1,6 +1,23 @@
+# Two accounts on one computer
+
+Enough for 1.0. About 20 minutes. Two real games on a dedicated server already play through hiring, shared command, journeys, giving soldiers away and leaving (31 checks), also over a line with a ping of 250 to 350 ms and dropouts of 0.7 seconds. What is left is how it looks and feels.
+
+1. An instance with NeoForge for 1.21.1 and `bannerhost`, nothing else, and a copy of it. The launcher does not start the same one twice.
+2. Start the first with account A, the copy with account B. F3 and P in both, so that a game does not pause when the other window is in front.
+3. A makes a creative world and opens it to LAN with commands allowed. B joins through the multiplayer screen.
+
+| | Do this | Right if |
+|---|---|---|
+| 1 | A walks with ten soldiers in line through a gate and over a bridge. Watch B's window | They walk, they do not slide or jump |
+| 2 | A places ten zombies with spawn eggs, B stands beside | The fight looks the same in both windows. Nobody hits B |
+| 3 | A lends a squad to B on the army screen, B leads it away, A takes it back | It is clear on both screens what happened, without reading the guide |
+| 4 | A leaves while soldiers follow him and comes back | Everybody is there |
+
+If something is wrong, keep `latest.log` of both before the next start.
+
 # Playing it with several people
 
-The last test before 1.0 that no program can do. About an hour with two to four people, of whom at least one is not on the server's own network. One of them has no operator rights.
+For whoever has a group. 1.0 does not wait for it. About an hour with two to four people, of whom at least one is not on the server's own network. One of them has no operator rights.
 
 ## Preparation
 

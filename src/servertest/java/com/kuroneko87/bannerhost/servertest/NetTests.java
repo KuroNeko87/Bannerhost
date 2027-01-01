@@ -26,7 +26,7 @@ import static com.kuroneko87.bannerhost.servertest.ServerTests.*;
 final class NetTests {
     static final Path DIR = Path.of(System.getProperty("bannerhost.net", "net"));
     static final String A = "Alice", B = "Bob";
-    static int sent; static String answer = ""; static Soldier s; static List<Soldier> men = new ArrayList<>(); static UUID alice;
+    static int sent; static String answer = ""; static Soldier s; static List<Soldier> men = new ArrayList<>(); static UUID alice, wanted; static int before;
 
     static ServerPlayer who(String name) { return server.getPlayerList().getPlayerByName(name); }
     static void put(String file, String line) { try { Files.writeString(DIR.resolve(file), line + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND); } catch (IOException e) { throw new RuntimeException(e); } }
@@ -42,7 +42,7 @@ final class NetTests {
          .run(() -> { at = nextSite(); p = who(A); q = who(B); alice = p.getUUID(); for (var x : List.of(p, q)) { x.getInventory().clearContent(); x.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); x.setInvulnerable(true); }
                p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.2, 180, 8); q.teleportTo(level, at.getX() + 4.5, at.getY(), at.getZ() + 4.5, 150, 5); board = board(p, at, null); want(board, "recruit"); p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 9)); p.getInventory().selected = 5; }).pause(60);
 
-        t.section("hiring"); tell(t, A, "use"); tell(t, A, "screen"); t.check("a click on the board opens it", () -> answer.contains("BoardScreen"), () -> answer);
+        t.section("hiring"); tell(t, A, "use"); t.pause(20); tell(t, A, "screen"); t.check("a click on the board opens it", () -> answer.contains("BoardScreen"), () -> answer);
         tell(t, A, "button 0"); t.pause(20).check("a recruit is hers, paid", () -> of(alice).size() == 1 && money(p) < 81, () -> of(alice).size() + " soldiers, " + money(p) + " nuggets");
         tell(t, A, "close"); t.pause(60); tell(t, B, "see"); t.check("the other player sees him too", () -> answer.startsWith("1 "), () -> answer); tell(t, B, "pic hired");
 
@@ -76,6 +76,18 @@ final class NetTests {
 
         t.section("rights taken back").run(() -> { Command.grant(p, 1, q.getUUID(), B, 0); }).pause(10); key(t, B, "g"); tell(t, B, "button " + CommandMenu.FOLLOW); t.pause(10).check("then he commands only his own", () -> men.stream().noneMatch(x -> x.order.equals(Order.follow(q.getUUID()))), () -> men.get(0).order); tell(t, B, "close");
         t.section("both fight").run(() -> { for (int i = 0; i < 4; i++) dummy(at, i * 1.5 - 2, 14).setHealth(20); }).pause(200); tell(t, A, "pic fight"); tell(t, B, "see"); t.check("both games are still well", () -> who(A) != null && who(B) != null, () -> answer);
+
+        t.section("two hands on one recruit").run(() -> { of(alice).forEach(x -> { x.teleportTo(at.getX() - 12, at.getY(), at.getZ() + 10); x.guardHere(); }); of(q.getUUID()).forEach(x -> { x.teleportTo(at.getX() - 12, at.getY(), at.getZ() + 12); x.guardHere(); }); wanted = want(board, "recruit");
+            for (var x : List.of(p, q)) { x.getInventory().clearContent(); x.getInventory().add(new ItemStack(Items.GOLD_INGOT, 9)); x.getInventory().selected = 5; x.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(5)); }
+            p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 3.2, 180, 8); q.teleportTo(level, at.getX() - 0.5, at.getY(), at.getZ() + 3.2, 200, 8); before = of(alice).size() + of(q.getUUID()).size(); }).pause(60);
+        tell(t, A, "use"); tell(t, B, "use"); t.pause(20).check("both have the board open", () -> p.containerMenu instanceof com.kuroneko87.bannerhost.board.BoardMenu && q.containerMenu instanceof com.kuroneko87.bannerhost.board.BoardMenu, () -> p.containerMenu.getClass().getSimpleName() + " " + q.containerMenu.getClass().getSimpleName())
+         .run(() -> { put(A, ++sent + " button 0"); put(B, ++sent + " button 0"); }).pause(60).check("they press together: one gets him, the other keeps the gold", () -> of(alice).size() + of(q.getUUID()).size() == before + 1 && (money(p) == 81) != (money(q) == 81) && board.candidates().stream().noneMatch(c -> c.id().equals(wanted)), () -> of(alice).size() + of(q.getUUID()).size() - before + " hired, gold " + money(p) + " and " + money(q));
+        tell(t, A, "close"); tell(t, B, "close");
+
+        t.section("a march, seen by the other").run(() -> { men.clear(); men.addAll(of(alice)); for (int i = men.size(); i < 10; i++) men.add(PhaseOneTests.mine(0, 10, Order.FREE)); for (int i = 0; i < men.size(); i++) { men.get(i).teleportTo(at.getX() - 12 + i % 5 * 1.5, at.getY(), at.getZ() + 10 + i / 5 * 1.5); men.get(i).command(Order.follow(alice)); }
+            p.teleportTo(level, at.getX() - 14, at.getY(), at.getZ() + 11, 0, 0); q.teleportTo(level, at.getX() + 2, at.getY(), at.getZ() + 20, 180, 5); }).pause(100); tell(t, B, "watch");
+        t.run(() -> p.teleportTo(level, at.getX() + 14, at.getY(), at.getZ() + 11, 0, 0)).until(400, () -> men.stream().allMatch(x -> x.distanceTo(p) < 9)).pause(40); tell(t, B, "pic march"); tell(t, B, "watched");
+        t.check("they walk smoothly on the other player's screen too", () -> { var n = answer.split(" "); return Integer.parseInt(n[0]) >= 10 && Double.parseDouble(n[1]) < 1.2 && Integer.parseInt(n[2]) <= Integer.parseInt(n[3]) / 50; }, () -> "soldiers, longest step in a tick, steps back, steps: " + answer);
         tell(t, A, "quit"); tell(t, B, "quit"); t.pause(20);
     }
 }

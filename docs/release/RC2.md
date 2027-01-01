@@ -20,7 +20,8 @@ All of this with the very same file or its source, after the corrections:
 | Server killed while soldiers travel, four cases | 12 of 12 |
 | Server killed while recruits, promotions and equipment are bought, four cases | 32 of 32 |
 | Supported mods taken away and brought back | 36 of 36 |
-| Two real games on a dedicated server | 28 of 28 |
+| Two real games on a dedicated server | 31 of 31. Three were added after the candidate was built: both hire the same recruit in the same moment, and a march as the other player sees it |
+| The same over a slow line: ping 250 to 350 ms, dropouts of 0.7 seconds | 31 of 31, twice. Soldiers on a march never jumped back on the other screen |
 | Real client: screens, animations, horn calls | 23 of 23 |
 | The guide's installation on an empty server with an ordinary world, nothing but this mod | Starts without errors, settings file where the guide says, outpost and hall found |
 
@@ -41,6 +42,6 @@ In this run one of the test's six checks still counted its own guest players, wh
 
 ## Not checked by a program
 
-- Several people over the internet: [MULTIPLAYER_TEST.md](MULTIPLAYER_TEST.md)
+- How it looks and feels with two or more people: [MULTIPLAYER_TEST.md](MULTIPLAYER_TEST.md)
 - The balance of a longer game, same page
 - Installation by the guide alone, by somebody who has not seen the mod. The steps themselves work, except that NeoForge's own installer was not part of the test
