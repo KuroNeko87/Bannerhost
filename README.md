@@ -1,8 +1,8 @@
 <h1 align="center"><img src="docs/branding/logo.png" alt="Bannerhost" width="800"></h1>
 
-Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge. New features go into the branch `1.21.1` for NeoForge.
+Raise, equip and command a persistent host of soldiers under your banner. For Minecraft 1.20.1, Forge. New features go into the branch `main`, for 1.21.1 and NeoForge.
 
-![Knights with shields in front, pikemen behind them and archers on the crest of the hill, at sunset](https://raw.githubusercontent.com/KuroNeko87/Bannerhost/1.21.1/docs/guide/img/army.jpg)
+![Knights with shields in front, pikemen behind them and archers on the crest of the hill, at sunset](https://raw.githubusercontent.com/KuroNeko87/Bannerhost/main/docs/guide/img/army.jpg)
 
 *An army in the version for 1.21.1.*
 
