@@ -25,7 +25,7 @@ The message for the army screen gets new fields. Bannerhost's network version ri
 
 ## Other branches
 
-`1.21.1` goes on to 1.0 without the API. The API branch takes over its changes regularly, never the other way round without approval. Forge 1.20.1 gets no API.
+`main` goes on to 1.0 without the API. The API branch takes over its changes regularly, never the other way round without approval. Forge 1.20.1 gets no API.
 
 ## Turning back
 
