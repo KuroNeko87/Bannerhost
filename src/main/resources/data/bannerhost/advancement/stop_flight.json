@@ -1,0 +1,26 @@
+{
+  "parent": "bannerhost:rally_point",
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.stop_flight"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.stop_flight.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "called": {
+      "trigger": "bannerhost:deed",
+      "conditions": {
+        "deed": "stop_flight"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

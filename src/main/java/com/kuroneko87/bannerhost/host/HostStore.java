@@ -173,6 +173,7 @@ public final class HostStore {
             return false;
         }
         live.put(id, s);
+        if (s.origin == null) s.origin = s.intendedClass();
         var e = roster.get(id);
         if (e == null) { // summoned by command, or the host file was lost: the soldier's own copy rebuilds the entry
             e = new RosterEntry(id);
@@ -208,7 +209,7 @@ public final class HostStore {
         if (e == null) return;
         e.refresh(s);
         switch (why) {
-            case KILLED -> e.state = RosterEntry.State.DEAD;
+            case KILLED -> { e.state = RosterEntry.State.DEAD; com.kuroneko87.bannerhost.deed.Deeds.lost(server, e); }
             case DISCARDED -> { if (e.state != RosterEntry.State.DISMISSED) roster.remove(s.soldierId); }
             case CHANGED_DIMENSION -> {}
             default -> e.state = RosterEntry.State.UNLOADED;
@@ -285,6 +286,7 @@ public final class HostStore {
         Command.tick(server, this);
         Battles.tick(server, this);
         Duties.tick(server, this);
+        com.kuroneko87.bannerhost.deed.Deeds.tick(server, this);
         for (var i = missing.iterator(); i.hasNext(); ) if (i.next().tick()) i.remove();
     }
 

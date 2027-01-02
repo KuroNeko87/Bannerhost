@@ -1,0 +1,27 @@
+{
+  "parent": "bannerhost:promotion",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.veteran"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.veteran.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "soldier": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "rank": "bannerhost:veteran"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -2,7 +2,12 @@
 
 For Minecraft 1.21.1, NeoForge. Worlds of 0.4 and later load in every newer version.
 
-## 1.0.0-rc.2, release candidate, not published
+## 1.0.0-rc.3, release candidate
+
+- New: [advancements](docs/ADVANCEMENTS.md), 23 of them and two more with the RPG Series. From the first notice on a board to The Full Host, an Elite of each final class. Soldiers you already have count.
+- For modpack makers: three advancement triggers, for armies, battles and deeds.
+
+## 1.0.0-rc.2, release candidate, published on 2027-01-01 as a test version
 
 - Fixed: soldiers who had waited for a place at an enemy stayed in the server's memory after their place in the world had been unloaded, until the next restart. With a hundred soldiers at war and on journeys that was more than 40 MB in 40 minutes.
 - Fixed: the roster kept every fallen or dismissed soldier for ever. Now they leave it after a day of the game. Older worlds clean up by themselves.

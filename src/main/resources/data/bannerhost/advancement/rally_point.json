@@ -1,0 +1,23 @@
+{
+  "parent": "bannerhost:first_order",
+  "display": {
+    "icon": {
+      "id": "bannerhost:muster_banner"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.rally_point"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.rally_point.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "point": {
+      "trigger": "bannerhost:deed",
+      "conditions": {
+        "deed": "rally_point"
+      }
+    }
+  }
+}

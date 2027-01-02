@@ -1,0 +1,27 @@
+{
+  "parent": "bannerhost:first_soldier",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather_chestplate"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.ten_soldiers"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.ten_soldiers.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "soldiers": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "count": 10
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "parent": "bannerhost:ten_soldiers",
+  "display": {
+    "icon": {
+      "id": "bannerhost:iron_halberd"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.combined_arms"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.combined_arms.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "squad": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "class": [
+              "bannerhost:man_at_arms",
+              "bannerhost:knight",
+              "bannerhost:sellsword",
+              "bannerhost:paladin"
+            ]
+          },
+          {
+            "class": [
+              "bannerhost:spearman",
+              "bannerhost:pikeman",
+              "bannerhost:halberdier"
+            ]
+          },
+          {
+            "class": [
+              "bannerhost:archer",
+              "bannerhost:longbowman",
+              "bannerhost:ranger"
+            ]
+          },
+          {
+            "class": [
+              "bannerhost:crossbowman",
+              "bannerhost:arbalestier"
+            ]
+          }
+        ],
+        "same_squad": true
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

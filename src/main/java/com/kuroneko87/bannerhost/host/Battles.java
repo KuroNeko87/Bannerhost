@@ -4,6 +4,7 @@ package com.kuroneko87.bannerhost.host;
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.allegiance.Stance;
+import com.kuroneko87.bannerhost.deed.Deeds;
 import com.kuroneko87.bannerhost.item.HornCall;
 import com.kuroneko87.bannerhost.military.MoraleRules;
 import com.kuroneko87.bannerhost.soldier.Morale;
@@ -21,9 +22,16 @@ public final class Battles {
     private Battles() {}
     private static final int OVER = 100;
 
-    private static final class Battle { int kills, losses; float worth; long last; final Set<UUID> men = new HashSet<>(); }
+    private static final class Battle { int kills, losses; float worth; long first = -1, last; final Set<UUID> men = new HashSet<>(); }
     private static final Map<UUID, Battle> BATTLES = new HashMap<>();
-    static void clear() { BATTLES.clear(); }
+    /** When somebody's soldiers last fell back from an enemy, and last fell on one from the side. */
+    private static final Map<UUID, Long> RETREATS = new HashMap<>(), FLANKS = new HashMap<>();
+    /** A retreat belongs to a victory within five minutes, a flank attack to the battle that it opens or happens in. */
+    private static final int AFTER = 6000, BEFORE = 600;
+    static void clear() { BATTLES.clear(); RETREATS.clear(); FLANKS.clear(); }
+    static void retreated(List<Soldier> men) { mark(RETREATS, men); }
+    static void flanked(List<Soldier> men) { mark(FLANKS, men); }
+    private static void mark(Map<UUID, Long> when, List<Soldier> men) { for (var s : men) if (s.standing.owner != null) when.put(s.standing.owner, s.getServer().overworld().getGameTime()); }
 
     /** @param by who gets the kill, if it was a soldier */
     public static void died(LivingEntity e, @Nullable Soldier by) {
@@ -33,7 +41,7 @@ public final class Battles {
             float worth = Math.min(1, Morale.weight(e));
             by.morale.change(ev.kill() * worth);
             for (var s : near(host, by, r)) if (s != by && Allegiance.stance(s, by) == Stance.ALLY) s.morale.change(ev.killNearby() * worth);
-            if (by.standing.owner != null) { var b = BATTLES.computeIfAbsent(by.standing.owner, k -> new Battle()); b.kills++; b.worth += worth; b.last = now; b.men.add(by.soldierId); }
+            if (by.standing.owner != null) { var b = BATTLES.computeIfAbsent(by.standing.owner, k -> new Battle()); b.kills++; b.worth += worth; if (b.first < 0) b.first = now; b.last = now; b.men.add(by.soldierId); }
         }
         if (e instanceof Soldier dead) {
             for (var s : near(host, dead, r)) if (s != dead && Allegiance.stance(s, dead) == Stance.ALLY) s.morale.change(ev.deathNearby());
@@ -53,12 +61,22 @@ public final class Battles {
             if (now - b.last < OVER) continue;
             i.remove();
             int least = Config.VICTORY.get();
-            if (least == 0 || b.worth < least || b.losses * 2 >= b.worth) continue;
+            if (b.worth < (least == 0 ? Config.VICTORY.getDefault() : least) || b.losses * 2 >= b.worth) continue;
+            deed(server, host, x.getKey(), b, men, now);
+            if (least == 0) continue;
             for (var s : men) s.morale.change(MoraleRules.get().events().victory());
             var p = server.getPlayerList().getPlayer(x.getKey());
             if (p == null || men.stream().noneMatch(s -> s.level() == p.level() && s.distanceToSqr(p) < 64 * 64)) continue;
             HornCall.VICTORY.sound(p);
             p.displayClientMessage(b.losses == 0 ? Component.translatable("bannerhost.victory", b.kills) : Component.translatable("bannerhost.victory.losses", b.kills, b.losses), false);
         }
+    }
+
+    private static void deed(MinecraftServer server, HostStore host, UUID owner, Battle b, List<Soldier> men, long now) {
+        var retreat = RETREATS.remove(owner); var flank = FLANKS.remove(owner); var p = server.getPlayerList().getPlayer(owner);
+        if (p == null) return;
+        double away = men.stream().filter(s -> s.level() == p.level()).mapToDouble(s -> s.distanceTo(p)).min().orElse(Double.MAX_VALUE);
+        boolean garrison = !men.isEmpty() && men.stream().allMatch(s -> { var q = host.squadOf(s); return q != null && q.duty == Squad.Duty.GARRISON; });
+        Deeds.BATTLE.get().trigger(p, new Deeds.Won(b.kills, b.losses, away, garrison, retreat != null && now - retreat <= AFTER, flank != null && flank >= b.first - BEFORE));
     }
 }

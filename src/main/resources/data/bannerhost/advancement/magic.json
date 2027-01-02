@@ -1,0 +1,57 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "wizards"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "paladins"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "archers"
+        }
+      ]
+    }
+  ],
+  "parent": "bannerhost:promotion",
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.magic"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.magic.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "soldier": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "class": [
+              "bannerhost:apprentice",
+              "bannerhost:battlemage",
+              "bannerhost:archmage",
+              "bannerhost:acolyte",
+              "bannerhost:priest",
+              "bannerhost:paladin",
+              "bannerhost:ranger"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

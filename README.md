@@ -4,7 +4,7 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 
 ![Knights with shields in front, pikemen behind them and archers on the crest of the hill, at sunset](docs/guide/img/army.jpg)
 
-**Status: release candidate for 1.0, not published. Everything planned for 1.0 is in it and [tested](docs/release/RC2.md). Open are a look at it with two players and the balance of a longer game. Worlds of 0.4 and later keep working. Make a backup all the same.** The way to 1.0 is in the [roadmap](docs/ROADMAP.md).
+**Status: release candidate for 1.0. Test versions are on the [releases page](https://github.com/KuroNeko87/Bannerhost/releases). Everything planned for 1.0 is in it and [tested](docs/release/RC3.md). Open are a look at it with two players and the balance of a longer game. Worlds of 0.4 and later keep working. Make a backup all the same.** The way to 1.0 is in the [roadmap](docs/ROADMAP.md).
 
 - One configurable soldier type. Classes, equipment and spells come from data packs.
 - Works alone. The RPG Series (mages, priests, paladins, rangers), Epic Knights, Spartan Weaponry, Better Combat, Curios and Numismatic Overhaul are optional.
@@ -20,6 +20,7 @@ Raise, equip and command a persistent host of soldiers under your banner. For Mi
 | [CHANGELOG.md](CHANGELOG.md) | What each version brought |
 | [ROADMAP.md](docs/ROADMAP.md) | Milestones to 1.0 and when each is finished |
 | [CLASSES.md](docs/CLASSES.md) | Classes, promotions, and how packs change them |
+| [ADVANCEMENTS.md](docs/ADVANCEMENTS.md) | All advancements, and the triggers for your own |
 | [MORALE.md](docs/MORALE.md) | Courage, flight, rallying, food and victory |
 | [ARMY.md](docs/ARMY.md) | Squads, army screen, patrols, garrisons and shared command |
 | [INTEGRATIONS.md](docs/INTEGRATIONS.md) | Magic, trinkets, money and equipment of other mods |

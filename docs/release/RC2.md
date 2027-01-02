@@ -1,6 +1,6 @@
 # Release candidate 2
 
-1.0.0-rc.2, built on 2026-12-31 for Minecraft 1.21.1 and NeoForge 21.1.269. Not published. It replaces [candidate 1](RC1.md), in which an hour of war found two faults:
+1.0.0-rc.2, built on 2026-12-31 for Minecraft 1.21.1 and NeoForge 21.1.269. Published on GitHub on 2027-01-01 as a test version. Replaced by [candidate 3](RC3.md). It replaces [candidate 1](RC1.md), in which an hour of war found two faults:
 
 - Soldiers who had waited for a place at an enemy were never released from memory once their place in the world had been unloaded. After 38 minutes 667 of them were held.
 - The roster kept the fallen and dismissed for ever, in the save file as well.

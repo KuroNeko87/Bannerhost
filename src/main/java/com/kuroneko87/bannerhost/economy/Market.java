@@ -5,6 +5,7 @@ import com.kuroneko87.bannerhost.Bannerhost;
 import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.board.BoardMenu;
 import com.kuroneko87.bannerhost.board.RecruitmentBoard;
+import com.kuroneko87.bannerhost.deed.Deeds;
 import com.kuroneko87.bannerhost.host.HostStore;
 import com.kuroneko87.bannerhost.host.Order;
 import com.kuroneko87.bannerhost.host.Places;
@@ -149,6 +150,7 @@ public final class Market {
                 s.experience = d.getInt("Left");
                 s.stowForbiddenGear();
                 s.purchases.add(tx);
+                Deeds.done(p, Deeds.Deed.PROMOTE, s);
                 return new Transaction(tx, p.getUUID(), s.soldierId, Transaction.Kind.PROMOTE, d, dimension(s), s.blockPosition());
             });
         }

@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "id": "bannerhost:recruitment_board"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.root"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.root.description"
+    },
+    "announce_to_chat": false,
+    "background": "minecraft:textures/block/dark_oak_planks.png",
+    "show_toast": false
+  },
+  "criteria": {
+    "board": {
+      "trigger": "bannerhost:deed",
+      "conditions": {
+        "deed": "read_board"
+      }
+    },
+    "soldier": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {}
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "board",
+      "soldier"
+    ]
+  ]
+}

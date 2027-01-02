@@ -1,0 +1,31 @@
+{
+  "parent": "bannerhost:rally_point",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherrack"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.nether"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.nether.description"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "criteria": {
+    "soldier": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "dimension": "minecraft:the_nether"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

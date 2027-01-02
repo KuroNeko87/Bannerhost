@@ -1,0 +1,24 @@
+{
+  "parent": "bannerhost:ten_soldiers",
+  "display": {
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.lend_squad"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.lend_squad.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "lent": {
+      "trigger": "bannerhost:deed",
+      "conditions": {
+        "deed": "lend_squad"
+      }
+    }
+  }
+}

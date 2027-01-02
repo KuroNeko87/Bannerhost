@@ -75,6 +75,8 @@ public class Soldier extends PathfinderMob {
     public int experience;
     /** All he has ever learned. Promotions do not spend it, and it alone decides his rank. */
     public int service;
+    /** The class in which he was hired. */
+    @Nullable public ResourceLocation origin;
     public final Morale morale = new Morale(this);
     public Rank rank() { return Rank.of(service); }
 
@@ -563,6 +565,7 @@ public class Soldier extends PathfinderMob {
         tag.putInt("Service", service); tag.putFloat("Morale", morale.carried());
         tag.putUUID("SoldierId", soldierId);
         tag.putString("Class", intendedClass.toString());
+        if (origin != null) tag.putString("Origin", origin.toString());
         tag.putInt("Experience", experience);
         if (entityData.get(LOOK) >= 0) tag.putInt("Look", entityData.get(LOOK));
         var st = new CompoundTag();
@@ -603,6 +606,7 @@ public class Soldier extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         if (tag.hasUUID("SoldierId")) soldierId = tag.getUUID("SoldierId");
         if (tag.contains("Class")) intendedClass = ResourceLocation.parse(tag.getString("Class"));
+        if (tag.contains("Origin")) origin = ResourceLocation.tryParse(tag.getString("Origin"));
         experience = tag.getInt("Experience");
         // Before version 2 nobody counted. He gets what he must have learned to become what he is.
         service = tag.contains("Service") ? tag.getInt("Service") : tag.contains("Class") ? Rank.past(intendedClass, experience) : 0;

@@ -102,6 +102,7 @@ public final class Bannerhost {
         TABS.register(bus);
         STRUCTURES.register(bus);
         HornCall.Sounds.register(bus);
+        com.kuroneko87.bannerhost.deed.Deeds.register(bus);
         mod.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         mod.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(SOLDIER.get(), Soldier.attributes().build()));

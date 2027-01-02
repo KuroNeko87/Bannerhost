@@ -50,6 +50,7 @@ public final class CommandHornItem extends Item {
         if (!(horn instanceof CommandHornItem) || p.getCooldowns().isOnCooldown(horn)) return;
         p.getCooldowns().addCooldown(horn, 10);
         int n = order.applyAsInt(p);
+        if (n > 0) com.kuroneko87.bannerhost.deed.Deeds.ordered(p, what);
         if (n > 0) (switch (what) { case "guard", "garrison" -> HornCall.HOLD; case "attack", "flank" -> HornCall.CHARGE; case "go", "patrol" -> HornCall.GO; case "retreat", "retreat_rally" -> HornCall.RETREAT; case "regroup" -> HornCall.REGROUP; default -> HornCall.FOLLOW; }).sound(p); // no call for an order that nobody takes
         p.displayClientMessage(n == 0 ? Component.translatable("bannerhost.horn.nobody") : Component.translatable("bannerhost.horn." + what, n), true);
     }

@@ -1,0 +1,26 @@
+{
+  "parent": "bannerhost:victory",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.retreat"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.retreat.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "won": {
+      "trigger": "bannerhost:battle",
+      "conditions": {
+        "after_retreat": true
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

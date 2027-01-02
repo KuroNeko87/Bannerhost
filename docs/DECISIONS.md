@@ -202,3 +202,7 @@ Only the melee limit was chosen by the owner. The other numbers are starting val
 - Death is permanent by default and gear drops.
 
 Set by the maintainer on 2026-12-30: Bannerhost is the mod for military command and armies. Settlements, civilians, work and economy are the affair of others, such as Ancient Warfare 2. Neither ever needs the other. Units of other mods stay theirs.
+
+## 2027-01-02, advancements
+
+Added to 1.0 after the second candidate, by decision of the maintainer. They are data, and their conditions are three triggers of our own (`army`, `battle`, `deed`), because vanilla triggers cannot see soldiers in unloaded places. The army is looked at every two seconds instead of at every event: so it does not matter how somebody came into it, and older worlds count. No rewards but experience, so that no item has to be balanced.

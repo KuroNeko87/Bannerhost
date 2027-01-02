@@ -1,0 +1,67 @@
+{
+  "parent": "bannerhost:elite",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_banner",
+      "components": {
+        "minecraft:banner_patterns": [
+          {
+            "pattern": "minecraft:rhombus",
+            "color": "yellow"
+          },
+          {
+            "pattern": "minecraft:triangles_bottom",
+            "color": "yellow"
+          },
+          {
+            "pattern": "minecraft:stripe_top",
+            "color": "yellow"
+          }
+        ]
+      }
+    },
+    "title": {
+      "translate": "advancement.bannerhost.full_host"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.full_host.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "host": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "class": "bannerhost:knight",
+            "rank": "bannerhost:elite"
+          },
+          {
+            "class": "bannerhost:sellsword",
+            "rank": "bannerhost:elite"
+          },
+          {
+            "class": "bannerhost:pikeman",
+            "rank": "bannerhost:elite"
+          },
+          {
+            "class": "bannerhost:halberdier",
+            "rank": "bannerhost:elite"
+          },
+          {
+            "class": "bannerhost:longbowman",
+            "rank": "bannerhost:elite"
+          },
+          {
+            "class": "bannerhost:arbalestier",
+            "rank": "bannerhost:elite"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 1000
+  }
+}

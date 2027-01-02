@@ -1,0 +1,27 @@
+{
+  "parent": "bannerhost:victory",
+  "display": {
+    "icon": {
+      "id": "minecraft:stone_bricks"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.garrison"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.garrison.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "won": {
+      "trigger": "bannerhost:battle",
+      "conditions": {
+        "garrison": true,
+        "min_distance": 48
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

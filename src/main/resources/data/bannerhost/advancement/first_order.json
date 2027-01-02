@@ -1,0 +1,23 @@
+{
+  "parent": "bannerhost:first_soldier",
+  "display": {
+    "icon": {
+      "id": "bannerhost:command_horn"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.first_order"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.first_order.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "order": {
+      "trigger": "bannerhost:deed",
+      "conditions": {
+        "deed": "order"
+      }
+    }
+  }
+}

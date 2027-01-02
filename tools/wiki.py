@@ -8,10 +8,10 @@ root = pathlib.Path(__file__).resolve().parent.parent; out = root / "build/wiki"
 repo = "https://github.com/KuroNeko87/Bannerhost"; branch = "main"
 PAGES = {  # page: (document, title in the sidebar)
     "Player-Guide": ("docs/guide/PLAYER_GUIDE.md", "Player guide"), "Recruitment": ("docs/RECRUITMENT.md", "Recruitment"), "Classes-and-Ranks": ("docs/CLASSES.md", "Classes and ranks"),
-    "Morale": ("docs/MORALE.md", "Morale"), "Squads-and-Army": ("docs/ARMY.md", "Squads and army"), "Prices": ("docs/guide/PRICES.md", "Prices"), "Other-Mods": ("docs/INTEGRATIONS.md", "Other mods"),
+    "Morale": ("docs/MORALE.md", "Morale"), "Advancements": ("docs/ADVANCEMENTS.md", "Advancements"), "Squads-and-Army": ("docs/ARMY.md", "Squads and army"), "Prices": ("docs/guide/PRICES.md", "Prices"), "Other-Mods": ("docs/INTEGRATIONS.md", "Other mods"),
     "Settings": ("docs/guide/SETTINGS.md", "Settings"), "Modpack-Guide": ("docs/guide/MODPACK_GUIDE.md", "Guide for modpacks"), "Example-Datapack": ("docs/examples/README.md", "Example datapack"),
     "Compatibility": ("docs/COMPATIBILITY.md", "Compatibility"), "Horn-Calls": ("docs/SOUNDS.md", "Horn calls"), "Changes": ("CHANGELOG.md", "Changes")}
-GROUPS = {"Playing": ["Player-Guide", "Recruitment", "Classes-and-Ranks", "Squads-and-Army", "Morale", "Prices", "Other-Mods"], "Servers and modpacks": ["Settings", "Modpack-Guide", "Example-Datapack", "Compatibility", "Horn-Calls"], "About": ["Changes"]}
+GROUPS = {"Playing": ["Player-Guide", "Recruitment", "Classes-and-Ranks", "Squads-and-Army", "Morale", "Advancements", "Prices", "Other-Mods"], "Servers and modpacks": ["Settings", "Modpack-Guide", "Example-Datapack", "Compatibility", "Horn-Calls"], "About": ["Changes"]}
 where = {(root / f).resolve(): p for p, (f, _) in PAGES.items()}; wrong = []
 
 def picture(name, alt, width):
@@ -56,6 +56,7 @@ It needs no other mod. If you play with magic or weapon mods, your soldiers can 
 | [Classes and ranks](Classes-and-Ranks) | From recruit to knight, marksman or halberdier |
 | [Squads and army](Squads-and-Army) | Patrols, garrisons, sharing command with friends |
 | [Morale](Morale) | Why soldiers run, and how to stop them |
+| [Advancements](Advancements) | From the first recruit to The Full Host |
 | [Prices](Prices) | Every promotion, recruit and set of equipment |
 | [Other mods](Other-Mods) | Mages, trinkets, coins, more weapons |
 | [Settings](Settings), [guide for modpacks](Modpack-Guide) | For servers and packs |

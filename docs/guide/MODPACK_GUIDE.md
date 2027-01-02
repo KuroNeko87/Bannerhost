@@ -33,6 +33,10 @@ All of it is data, and there is a [complete datapack to copy](../examples/README
 
 A file that cannot be read is named in the log with the reason, and the rest is loaded. After a change use `/reload`.
 
+## Advancements and quests
+
+The advancements are data like the rest, and three triggers let you ask for armies, victories and deeds of your own: [ADVANCEMENTS.md](../ADVANCEMENTS.md#for-modpack-makers). Quest mods that understand advancements can use them too.
+
 ## Things to know
 
 - **Versions.** Spell Engine, Better Combat, Curios and Numismatic Overhaul are used only in the versions listed in [INTEGRATIONS.md](../INTEGRATIONS.md). With others Bannerhost runs without them and says so in the log.

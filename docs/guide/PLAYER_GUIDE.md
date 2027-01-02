@@ -109,6 +109,10 @@ The army screen (**Army** on the squad screen) lists everybody, also those aslee
 - They heal by themselves after 20 seconds without a fight.
 - Who dies is dead, and drops his equipment and what he carried.
 
+## Advancements
+
+Press L. The page of Bannerhost opens with the first board you read, and leads on from there. The last goal is **The Full Host**: an Elite of each of the six final classes, all alive at once. [All of them](../ADVANCEMENTS.md).
+
 ## If something does not work
 
 | | |

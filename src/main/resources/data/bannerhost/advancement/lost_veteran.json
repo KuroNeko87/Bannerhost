@@ -1,0 +1,25 @@
+{
+  "parent": "bannerhost:veteran",
+  "display": {
+    "icon": {
+      "id": "minecraft:wither_rose"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.lost_veteran"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.lost_veteran.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "lost": {
+      "trigger": "bannerhost:deed",
+      "conditions": {
+        "deed": "lose_soldier",
+        "rank": "bannerhost:veteran"
+      }
+    }
+  }
+}

@@ -37,6 +37,7 @@ public final class BoardMenu extends AbstractContainerMenu {
     private static void open(ServerPlayer p, RecruitmentBoard b, long ready) {
         var host = HostStore.get();
         if (host == null) return;
+        com.kuroneko87.bannerhost.deed.Deeds.done(p, com.kuroneko87.bannerhost.deed.Deeds.Deed.READ_BOARD);
         var notices = Market.notices(p, b); int minutes = b.minutesLeft(), soldiers = (int) host.owned(p.getUUID()), limit = Config.MAX_SOLDIERS.get();
         p.openMenu(new SimpleMenuProvider((id, inv, who) -> { var m = new BoardMenu(id, b, notices, minutes, soldiers, limit); m.ready = ready; return m; }, RecruitmentPool.title(b.pool())), x -> {
             Write.list(x, notices, (y, n) -> { y.writeUUID(n.id); y.writeUtf(n.name); y.writeVarInt(n.look); Write.text(y, n.type); Write.list(y, n.equipment, Write::item); Write.text(y, n.price); Write.maybe(y, n.reason); });

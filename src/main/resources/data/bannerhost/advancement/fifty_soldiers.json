@@ -1,0 +1,30 @@
+{
+  "parent": "bannerhost:ten_soldiers",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_chestplate"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.fifty_soldiers"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.fifty_soldiers.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "soldiers": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "count": 50
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

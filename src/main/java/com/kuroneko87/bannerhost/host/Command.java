@@ -5,6 +5,7 @@ import com.kuroneko87.bannerhost.Config;
 import com.kuroneko87.bannerhost.allegiance.Allegiance;
 import com.kuroneko87.bannerhost.allegiance.Stance;
 import com.kuroneko87.bannerhost.combat.Engagement;
+import com.kuroneko87.bannerhost.deed.Deeds;
 import com.kuroneko87.bannerhost.item.CommandHornItem;
 import com.kuroneko87.bannerhost.military.Formation;
 import com.kuroneko87.bannerhost.net.Net;
@@ -66,7 +67,7 @@ public final class Command {
     public static void grant(ServerPlayer owner, int number, UUID to, String name, int bits) {
         var host = HostStore.get(); if (host == null || number < 1 || number > Squad.MOST || to.equals(owner.getUUID())) return;
         var q = host.squad(owner.getUUID(), number); bits &= Squad.ALL;
-        if (bits == 0) q.rights.remove(to); else q.rights.put(to, new Squad.Grant(name, bits));
+        if (bits == 0) q.rights.remove(to); else { q.rights.put(to, new Squad.Grant(name, bits)); Deeds.done(owner, Deeds.Deed.LEND_SQUAD); }
         if ((bits & Squad.ORDERS) == 0) for (var e : host.roster()) if (e.alive() && e.squad == number && q.owner.equals(e.standing.owner) && e.order.kind() == Order.Kind.FOLLOW && to.equals(e.order.leader())) {
             var s = host.live(e.id);
             if (s != null) s.guardHere(); else host.order(e, Order.guard(e.dimension, e.pos));
@@ -187,6 +188,7 @@ public final class Command {
         var to = toRally(p) ? host.rally(p.getUUID()).pos() : p.blockPosition();
         // From the new place towards their enemies, or if they have none towards where they come from.
         var foes = all.stream().map(Soldier::getTarget).filter(Objects::nonNull).distinct().toList();
+        if (!foes.isEmpty()) Battles.retreated(all);
         var from = foes.isEmpty() ? all : foes;
         double x = from.stream().mapToDouble(LivingEntity::getX).average().orElse(0) - to.getX() - 0.5, z = from.stream().mapToDouble(LivingEntity::getZ).average().orElse(0) - to.getZ() - 0.5;
         // Pressed by an enemy, archers and casters cover the others. A second call takes them along at once.
@@ -207,7 +209,7 @@ public final class Command {
         });
         for (var s : c.singles) s.command(s.order.kind() == Order.Kind.FREE ? me : s.order);
         // Whoever has lost his courage finds it again first.
-        everybody(c).forEach(s -> { s.morale.rally(); s.breakOff(); });
+        everybody(c).forEach(s -> { if (s.morale.rally()) Deeds.done(p, Deeds.Deed.STOP_FLIGHT, s); s.breakOff(); });
         return c.count();
     }
     private static List<Soldier> everybody(Called c) { var all = new ArrayList<>(c.singles); c.squads.values().forEach(all::addAll); return all; }

@@ -1,0 +1,25 @@
+{
+  "parent": "bannerhost:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_nugget"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.first_soldier"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.first_soldier.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "soldier": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {}
+        ]
+      }
+    }
+  }
+}

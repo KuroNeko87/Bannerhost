@@ -1,0 +1,27 @@
+{
+  "parent": "bannerhost:victory",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.no_losses"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.no_losses.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "won": {
+      "trigger": "bannerhost:battle",
+      "conditions": {
+        "min_kills": 20,
+        "max_losses": 0
+      }
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

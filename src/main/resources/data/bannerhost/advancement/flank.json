@@ -1,0 +1,26 @@
+{
+  "parent": "bannerhost:victory",
+  "display": {
+    "icon": {
+      "id": "minecraft:anvil"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.flank"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.flank.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "won": {
+      "trigger": "bannerhost:battle",
+      "conditions": {
+        "with_flank_attack": true
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

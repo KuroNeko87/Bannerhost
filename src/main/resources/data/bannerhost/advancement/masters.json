@@ -1,0 +1,57 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "wizards"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "paladins"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "archers"
+    }
+  ],
+  "parent": "bannerhost:magic",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.masters"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.masters.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "masters": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "class": "bannerhost:archmage",
+            "rank": "bannerhost:elite"
+          },
+          {
+            "class": "bannerhost:priest",
+            "rank": "bannerhost:elite"
+          },
+          {
+            "class": "bannerhost:paladin",
+            "rank": "bannerhost:elite"
+          },
+          {
+            "class": "bannerhost:ranger",
+            "rank": "bannerhost:elite"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 500
+  }
+}

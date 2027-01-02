@@ -11,11 +11,11 @@ The API for other mods and Ancient Warfare are not on this list and do not hold 
 | Balance of a longer game | The same page | Open |
 | Better Combat and the GPL | [LICENSING.md](../LICENSING.md) | **Decided on 2026-12-31**: optional interoperability stays, no exception |
 | Known faults listed on GitHub | | Open |
-| Wiki | `python3 tools/wiki.py` makes 16 pages from the documents, links checked. `--publish` puts them online | Online |
+| Wiki | `python3 tools/wiki.py` makes 17 pages from the documents, links checked. `--publish` puts them online | Online |
 
 ## Release candidate
 
-**[Candidate 2](RC2.md) has passed steps 1 to 5 on 2026-12-31.** Candidate 1 failed at step 5. Step 6 is open: a program has followed the guide, a newcomer has not.
+**[Candidate 3](RC3.md)** adds the advancements, a wish of the maintainer on 2027-01-02. [Candidate 2](RC2.md) passed steps 1 to 5 on 2026-12-31, candidate 1 failed at step 5. Step 6 is open: a program has followed the guide, a newcomer has not.
 
 Only corrections after this point. Then once more, everything, with the very jar that is to be released:
 

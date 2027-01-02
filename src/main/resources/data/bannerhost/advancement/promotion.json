@@ -1,0 +1,23 @@
+{
+  "parent": "bannerhost:first_soldier",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.promotion"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.promotion.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "promoted": {
+      "trigger": "bannerhost:deed",
+      "conditions": {
+        "deed": "promote"
+      }
+    }
+  }
+}

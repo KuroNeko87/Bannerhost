@@ -78,6 +78,7 @@ public final class ServerTests {
         switch (mode) {
             case "portraits" -> { ClientScenes.waitForPlayer(script); Portraits.add(script); }
             case "army_picture" -> { ClientScenes.waitForPlayer(script); ArmyPicture.add(script); }
+            case "deeds_page" -> { ClientScenes.waitForPlayer(script); DeedTests.page(script); }
             case "pictures" -> { ClientScenes.waitForPlayer(script); ClientScenes.add(script); }
             case "client" -> { ClientScenes.waitForPlayer(script); regression(); ClientScenes.add(script); }
             case "pack_flat" -> { ClientScenes.waitForPlayer(script); packFlat(); }
@@ -105,6 +106,7 @@ public final class ServerTests {
             case "power" -> IntegrationTests.magic(script);
             case "integrations" -> IntegrationTests.add(script);
             case "army" -> ArmyTests.add(script);
+            case "deeds" -> DeedTests.add(script);
             case "army_write" -> ArmyTests.write(script);
             case "army_read" -> ArmyTests.read(script);
             case "morale" -> MoraleTests.add(script);
@@ -139,7 +141,7 @@ public final class ServerTests {
     }
 
     /** Tests that run inside a real client. */
-    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "portraits", "army_picture", "pack_flat", "pack_world", "pack_rest", "pack_beta");
+    static final Set<String> CLIENT_MODES = Set.of("client", "pictures", "portraits", "army_picture", "deeds_page", "pack_flat", "pack_world", "pack_rest", "pack_beta");
 
     /** From the command line, or from a file in the game folder, which a launcher that is already open cannot overlook. */
     static final boolean BY_FILE = System.getProperty("bannerhost.test") == null && Files.exists(Path.of("bannerhost-test-mode.txt"));
@@ -178,6 +180,7 @@ public final class ServerTests {
         TacticsTests.add(script);
         MoraleTests.add(script);
         ArmyTests.add(script);
+        DeedTests.add(script);
         IntegrationTests.add(script);
         BetaTests.add(script);
         MonsterTests.add(script);

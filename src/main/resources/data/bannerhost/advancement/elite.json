@@ -1,0 +1,30 @@
+{
+  "parent": "bannerhost:veteran",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_helmet"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.elite"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.elite.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "soldier": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "rank": "bannerhost:elite"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

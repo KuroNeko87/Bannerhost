@@ -1,0 +1,33 @@
+{
+  "parent": "bannerhost:final_class",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_helmet"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.nobody_to_knight"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.nobody_to_knight.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": {
+    "soldier": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "class": "bannerhost:knight",
+            "rank": "bannerhost:elite",
+            "origin": "bannerhost:recruit"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

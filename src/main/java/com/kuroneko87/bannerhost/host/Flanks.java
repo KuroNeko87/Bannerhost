@@ -60,6 +60,7 @@ final class Flanks {
                 ready &= w.men.stream().filter(s -> s.distanceToSqr(s.goingRound()) < 12).count() * 3 >= w.men.size() * 2L;
             }
             if (!ready && p.foe.isAlive() && p.foe.level().getGameTime() < p.until) continue;
+            if (p.foe.isAlive()) for (var w : p.wings) Battles.flanked(w.men);
             for (var w : p.wings) for (var s : w.men) s.attack(p.foe);
             i.remove();
         }

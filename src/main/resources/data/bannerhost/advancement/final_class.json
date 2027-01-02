@@ -1,0 +1,37 @@
+{
+  "parent": "bannerhost:promotion",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_sword"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.final_class"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.final_class.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "soldier": {
+      "trigger": "bannerhost:army",
+      "conditions": {
+        "soldiers": [
+          {
+            "class": [
+              "bannerhost:knight",
+              "bannerhost:sellsword",
+              "bannerhost:pikeman",
+              "bannerhost:halberdier",
+              "bannerhost:longbowman",
+              "bannerhost:arbalestier"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

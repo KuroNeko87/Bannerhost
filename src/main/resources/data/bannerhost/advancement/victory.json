@@ -1,0 +1,21 @@
+{
+  "parent": "bannerhost:first_order",
+  "display": {
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "advancement.bannerhost.victory"
+    },
+    "description": {
+      "translate": "advancement.bannerhost.victory.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "won": {
+      "trigger": "bannerhost:battle",
+      "conditions": {}
+    }
+  }
+}
